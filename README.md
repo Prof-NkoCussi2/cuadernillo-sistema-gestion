@@ -2,7 +2,7 @@
 
 Cuadernillo digital del **Proyecto Integrador de Software II** (Técnico en Programación, C.T.P. “Olga B. de Arko”, Ushuaia). Paso a paso, construimos un Sistema Web de Gestión de Legajos: títulos, inscripciones y orden de mérito, sobre un servidor Linux con Apache, MySQL y PHP.
 
-👉 **Link:** (https://prof-nkocussi.github.io/cuadernillo-gestion/)
+👉 **Link:** https://prof-nkocussi2.github.io/cuadernillo-sistema-gestion/
 
 **Prof. Nicolás A. Cussi**
 
