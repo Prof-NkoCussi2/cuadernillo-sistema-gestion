@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Día 4 — PHP + MySQL · Sistema de Legajos</title>
+  <meta name="description" content="Día 4 del Proyecto Integrador de Software II (Sistema de Legajos): PHP y MySQL con PDO. Conexión, config.php fuera del repositorio, try/catch, consultas preparadas e inyección SQL, fetchAll y foreach, alta, baja y modificación de docentes, redirigir después de guardar y DNI repetido. Con simuladores y autoevaluación.">
+  <meta name="theme-color" content="#4F46E5">
+  <link rel="icon" href="data:,">
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="preload" href="../assets/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/estilos.css">
+</head>
+<body data-dia="4">
+
+<!-- ====== Íconos ====== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-servidor" viewBox="0 0 48 48">
+      <rect x="8" y="5" width="32" height="12" rx="2" style="fill:var(--ac)"/>
+      <rect x="8" y="18" width="32" height="12" rx="2" style="fill:var(--ac2)"/>
+      <rect x="8" y="31" width="32" height="12" rx="2"/>
+      <rect x="8" y="5" width="32" height="12" rx="2"/>
+      <rect x="8" y="18" width="32" height="12" rx="2"/>
+      <path d="M14 11h2M14 24h2M14 37h2M24 37h10"/>
+    </symbol>
+    <symbol id="i-atras" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-descarga" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-foco" viewBox="0 0 48 48">
+      <path d="M24 2.5v4M10 8.5l2.8 2.8M38 8.5l-2.8 2.8M4 22h4M40 22h4"/>
+      <path d="M24 12a10 10 0 0 0-6.2 17.8c1.4 1.2 2.2 2.6 2.2 4.2v1h8v-1c0-1.6.8-3 2.2-4.2A10 10 0 0 0 24 12z" style="fill:var(--ac)"/>
+      <path d="M20 39h8M21.5 43h5"/>
+    </symbol>
+    <symbol id="i-micro" viewBox="0 0 48 48">
+      <rect x="17" y="4" width="14" height="24" rx="7" style="fill:var(--ac)"/>
+      <path d="M11 22a13 13 0 0 0 26 0M24 35v8M17 43h14"/>
+    </symbol>
+    <symbol id="i-codigo" viewBox="0 0 48 48">
+      <rect x="4" y="8" width="40" height="32" rx="4" style="fill:var(--ac2)"/>
+      <path d="M8 8h32a4 4 0 0 1 4 4v4H4v-4a4 4 0 0 1 4-4z" style="fill:var(--ac)"/>
+      <rect x="4" y="8" width="40" height="32" rx="4"/>
+      <path d="M4 16h40M18 22l-6 5 6 5M30 22l6 5-6 5M26 20l-4 15"/>
+    </symbol>
+    <symbol id="i-caja" viewBox="0 0 48 48">
+      <rect x="5" y="7" width="11" height="9" rx="2" style="fill:var(--ac)"/>
+      <rect x="5" y="20" width="11" height="9" rx="2" style="fill:var(--ac)"/>
+      <rect x="5" y="33" width="11" height="9" rx="2" style="fill:var(--ac)"/>
+      <rect x="20" y="7" width="23" height="9" rx="2" style="fill:var(--ac2)"/>
+      <rect x="5" y="7" width="11" height="9" rx="2"/><rect x="5" y="20" width="11" height="9" rx="2"/><rect x="5" y="33" width="11" height="9" rx="2"/>
+      <rect x="20" y="7" width="23" height="9" rx="2"/><rect x="20" y="20" width="23" height="9" rx="2"/><rect x="20" y="33" width="23" height="9" rx="2"/>
+    </symbol>
+    <symbol id="i-vueltas" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="15" style="fill:var(--ac2)"/>
+      <path d="M38 17a15 15 0 0 0-27-3M10 31a15 15 0 0 0 27 3"/>
+      <path d="M10 7v8h8M38 41v-8h-8"/>
+    </symbol>
+    <symbol id="i-reloj" viewBox="0 0 48 48">
+      <circle cx="24" cy="26" r="17" style="fill:var(--ac2)"/>
+      <circle cx="24" cy="26" r="17"/>
+      <path d="M24 16v10l7 5M19 4h10M24 4v5"/>
+    </symbol>
+    <symbol id="i-form" viewBox="0 0 48 48">
+      <rect x="7" y="4" width="34" height="40" rx="4" style="fill:var(--ac2)"/>
+      <rect x="7" y="4" width="34" height="40" rx="4"/>
+      <rect x="13" y="11" width="22" height="6" rx="1.5" style="fill:var(--blanco, #fff)"/>
+      <rect x="13" y="21" width="22" height="6" rx="1.5" style="fill:var(--blanco, #fff)"/>
+      <rect x="13" y="11" width="22" height="6" rx="1.5"/><rect x="13" y="21" width="22" height="6" rx="1.5"/>
+      <rect x="22" y="32" width="13" height="6" rx="3" style="fill:var(--ac)"/>
+    </symbol>
+    <symbol id="i-escudo" viewBox="0 0 48 48">
+      <path d="M24 4l16 6v12c0 10-7 18-16 22C15 40 8 32 8 22V10z" style="fill:var(--ac2)"/>
+      <path d="M17 24l5 5 9-10"/>
+    </symbol>
+    <symbol id="i-piezas" viewBox="0 0 48 48">
+      <rect x="6" y="5" width="36" height="9" rx="2" style="fill:var(--ac)"/>
+      <rect x="6" y="18" width="36" height="16" rx="2" style="fill:var(--ac2)"/>
+      <rect x="6" y="38" width="36" height="6" rx="2" style="fill:var(--ac)"/>
+      <rect x="6" y="5" width="36" height="9" rx="2"/><rect x="6" y="18" width="36" height="16" rx="2"/><rect x="6" y="38" width="36" height="6" rx="2"/>
+    </symbol>
+    <symbol id="i-impresora" viewBox="0 0 48 48">
+      <rect x="13" y="4" width="22" height="12" rx="1.5"/>
+      <rect x="5" y="16" width="38" height="18" rx="4" style="fill:var(--ac)"/>
+      <rect x="13" y="28" width="22" height="16" rx="1.5" style="fill:var(--ac2)"/>
+      <rect x="5" y="16" width="38" height="18" rx="4"/><rect x="13" y="28" width="22" height="16" rx="1.5"/>
+      <path d="M18 34h12M18 39h8M36 22h2"/>
+    </symbol>
+    <symbol id="i-base" viewBox="0 0 48 48">
+      <ellipse cx="24" cy="10" rx="15" ry="5" style="fill:var(--ac)"/>
+      <path d="M9 10v28c0 2.8 6.7 5 15 5s15-2.2 15-5V10" style="fill:var(--ac2)"/>
+      <ellipse cx="24" cy="10" rx="15" ry="5"/>
+      <path d="M9 10v28c0 2.8 6.7 5 15 5s15-2.2 15-5V10M9 19c0 2.8 6.7 5 15 5s15-2.2 15-5M9 28.5c0 2.8 6.7 5 15 5s15-2.2 15-5"/>
+    </symbol>
+    <symbol id="i-candado" viewBox="0 0 48 48">
+      <rect x="9" y="21" width="30" height="22" rx="4" style="fill:var(--ac2)"/>
+      <rect x="9" y="21" width="30" height="22" rx="4"/>
+      <path d="M16 21v-6a8 8 0 0 1 16 0v6"/>
+      <circle cx="24" cy="31" r="3" style="fill:var(--ac)"/>
+      <path d="M24 34v4"/>
+    </symbol>
+  </defs>
+</svg>
+
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="barra">
+  <div class="barra__fila">
+    <a class="boton" href="../index.html"><svg aria-hidden="true" focusable="false"><use href="#i-atras"/></svg><span>Índice</span></a>
+    <span class="barra__titulo">Día 4 — PHP + MySQL</span>
+    <button class="boton" type="button" data-imprimir aria-label="Guardar en PDF">
+      <svg aria-hidden="true" focusable="false"><use href="#i-descarga"/></svg><span><span class="boton__largo">Guardar </span>PDF</span>
+    </button>
+  </div>
+  <nav class="partes" aria-label="Partes del Día 4">
+    <a href="#pag-34">34 · PHP + MySQL</a>
+    <a href="#pag-35">35 · PDO</a>
+    <a href="#pag-36">36 · config.php</a>
+    <a href="#pag-37">37 · try/catch</a>
+    <a href="#pag-38">38 · Preparadas</a>
+    <a href="#pag-39">39 · fetchAll</a>
+    <a href="#pag-40">40 · Alta</a>
+    <a href="#pag-41">41 · Modificación</a>
+    <a href="#pag-42">42 · Baja</a>
+    <a href="#pag-43">43 · Redirigir</a>
+    <a href="#pag-44">44 · DNI repetido</a>
+    <a href="#profundizar">Para profundizar</a>
+    <a href="#repaso">Desafío</a>
+    <a href="#preguntas">Preguntas</a>
+    <a href="#resumen">Resumen</a>
+  </nav>
+</header>
+
+<main id="contenido" class="laminas">
+  <h1 class="sr-only">Día 4 — PHP + MySQL</h1>
+
+  <!-- =================== LÁMINA 34 =================== -->
+  <article class="lamina" id="pag-34" aria-labelledby="t34">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 4</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t34"><span class="tit__num">34.</span> PHP + MySQL: el sistema empieza a tener memoria</h2>
+      <p class="tit__sub">PHP le pregunta a MySQL y arma el HTML con la respuesta</p>
+    </div>
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-base"/></svg>
+      <p>En el portal, los datos vivían en arrays dentro de <code class="cod-ruta">datos.php</code>: para cambiar una novedad había que editar el código. Ahora viven en la base <code>gestion</code> del Día 2. <strong>PHP pasa a ser cliente de MySQL</strong>: se conecta, manda una consulta, recibe filas y con ellas arma el HTML. El navegador nunca habla con MySQL.</p>
+    </div>
+
+    <figure class="sim-marco viaje d4-sim" data-viaje aria-labelledby="viaje-t">
+      <div class="sim-marco__cab">
+        <span class="sim-etq">Simulador</span>
+        <h3 id="viaje-t">El viaje de un pedido: PHP → MySQL → HTML</h3>
+      </div>
+      <div class="viaje__mapa d4-viva" aria-hidden="true">
+        <div class="viaje__nodo" data-nodo="nav"><b>Navegador</b><small>PC · 192.168.1.25</small></div>
+        <div class="viaje__srv">
+          <span class="viaje__srv-et">gestion-srv · 192.168.1.29</span>
+          <div class="viaje__nodo" data-nodo="apache"><b>Apache</b><small>puerto 80</small></div>
+          <div class="viaje__nodo" data-nodo="php"><b>PHP</b><small>index.php</small></div>
+          <div class="viaje__nodo" data-nodo="mysql"><b>MySQL</b><small>base gestion</small></div>
+        </div>
+      </div>
+      <p class="viaje__tramo d4-viva" aria-live="polite"></p>
+      <pre class="viaje__msg viaje__msg--vivo d4-viva"></pre>
+      <p class="paso__exp d4-viva"></p>
+      <div class="sim-controles no-imprimir">
+        <button class="boton boton--claro" type="button" data-paso-ant>◀ Anterior</button>
+        <button class="boton boton--acento" type="button" data-paso-sig>Siguiente ▶</button>
+        <button class="boton boton--claro" type="button" data-paso-reset>↺ Empezar</button>
+      </div>
+      <ol class="puntos puntos--red d4-fija viaje__fijo"><li><span><strong>Navegador → Apache.</strong> El navegador pide la página. No sabe que existe MySQL: para él es una página más.<pre class="viaje__msg">GET /gestion/index.php HTTP/1.1
+Host: 192.168.1.29</pre></span></li><li><span><strong>Apache → PHP.</strong> Apache ve que es un .php y se lo pasa al intérprete de PHP, como en el portal.<pre class="viaje__msg">/var/www/html/gestion/index.php</pre></span></li><li><span><strong>PHP → MySQL · conexión.</strong> conectar() abre la conexión con PDO, con el usuario de permisos mínimos. La contraseña sale de config.php y nunca viaja al navegador.<pre class="viaje__msg">new PDO('mysql:host=localhost;dbname=gestion;charset=utf8mb4',
+        'app_gestion', '••••••••', $opciones)</pre></span></li><li><span><strong>PHP → MySQL · consulta.</strong> PHP le manda la consulta. Viaja por el socket local: MySQL está en la misma máquina.<pre class="viaje__msg">SELECT id, dni, apellido, nombre, email, telefono
+FROM docentes
+ORDER BY apellido, nombre</pre></span></li><li><span><strong>MySQL → PHP · filas.</strong> MySQL ejecuta la consulta y devuelve las filas, ya ordenadas por apellido.<pre class="viaje__msg">+----+-----------+-----------+
+| id | apellido  | nombre    |
++----+-----------+-----------+
+|  6 | Benítez   | Damián    |
+|  2 | Fernández | Martín    |
+|  1 | Gómez     | Laura     |
+|  8 | Luna      | Ricardo   |
+|  5 | Medina    | Sofía     |
+|  4 | Paz       | Diego     |
+|  3 | Ríos      | Carolina  |
+|  7 | Sosa      | Valentina |
++----+-----------+-----------+
+8 rows (columnas recortadas)</pre></span></li><li><span><strong>PHP · fetchAll().</strong> fetchAll() convierte las filas en un array de arrays: la misma forma que tenían los datos del portal en datos.php, pero sacados de la base.<pre class="viaje__msg">$docentes = [
+    ['id' =&gt; 6, 'dni' =&gt; '33221100', 'apellido' =&gt; 'Benítez', …],
+    ['id' =&gt; 2, 'dni' =&gt; '31987654', 'apellido' =&gt; 'Fernández', …],
+    … (8 filas)
+];</pre></span></li><li><span><strong>PHP → Apache · HTML.</strong> Con foreach arma una fila de la tabla HTML por docente, y pasa cada dato por e() antes de mostrarlo.<pre class="viaje__msg">&lt;tr&gt;&lt;td&gt;&lt;strong&gt;BENÍTEZ&lt;/strong&gt;, Damián&lt;/td&gt;&lt;td&gt;33221100&lt;/td&gt;…&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;FERNÁNDEZ&lt;/strong&gt;, Martín&lt;/td&gt;&lt;td&gt;31987654&lt;/td&gt;…&lt;/tr&gt;
+…</pre></span></li><li><span><strong>Apache → Navegador.</strong> Al navegador le llega solo HTML. Ni el SQL, ni la contraseña, ni las filas crudas salen del servidor.<pre class="viaje__msg">HTTP/1.1 200 OK
+Content-Type: text/html; charset=UTF-8
+
+&lt;!DOCTYPE html&gt;
+&lt;html lang="es-AR"&gt; … 8 docentes, por apellido …</pre></span></li></ol>
+    </figure>
+
+    <div class="par">
+      <div class="verif"><div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Del portal al sistema</caption>
+            <thead><tr><th scope="col"></th><th scope="col">Portal (Día 3)</th><th scope="col">Sistema (Día 4)</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Dónde están los datos</th><td>arrays en <code class="cod-ruta">datos.php</code></td><td>tablas de la base <code>gestion</code></td></tr>
+              <tr class="clave"><th scope="row">Cómo se cambian</th><td>editando el código</td><td>con formularios: alta, baja y modificación</td></tr>
+              <tr><th scope="row">Si dos personas cargan a la vez</th><td>no se puede</td><td>MySQL ordena los cambios y hace cumplir las reglas (UNIQUE, FK)</td></tr>
+              <tr><th scope="row">Quién guarda</th><td>el archivo</td><td>MySQL, en disco, aunque se reinicie Apache</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      <div class="verif">
+        <div class="nota">
+          <h3><code>localhost</code> no es lo mismo que <code>127.0.0.1</code></h3>
+          <p>Con <code>localhost</code>, PHP se conecta a MySQL por el <strong>socket</strong> <code class="cod-ruta">/var/run/mysqld/mysqld.sock</code>: un archivo especial, sin pasar por la red. Con <code>127.0.0.1</code> usa <strong>TCP al puerto 3306</strong>.</p><p>Por eso, con MySQL apagado, el error cambia: <code>No such file or directory</code> (no está el socket) o <code>Connection refused</code> (nadie escucha en el 3306).</p>
+        </div>
+      </div>
+    </div>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“PHP es el que habla con MySQL, no el navegador: recibe el pedido, se conecta con un usuario de permisos mínimos, consulta y con las filas arma el HTML. Al cliente le llega solo el resultado; las credenciales y el SQL nunca salen del servidor.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> navegador ↔ Apache ↔ PHP ↔ MySQL. Cada uno habla solo con su vecino.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">34</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 35 =================== -->
+  <article class="lamina" id="pag-35" aria-labelledby="t35">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 4</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t35"><span class="tit__num">35.</span> PDO: abrir la conexión</h2>
+      <p class="tit__sub">Un objeto que representa la conexión con la base</p>
+    </div>
+
+    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">conexion.php</span></figcaption>
+        <pre tabindex="0" aria-label="La función conectar con PDO, comentada"><code><span class="c-etq">&lt;?php</span>
+<span class="c-com">// conexion.php: abre la conexión con MySQL usando PDO</span>
+
+<span class="c-com">// conectar(): devuelve un objeto PDO listo para hacer consultas</span>
+<span class="c-fun">function</span> <span class="c-fun">conectar</span>(): <span class="c-fun">PDO</span>
+{
+    <span class="c-com">// Los datos de acceso vienen de config.php, que no está en el repositorio</span>
+    <span class="c-atr">$config</span> = <span class="c-fun">require</span> <span class="c-num">__DIR__</span> . <span class="c-str">'/config.php'</span>;
+
+    <span class="c-com">// DSN: qué motor (mysql), en qué servidor, qué base y qué juego de caracteres</span>
+    <span class="c-atr">$dsn</span> = <span class="c-str">'mysql:host='</span> . <span class="c-atr">$config</span>[<span class="c-str">'db_host'</span>]
+         . <span class="c-str">';dbname='</span> . <span class="c-atr">$config</span>[<span class="c-str">'db_nombre'</span>]
+         . <span class="c-str">';charset=utf8mb4'</span>;
+
+    <span class="c-com">// Opciones de PDO</span>
+    <span class="c-atr">$opciones</span> = [
+        <span class="c-com">// si una consulta falla, lanza una excepción (no sigue callada)</span>
+        <span class="c-fun">PDO</span>::<span class="c-num">ATTR_ERRMODE</span> =&gt; <span class="c-fun">PDO</span>::<span class="c-num">ERRMODE_EXCEPTION</span>,
+        <span class="c-com">// cada fila llega como array con el nombre de la columna como clave</span>
+        <span class="c-fun">PDO</span>::<span class="c-num">ATTR_DEFAULT_FETCH_MODE</span> =&gt; <span class="c-fun">PDO</span>::<span class="c-num">FETCH_ASSOC</span>,
+        <span class="c-com">// las consultas preparadas las hace MySQL de verdad, no PHP</span>
+        <span class="c-fun">PDO</span>::<span class="c-num">ATTR_EMULATE_PREPARES</span> =&gt; <span class="c-num">false</span>,
+    ];
+
+    <span class="c-fun">try</span> {
+        <span class="c-com">// new PDO(...) intenta conectarse; si no puede, lanza una PDOException</span>
+        <span class="c-fun">return</span> <span class="c-fun">new</span> <span class="c-fun">PDO</span>(<span class="c-atr">$dsn</span>, <span class="c-atr">$config</span>[<span class="c-str">'db_usuario'</span>], <span class="c-atr">$config</span>[<span class="c-str">'db_clave'</span>], <span class="c-atr">$opciones</span>);
+    } <span class="c-fun">catch</span> (<span class="c-fun">PDOException</span> <span class="c-atr">$e</span>) {
+        <span class="c-com">// El detalle técnico va al log de Apache (error.log), nunca a la pantalla</span>
+        <span class="c-fun">error_log</span>(<span class="c-str">'Error de conexión a MySQL: '</span> . <span class="c-atr">$e</span>-&gt;<span class="c-fun">getMessage</span>());
+        <span class="c-com">// 500 = error del servidor</span>
+        <span class="c-fun">http_response_code</span>(<span class="c-num">500</span>);
+        <span class="c-com">// Al usuario, un mensaje claro y sin datos internos; exit corta el script</span>
+        <span class="c-fun">exit</span>(<span class="c-str">'No se pudo conectar con la base de datos. Avisá al administrador del sistema.'</span>);
+    }
+}</code></pre>
+      </figure>
+    <div class="g2 g2--arriba">
+      <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Las partes del DSN</caption>
+            <thead><tr><th scope="col">Parte</th><th scope="col">Qué dice</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>mysql:</code></th><td>el motor (driver de PDO)</td></tr>
+              <tr><th scope="row"><code>host=localhost</code></th><td>el servidor de MySQL: la misma VM</td></tr>
+              <tr><th scope="row"><code>dbname=gestion</code></th><td>la base con la que se trabaja</td></tr>
+              <tr class="clave"><th scope="row"><code>charset=utf8mb4</code></th><td>cómo viajan los textos: sin esto, <em>Benítez</em> puede llegar como <em>BenÃ­tez</em></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Las tres opciones</caption>
+            <thead><tr><th scope="col">Opción</th><th scope="col">Para qué</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>ERRMODE_EXCEPTION</code></th><td>si una consulta falla, lanza una excepción en vez de seguir callada (es lo normal desde PHP 8; lo dejamos escrito)</td></tr>
+              <tr><th scope="row"><code>FETCH_ASSOC</code></th><td>cada fila llega como <code>['apellido' =&gt; 'Gómez', …]</code></td></tr>
+              <tr><th scope="row"><code>EMULATE_PREPARES</code> en <code>false</code></th><td>las consultas preparadas las hace MySQL, no una imitación de PHP (lámina 38)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="terminal">
+          <figcaption><span class="terminal__titulo">gestion-srv · el driver ya estaba (Día 1)</span></figcaption>
+          <pre tabindex="0" aria-label="Salida de php -m con las extensiones de MySQL"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/gestion$ </span>php -m | grep -i mysql</span>
+mysqli
+mysqlnd
+<span class="t-ok">pdo_mysql</span></code></pre>
+          <p class="terminal__nota">Lo instaló el paquete <code>php-mysql</code> el Día 1. Sin <code>pdo_mysql</code>, <code>new PDO</code> falla con <code>could not find driver</code>.</p>
+        </figure>
+    </div>
+
+    <div class="par par--igual">
+      <div class="nota">
+          <h3>¿PDO o mysqli?</h3>
+          <p><strong>PDO</strong> (<em>PHP Data Objects</em>) trabaja igual con MySQL, PostgreSQL, SQLite y otros motores: cambia el DSN, el resto queda. <strong>mysqli</strong> sirve solo para MySQL. Las dos tienen consultas preparadas; elegimos PDO por los marcadores con nombre (<code>:dni</code>) y las excepciones.</p>
+        </div>
+      <div class="nota">
+          <h3>Un objeto, no un número</h3>
+          <p><code>new PDO(…)</code> devuelve un <strong>objeto</strong>: la conexión abierta. Con <code>-&gt;</code> se le piden cosas: <code>$pdo-&gt;query()</code>, <code>$pdo-&gt;prepare()</code>. La conexión se cierra sola cuando termina el script.</p>
+        </div>
+    </div>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Me conecto con PDO: le paso un DSN con el motor, el servidor, la base y el charset, más el usuario y la contraseña. Lo configuro para que los errores sean excepciones, para recibir cada fila como array asociativo y para que las consultas preparadas las haga MySQL.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> <code>new PDO($dsn, $usuario, $clave, $opciones)</code> · <code>charset=utf8mb4</code> · errores como excepciones.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">35</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 36 =================== -->
+  <article class="lamina" id="pag-36" aria-labelledby="t36">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 4</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t36"><span class="tit__num">36.</span> config.php: la contraseña no va al repositorio</h2>
+      <p class="tit__sub">Código en GitHub, secretos en el servidor</p>
+    </div>
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-candado"/></svg>
+      <p>El código va a un repositorio público; la contraseña de <code>app_gestion</code>, no. Se separan en dos archivos: <code class="cod-ruta">config.ejemplo.php</code> (el modelo, va al repo) y <code class="cod-ruta">config.php</code> (el real, con la contraseña, <strong>solo en el servidor</strong> y anotado en <code class="cod-ruta">.gitignore</code>).</p>
+    </div>
+
+    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">config.ejemplo.php</span></figcaption>
+        <pre tabindex="0" aria-label="Modelo de configuración, comentado"><code><span class="c-etq">&lt;?php</span>
+<span class="c-com">// config.ejemplo.php: modelo de la configuración</span>
+<span class="c-com">// En el servidor se copia como config.php y ahí se escribe la contraseña real:</span>
+<span class="c-com">//   cp config.ejemplo.php config.php</span>
+<span class="c-com">// config.php está en .gitignore: la contraseña nunca llega a GitHub.</span>
+
+<span class="c-com">// return devuelve este array a quien haga require del archivo</span>
+<span class="c-fun">return</span> [
+    <span class="c-str">'db_host'</span>    =&gt; <span class="c-str">'localhost'</span>,    <span class="c-com">// MySQL está en el mismo servidor que Apache</span>
+    <span class="c-str">'db_nombre'</span>  =&gt; <span class="c-str">'gestion'</span>,      <span class="c-com">// la base de datos del sistema</span>
+    <span class="c-str">'db_usuario'</span> =&gt; <span class="c-str">'app_gestion'</span>,  <span class="c-com">// usuario con permisos mínimos (nunca root)</span>
+    <span class="c-str">'db_clave'</span>   =&gt; <span class="c-str">'CAMBIAR'</span>,      <span class="c-com">// en config.php va la contraseña real</span>
+];</code></pre>
+      </figure>
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">.gitignore</span></figcaption>
+        <pre tabindex="0" aria-label="El archivo .gitignore"><code><span class="c-com"># La configuración real tiene la contraseña de la base: no se sube</span>
+config.php</code></pre>
+      </figure>
+    <div class="g2 g2--arriba">
+      <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Permisos 640</caption>
+            <thead><tr><th scope="col">Quién</th><th scope="col">Puede</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">dueño · <code>nkocussi</code></th><td><code>rw-</code> leer y escribir (lo editás vos)</td></tr>
+              <tr class="clave"><th scope="row">grupo · <code>www-data</code></th><td><code>r--</code> solo leer: Apache lo necesita</td></tr>
+              <tr><th scope="row">otros</th><td><code>---</code> nada: ningún otro usuario de la VM</td></tr>
+            </tbody>
+          </table>
+        </div>
+    </div>
+
+    <figure class="terminal terminal--ancha">
+          <figcaption><span class="terminal__titulo">gestion-srv · la carpeta y la configuración</span></figcaption>
+          <pre tabindex="0" aria-label="Crear la carpeta con setgid, copiar la configuración, permisos 640 y curl"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/gestion$ </span>sudo mkdir /var/www/html/gestion</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/gestion$ </span>sudo chown nkocussi:www-data /var/www/html/gestion</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/gestion$ </span>sudo chmod 2755 /var/www/html/gestion</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/gestion$ </span>cp config.ejemplo.php config.php</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/gestion$ </span>chmod 640 config.php</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/gestion$ </span>ls -la</span>
+total 24
+drwx<span class="t-ok">r-s</span>r-x 2 nkocussi www-data 4096 Nov 24 15:28 .
+drwxr-xr-x 4 root     root     4096 Nov 24 15:17 ..
+-rw-rw-r-- 1 nkocussi www-data   79 Nov 24 15:19 .gitignore
+-rw-rw-r-- 1 nkocussi www-data  637 Nov 24 15:25 config.ejemplo.php
+<span class="t-ok">-rw-r-----</span> 1 nkocussi <span class="t-ok">www-data</span>  640 Nov 24 15:25 config.php
+-rw-rw-r-- 1 nkocussi www-data  340 Nov 24 15:28 prueba_conexion.php
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/gestion$ </span>curl -s -o /dev/null -w "%{http_code} %{size_download} bytes\n" http://localhost/gestion/config.php</span>
+200 <span class="t-ok">0 bytes</span></code></pre>
+          <p class="terminal__nota">La <b>s</b> del grupo (<code>chmod 2755</code>, setgid) hace que todo archivo nuevo herede el grupo <code>www-data</code>: por eso <code>config.php</code> lo puede leer Apache. Pedido desde el navegador, PHP <b>ejecuta</b> el archivo: devuelve el array y no imprime nada.</p>
+        </figure>
+
+    <div class="par par--igual">
+      <div class="aviso">
+      <span class="aviso__ico" aria-hidden="true">!</span>
+      <div><h3>Ojo con las copias</h3><p><code>config.php</code> pedido por el navegador no muestra nada porque PHP lo ejecuta. Pero una copia como <code>config.php.bak</code>, <code>config.old</code> o <code>config.php~</code> <strong>no termina en .php</strong>: Apache la entrega como texto y la contraseña queda a la vista. En la carpeta web no se dejan copias. En el sistema completo, la configuración va directamente fuera de la carpeta pública.</p></div>
+    </div>
+      <div class="nota">
+          <h3>Si la contraseña ya llegó a GitHub</h3>
+          <p>Borrar el archivo no alcanza: queda en el <strong>historial</strong> de Git y cualquiera puede verla. Lo primero es <strong>cambiar la contraseña</strong> en MySQL con <code>ALTER USER</code> y actualizar <code class="cod-ruta">config.php</code>. Después, si hace falta, se limpia el historial.</p>
+        </div>
+    </div>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“La contraseña de la base no está en el código: vive en un config.php que solo existe en el servidor y está en el .gitignore. En el repositorio dejo un config.ejemplo.php para que cualquiera sepa qué completar. Y le doy permisos 640, para que lo lea Apache y nadie más.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> el repo tiene el <em>modelo</em>, el servidor tiene la <em>contraseña</em> · si una contraseña se publicó, se cambia.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">36</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 37 =================== -->
+  <article class="lamina" id="pag-37" aria-labelledby="t37">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 4</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t37"><span class="tit__num">37.</span> try/catch: cuando algo sale mal</h2>
+      <p class="tit__sub">El detalle va al log; al usuario, un mensaje claro</p>
+    </div>
+
+    <div class="par">
+      <div class="verif"><figure class="codigo">
+        <figcaption><span class="codigo__archivo">try / catch</span></figcaption>
+        <pre tabindex="0" aria-label="Estructura de try y catch, comentada"><code><span class="c-etq">&lt;?php</span>
+<span class="c-fun">try</span> {
+    <span class="c-com">// el código que puede fallar</span>
+    <span class="c-atr">$pdo</span> = <span class="c-fun">new</span> <span class="c-fun">PDO</span>(<span class="c-atr">$dsn</span>, <span class="c-atr">$usuario</span>, <span class="c-atr">$clave</span>, <span class="c-atr">$opciones</span>);
+} <span class="c-fun">catch</span> (<span class="c-fun">PDOException</span> <span class="c-atr">$e</span>) {
+    <span class="c-com">// solo entra acá si hubo una PDOException</span>
+    <span class="c-fun">error_log</span>(<span class="c-atr">$e</span>-&gt;<span class="c-fun">getMessage</span>());               <span class="c-com">// el detalle técnico → error.log</span>
+    <span class="c-fun">exit</span>(<span class="c-str">'No se pudo conectar con la base.'</span>);  <span class="c-com">// el mensaje para el usuario</span>
+}
+<span class="c-com">// si no hubo error, el programa sigue por acá</span></code></pre>
+      </figure></div>
+      <div class="verif">
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Lo que dice <code>$e-&gt;getMessage()</code></caption>
+            <thead><tr><th scope="col">Código</th><th scope="col">Mensaje</th><th scope="col">Qué revisar</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">1045</th><td><code>Access denied for user 'app_gestion'@'localhost' (using password: YES)</code></td><td>usuario o contraseña de <code class="cod-ruta">config.php</code></td></tr>
+              <tr><th scope="row">1044</th><td><code>Access denied for user … to database 'gestoin'</code></td><td>el nombre de la base</td></tr>
+              <tr><th scope="row">2002</th><td><code>No such file or directory</code></td><td>MySQL apagado: <code>systemctl status mysql</code></td></tr>
+              <tr><th scope="row">2002</th><td><code>Connection refused</code></td><td>lo mismo, conectando por <code>127.0.0.1</code></td></tr>
+              <tr><th scope="row">—</th><td><code>could not find driver</code></td><td>falta <code>php-mysql</code> (y reiniciar Apache)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="nota">
+          <h3>try, catch y una excepción</h3>
+          <p>Una <strong>excepción</strong> es un error que “salta” hacia afuera hasta que alguien la atrapa. <code>try</code> marca el código que puede fallar; <code>catch (PDOException $e)</code> dice qué hacer si falla, y en <code>$e</code> viene el detalle. Si nadie la atrapa, PHP corta todo con <code>Uncaught PDOException</code>.</p>
+        </div>
+      </div>
+    </div>
+
+    <figure class="sim-marco fallos d4-sim" data-fallos aria-labelledby="fallos-t">
+      <div class="sim-marco__cab">
+        <span class="sim-etq sim-etq--red">Simulador</span>
+        <h3 id="fallos-t">¿Qué ve quién? El usuario y el error.log</h3>
+      </div>
+      <div class="selector selector--envolver no-imprimir" role="group" aria-label="Qué falla"><button type="button" data-fallo="ok" aria-pressed="true">Todo bien</button><button type="button" data-fallo="clave" aria-pressed="false">Contraseña mal</button><button type="button" data-fallo="base" aria-pressed="false">Base mal escrita</button><button type="button" data-fallo="apagado" aria-pressed="false">MySQL apagado</button><button type="button" data-fallo="archivo" aria-pressed="false">Falta un archivo</button><button type="button" data-fallo="sincatch" aria-pressed="false">Sin try/catch</button><button type="button" data-fallo="xampp" aria-pressed="false">Sin try/catch, en XAMPP</button></div>
+      <div class="d4-viva fallos__res">
+        <div class="navfalso"><span class="navfalso__puntos" aria-hidden="true"></span><span class="navfalso__url">http://192.168.1.29/gestion/index.php</span><span class="fallos__cod" aria-live="polite"></span></div>
+        <div class="g2">
+          <div class="paso__caja paso__caja--nav"><b>Lo que ve el usuario</b><pre class="paso__salida fallos__pantalla"></pre></div>
+          <div class="paso__caja"><b>/var/log/apache2/error.log</b><pre class="fallos__log"></pre></div>
+        </div>
+        <p class="paso__exp fallos__exp"></p>
+      </div>
+      <div class="d4-fija tabla-scroll">
+        <table class="tabla">
+          <caption>Cada falla, de los dos lados</caption>
+          <thead><tr><th scope="col">Qué falla</th><th scope="col">El usuario ve</th><th scope="col">El error.log dice</th></tr></thead>
+          <tbody><tr><th scope="row">Todo bien</th><td>&lt;h1&gt;Docentes&lt;/h1&gt;
+8 docentes, por apellido.
+BENÍTEZ, Damián · 33221100 …</td><td><code>(nada nuevo: no hubo errores)</code></td></tr><tr><th scope="row">Contraseña mal</th><td>No se pudo conectar con la base de datos. Avisá al administrador del sistema.</td><td><code>Error de conexi\xc3\xb3n a MySQL: SQLSTATE[HY000] [1045] Access denied for user 'app_gestion'@'localhost' (using password: YES)</code></td></tr><tr><th scope="row">Base mal escrita</th><td>No se pudo conectar con la base de datos. Avisá al administrador del sistema.</td><td><code>Error de conexi\xc3\xb3n a MySQL: SQLSTATE[HY000] [1044] Access denied for user 'app_gestion'@'localhost' to database 'gestoin'</code></td></tr><tr><th scope="row">MySQL apagado</th><td>No se pudo conectar con la base de datos. Avisá al administrador del sistema.</td><td><code>Error de conexi\xc3\xb3n a MySQL: SQLSTATE[HY000] [2002] No such file or directory</code></td></tr><tr><th scope="row">Falta un archivo</th><td>(página en blanco: Chrome muestra «HTTP ERROR 500»)</td><td><code>PHP Warning:  require(/var/www/html/gestion/conexion.php): Failed to open stream: No such file or directory in /var/www/html/gestion/prueba_conexion.php on line 3
+[Tue Nov 24 15:28:32.127709 2026] [php:error] [pid 1277:tid 1277] [client 192.168.1.25:64088] PHP Fatal error:  Uncaught Error: Failed opening required '/var/www/html/gestion/conexion.php' (include_path='.:/usr/share/php') in /var/www/html/gestion/prueba_conexion.php:3</code></td></tr><tr><th scope="row">Sin try/catch</th><td>(página en blanco)</td><td><code>PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No such file or directory in /var/www/html/gestion/conexion.php:27
+Stack trace:
+#0 /var/www/html/gestion/conexion.php(27): PDO-&gt;__construct()
+#1 /var/www/html/gestion/index.php(6): conectar()
+#2 {main}
+  thrown in /var/www/html/gestion/conexion.php on line 27</code></td></tr><tr><th scope="row">Sin try/catch, en XAMPP</th><td>Fatal error: Uncaught PDOException: SQLSTATE[HY000] [1045] Access denied for user 'app_gestion'@'localhost' (using password: YES) in C:\xampp\htdocs\gestion\conexion.php:27</td><td><code>(XAMPP muestra el error en la pantalla)</code></td></tr></tbody>
+        </table>
+      </div>
+      <p class="sim-nota">Las líneas de «Base mal escrita», «MySQL apagado» y «Falta un archivo» son las reales del <code>error.log</code> de <code>gestion-srv</code>. Apache escribe la <strong>ó</strong> como sus bytes UTF-8, <code>\xc3\xb3</code>. Las otras siguen el mismo formato.</p>
+    </figure>
+<div class="aviso">
+      <span class="aviso__ico" aria-hidden="true">!</span>
+      <div><h3>Nunca <code>echo $e-&gt;getMessage()</code> en la pantalla</h3><p>El mensaje técnico muestra el usuario de la base, el servidor, el nombre de la base y a veces la consulta entera: información de regalo para un atacante. Va al log con <code>error_log()</code>; al usuario, un texto claro y un código 500. En el servidor, <code>display_errors</code> está en <code>Off</code> por lo mismo.</p></div>
+    </div>
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Envuelvo en try/catch lo que puede fallar. Si falla, guardo el detalle técnico en el log del servidor con error_log y al usuario le muestro un mensaje claro, sin datos internos, con un código 500. Así el que administra puede diagnosticar y el que ataca no aprende nada.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> <code>try</code>: lo que puede fallar · <code>catch</code>: qué hacer si falla · el mensaje técnico, al log; el amable, a la pantalla.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">37</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 38 =================== -->
+  <article class="lamina" id="pag-38" aria-labelledby="t38">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 4</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t38"><span class="tit__num">38.</span> Consultas preparadas</h2>
+      <p class="tit__sub">El SQL por un lado, los datos por el otro</p>
+    </div>
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-escudo"/></svg>
+      <p>Una consulta preparada viaja en <strong>dos partes</strong>: primero el SQL con <strong>marcadores</strong> (<code>:apellido</code>), después los datos. MySQL ya entendió la consulta antes de ver los datos, así que un dato <strong>nunca se puede convertir en código</strong>: siempre es un valor.</p>
+    </div>
+
+    <div class="par par--igual">
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">ejemplo · armada a mano</span></figcaption>
+        <pre tabindex="0" aria-label="Consulta armada concatenando el dato, el error"><code><span class="c-etq">&lt;?php</span>
+<span class="c-com">// ✗ ARMADA A MANO: el dato se pega dentro del SQL</span>
+<span class="c-atr">$apellido</span> = <span class="c-atr">$_GET</span>[<span class="c-str">'apellido'</span>] ?? <span class="c-str">''</span>;
+<span class="c-atr">$sql</span> = <span class="c-str">"SELECT apellido, nombre FROM docentes WHERE apellido = '</span><span class="c-atr">$apellido</span><span class="c-str">'"</span>;
+<span class="c-atr">$filas</span> = <span class="c-atr">$pdo</span>-&gt;<span class="c-fun">query</span>(<span class="c-atr">$sql</span>)-&gt;<span class="c-fun">fetchAll</span>();</code></pre>
+      </figure>
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">ejemplo · preparada</span></figcaption>
+        <pre tabindex="0" aria-label="La misma consulta preparada, comentada"><code><span class="c-etq">&lt;?php</span>
+<span class="c-com">// ✓ PREPARADA: el SQL lleva un marcador; el dato viaja aparte</span>
+<span class="c-atr">$apellido</span> = <span class="c-fun">limpiar</span>(<span class="c-atr">$_GET</span>[<span class="c-str">'apellido'</span>] ?? <span class="c-str">''</span>);
+<span class="c-atr">$stmt</span> = <span class="c-atr">$pdo</span>-&gt;<span class="c-fun">prepare</span>(<span class="c-str">'SELECT apellido, nombre FROM docentes WHERE apellido = :apellido'</span>);
+<span class="c-com">// la clave del array es el marcador, sin los dos puntos</span>
+<span class="c-atr">$stmt</span>-&gt;<span class="c-fun">execute</span>([<span class="c-str">'apellido'</span> =&gt; <span class="c-atr">$apellido</span>]);
+<span class="c-atr">$filas</span> = <span class="c-atr">$stmt</span>-&gt;<span class="c-fun">fetchAll</span>();</code></pre>
+      </figure>
+    </div>
+
+    <figure class="sim-marco iny d4-sim" data-inyeccion aria-labelledby="iny-t">
+      <div class="sim-marco__cab">
+        <span class="sim-etq sim-etq--red">Simulador</span>
+        <h3 id="iny-t">Armada a mano o preparada: buscar un docente por apellido</h3>
+      </div>
+      <label class="d4-etq d4-viva">Apellido que escribe el usuario
+        <input type="text" value="Gómez" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" data-iny-entrada>
+      </label>
+      <div class="atajos no-imprimir" aria-label="Ejemplos para probar"><button type="button" data-iny-ej="Gómez">Gómez</button><button type="button" data-iny-ej="gomez">gomez</button><button type="button" data-iny-ej="&#x27; OR &#x27;1&#x27;=&#x27;1">' OR '1'='1</button><button type="button" data-iny-ej="O&#x27;Connor">O'Connor</button><button type="button" data-iny-ej="x&#x27;; DROP TABLE docentes; -- ">x'; DROP TABLE docentes; --</button><button type="button" data-iny-ej="&#x27; OR 1=1 -- ">' OR 1=1 --</button></div>
+      <div class="g2 d4-viva">
+        <div class="iny__lado iny__lado--mal"><b>Armada a mano</b><pre class="iny__sql" data-iny-mano-sql></pre><div class="iny__res" data-iny-mano-res aria-live="polite"></div></div>
+        <div class="iny__lado iny__lado--ok"><b>Preparada</b><pre class="iny__sql" data-iny-prep-sql></pre><div class="iny__res" data-iny-prep-res></div></div>
+      </div>
+      <p class="paso__exp d4-viva" data-iny-exp></p>
+      <div class="d4-fija tabla-scroll">
+        <table class="tabla">
+          <caption>Lo que devolvió MySQL con cada entrada</caption>
+          <thead><tr><th scope="col">El usuario escribe</th><th scope="col">Armada a mano</th><th scope="col">Preparada</th></tr></thead>
+          <tbody><tr><th scope="row"><code>Gómez</code></th><td>1 fila</td><td>1 fila</td></tr><tr><th scope="row"><code>gomez</code></th><td>1 fila</td><td>1 fila</td></tr><tr><th scope="row"><code>' OR '1'='1</code></th><td>8 filas</td><td>0 filas</td></tr><tr><th scope="row"><code>O'Connor</code></th><td>SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'Connor'' at line 1</td><td>0 filas</td></tr><tr><th scope="row"><code>x'; DROP TABLE docentes; -- </code></th><td>SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'DROP TABLE docentes; -- '' at line 1</td><td>0 filas</td></tr><tr><th scope="row"><code>' OR 1=1 -- </code></th><td>8 filas</td><td>0 filas</td></tr></tbody>
+        </table>
+      </div>
+      <p class="sim-nota">Los ejemplos de los botones se corrieron en MySQL 8 con la base del proyecto y el usuario <code>app_gestion</code>. Lo que escribas a mano se calcula en el navegador, con las mismas reglas.</p>
+    </figure>
+
+    <div class="par">
+      <div class="verif"><div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Marcadores</caption>
+            <thead><tr><th scope="col">Forma</th><th scope="col">Ejemplo</th></tr></thead>
+            <tbody>
+              <tr class="clave"><th scope="row">Con nombre (la usamos)</th><td><code>WHERE id = :id</code> → <code>execute(['id' =&gt; 3])</code></td></tr>
+              <tr><th scope="row">Posicionales</th><td><code>WHERE id = ?</code> → <code>execute([3])</code>, en orden</td></tr>
+              <tr><th scope="row">¿query o prepare?</th><td><code>query()</code> solo si el SQL no lleva <strong>ningún</strong> dato de afuera; ante la duda, <code>prepare()</code></td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      <div class="verif">
+        <div class="nota">
+          <h3>Solo para valores</h3>
+          <p>Un marcador reemplaza un <strong>valor</strong> (un DNI, un id, un apellido). No sirve para nombres de tabla o columna ni para <code>ASC</code>/<code>DESC</code>: eso se elige con una <strong>lista blanca</strong>, como el curso del portal. Lo vamos a usar en el filtro del orden de mérito.</p>
+        </div>
+        <div class="nota">
+          <h3>Defensa en capas</h3>
+          <p>Aunque una inyección pasara, <code>app_gestion</code> no tiene permiso de <code>DROP</code>: MySQL responde <code>1142 DROP command denied to user 'app_gestion'@'localhost' for table 'docentes'</code>. El mínimo privilegio del Día 2 acota el daño; la consulta preparada lo evita.</p>
+        </div>
+      </div>
+    </div>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Con una consulta preparada mando el SQL con marcadores y los datos por separado. MySQL entiende la consulta antes de ver los datos, entonces lo que escribe el usuario siempre es un valor, nunca código. Eso evita la inyección SQL, y de paso un apellido con apóstrofo, como O’Connor, deja de romper la consulta.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> dato que viene de afuera → <strong>marcador</strong>. Nunca pegarlo dentro del SQL.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">38</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 39 =================== -->
+  <article class="lamina" id="pag-39" aria-labelledby="t39">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 4</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t39"><span class="tit__num">39.</span> Leer: query, fetchAll y foreach</h2>
+      <p class="tit__sub">De las filas de MySQL a las filas de la tabla HTML</p>
+    </div>
+
+    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">index.php · la consulta</span></figcaption>
+        <pre tabindex="0" aria-label="Consulta del listado con query y fetchAll"><code><span class="c-atr">$pdo</span> = <span class="c-fun">conectar</span>();
+
+<span class="c-com">// Esta consulta no lleva ningún dato del usuario: alcanza con query(), sin preparar</span>
+<span class="c-atr">$sql</span> = <span class="c-str">'SELECT id, dni, apellido, nombre, email, telefono
+        FROM docentes
+        ORDER BY apellido, nombre'</span>;
+
+<span class="c-com">// fetchAll() trae todas las filas juntas: un array de arrays, una fila por docente</span>
+<span class="c-atr">$docentes</span> = <span class="c-atr">$pdo</span>-&gt;<span class="c-fun">query</span>(<span class="c-atr">$sql</span>)-&gt;<span class="c-fun">fetchAll</span>();</code></pre>
+      </figure>
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">index.php · la tabla</span></figcaption>
+        <pre tabindex="0" aria-label="foreach que arma una fila por docente"><code><span class="c-etq">&lt;?php</span> <span class="c-fun">foreach</span> (<span class="c-atr">$docentes</span> <span class="c-fun">as</span> <span class="c-atr">$d</span>): <span class="c-etq">?&gt;</span>
+    <span class="c-com">&lt;!-- $d es una fila: ['id' =&gt; 1, 'dni' =&gt; '28456123', 'apellido' =&gt; 'Gómez', …] --&gt;</span>
+    <span class="c-etq">&lt;tr</span><span class="c-etq">&gt;</span>
+        <span class="c-etq">&lt;td</span><span class="c-etq">&gt;</span><span class="c-etq">&lt;strong</span><span class="c-etq">&gt;</span><span class="c-etq">&lt;?=</span> <span class="c-fun">e</span>(<span class="c-fun">mb_strtoupper</span>(<span class="c-atr">$d</span>[<span class="c-str">'apellido'</span>])) <span class="c-etq">?&gt;</span><span class="c-etq">&lt;/strong</span><span class="c-etq">&gt;</span>, <span class="c-etq">&lt;?=</span> <span class="c-fun">e</span>(<span class="c-atr">$d</span>[<span class="c-str">'nombre'</span>]) <span class="c-etq">?&gt;</span><span class="c-etq">&lt;/td</span><span class="c-etq">&gt;</span>
+        <span class="c-etq">&lt;td</span><span class="c-etq">&gt;</span><span class="c-etq">&lt;?=</span> <span class="c-fun">e</span>(<span class="c-atr">$d</span>[<span class="c-str">'dni'</span>]) <span class="c-etq">?&gt;</span><span class="c-etq">&lt;/td</span><span class="c-etq">&gt;</span>
+        <span class="c-com">&lt;!-- ?? '—': si el campo es NULL en la base, muestra una raya --&gt;</span>
+        <span class="c-etq">&lt;td</span><span class="c-etq">&gt;</span><span class="c-etq">&lt;?=</span> <span class="c-fun">e</span>(<span class="c-atr">$d</span>[<span class="c-str">'email'</span>] ?? <span class="c-str">'—'</span>) <span class="c-etq">?&gt;</span><span class="c-etq">&lt;/td</span><span class="c-etq">&gt;</span>
+        <span class="c-etq">&lt;td</span><span class="c-etq">&gt;</span><span class="c-etq">&lt;?=</span> <span class="c-fun">e</span>(<span class="c-atr">$d</span>[<span class="c-str">'telefono'</span>] ?? <span class="c-str">'—'</span>) <span class="c-etq">?&gt;</span><span class="c-etq">&lt;/td</span><span class="c-etq">&gt;</span>
+        <span class="c-etq">&lt;td</span> <span class="c-atr">class</span>=<span class="c-str">"acciones"</span><span class="c-etq">&gt;</span>
+            <span class="c-com">&lt;!-- el id viaja por GET: editar.php?id=3 --&gt;</span>
+            <span class="c-etq">&lt;a</span> <span class="c-atr">href</span>=<span class="c-str">"editar.php</span><span class="c-str">?id=</span><span class="c-etq">&lt;?=</span> <span class="c-atr">$d</span>[<span class="c-str">'id'</span>] <span class="c-etq">?&gt;</span><span class="c-str">"</span><span class="c-etq">&gt;</span>Editar<span class="c-etq">&lt;/a</span><span class="c-etq">&gt;</span>
+            <span class="c-etq">&lt;a</span> <span class="c-atr">class</span>=<span class="c-str">"peligro"</span> <span class="c-atr">href</span>=<span class="c-str">"baja.php</span><span class="c-str">?id=</span><span class="c-etq">&lt;?=</span> <span class="c-atr">$d</span>[<span class="c-str">'id'</span>] <span class="c-etq">?&gt;</span><span class="c-str">"</span><span class="c-etq">&gt;</span>Baja<span class="c-etq">&lt;/a</span><span class="c-etq">&gt;</span>
+        <span class="c-etq">&lt;/td</span><span class="c-etq">&gt;</span>
+    <span class="c-etq">&lt;/tr</span><span class="c-etq">&gt;</span>
+<span class="c-etq">&lt;?php</span> <span class="c-fun">endforeach</span>; <span class="c-etq">?&gt;</span></code></pre>
+      </figure>
+    <div class="g2 g2--arriba">
+      <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Los métodos que vamos a usar</caption>
+            <thead><tr><th scope="col">Método</th><th scope="col">Devuelve</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>$pdo-&gt;query($sql)</code></th><td>el resultado de un SQL <strong>sin</strong> datos de afuera</td></tr>
+              <tr><th scope="row"><code>$pdo-&gt;prepare($sql)</code> + <code>-&gt;execute([…])</code></th><td>lo mismo, con marcadores y datos aparte</td></tr>
+              <tr class="clave"><th scope="row"><code>-&gt;fetchAll()</code></th><td>todas las filas: array de arrays (<code>[]</code> si no hay)</td></tr>
+              <tr class="clave"><th scope="row"><code>-&gt;fetch()</code></th><td>una fila (array) o <code>false</code></td></tr>
+              <tr><th scope="row"><code>-&gt;rowCount()</code></th><td>cuántas filas cambió un INSERT, UPDATE o DELETE</td></tr>
+              <tr><th scope="row"><code>$pdo-&gt;lastInsertId()</code></th><td>el id que puso AUTO_INCREMENT en el último INSERT</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="terminal">
+          <figcaption><span class="terminal__titulo">los tipos que llegan · <em>probado en el servidor de prueba</em></span></figcaption>
+          <pre tabindex="0" aria-label="var_dump de una fila con email NULL"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/gestion$ </span>php -r 'require "conexion.php"; var_dump(conectar()-&gt;query("SELECT id, dni, email FROM docentes WHERE id = 4")-&gt;fetch());'</span>
+array(3) {
+  ["id"]=&gt;
+  <span class="t-cian">int(4)</span>
+  ["dni"]=&gt;
+  string(8) "27654321"
+  ["email"]=&gt;
+  <span class="t-cian">NULL</span>
+}</code></pre>
+          <p class="terminal__nota">El id llega como <b>int</b>, los textos como string y el NULL de la base como <code>null</code> de PHP. Un <code>DECIMAL</code> como el puntaje llega como string (<code>"48.50"</code>) para no perder exactitud.</p>
+        </figure>
+    </div>
+
+    <figure class="sim-marco fetch d4-sim" data-fetch aria-labelledby="fetch-t">
+      <div class="sim-marco__cab">
+        <span class="sim-etq">Simulador</span>
+        <h3 id="fetch-t">De la tabla de MySQL al array de PHP</h3>
+      </div>
+      <div class="selector selector--envolver no-imprimir" role="group" aria-label="Qué método se usa"><button type="button" data-fetch-modo="all" aria-pressed="true">fetchAll()</button><button type="button" data-fetch-modo="one" aria-pressed="false">fetch()</button><button type="button" data-fetch-modo="one0" aria-pressed="false">fetch() sin filas</button><button type="button" data-fetch-modo="all0" aria-pressed="false">fetchAll() sin filas</button></div>
+      <pre class="iny__sql d4-viva" data-fetch-php></pre>
+      <div class="fetch__cajas">
+        <div class="paso__caja"><b>MySQL devuelve</b><div class="tabla-scroll d4-viva"><table class="tabla fetch__tabla" data-fetch-tabla><caption class="sr-only">Filas que devuelve MySQL; tocá una celda</caption></table></div><pre class="fetch__txt d4-fija">+----+-----------+----------+---------------------+
+| id | apellido  | nombre   | email               |
++----+-----------+----------+---------------------+
+|  1 | Gómez     | Laura    | lgomez@mail.com     |
+|  2 | Fernández | Martín   | mfernandez@mail.com |
+|  3 | Ríos      | Carolina | crios@mail.com      |
+|  4 | Paz       | Diego    | NULL                |
++----+-----------+----------+---------------------+</pre></div>
+        <div class="paso__caja paso__caja--nav"><b>PHP recibe</b><pre class="paso__salida fetch__arr d4-viva" data-fetch-arr></pre><pre class="paso__salida fetch__arr d4-fija">$docentes = [
+    0 =&gt; ['id' =&gt; 1, 'apellido' =&gt; 'Gómez', 'nombre' =&gt; 'Laura', 'email' =&gt; 'lgomez@mail.com'],
+    1 =&gt; ['id' =&gt; 2, 'apellido' =&gt; 'Fernández', 'nombre' =&gt; 'Martín', 'email' =&gt; 'mfernandez@mail.com'],
+    2 =&gt; ['id' =&gt; 3, 'apellido' =&gt; 'Ríos', 'nombre' =&gt; 'Carolina', 'email' =&gt; 'crios@mail.com'],
+    3 =&gt; ['id' =&gt; 4, 'apellido' =&gt; 'Paz', 'nombre' =&gt; 'Diego', 'email' =&gt; null],
+];</pre></div>
+      </div>
+      <p class="paso__exp d4-viva" data-fetch-exp aria-live="polite"></p>
+    </figure>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Para el listado uso query, porque la consulta no lleva datos del usuario, y fetchAll, que me devuelve un array de arrays: una fila por docente, con el nombre de cada columna como clave. Lo recorro con foreach y paso cada dato por e() antes de mostrarlo. Si un campo es NULL, muestro una raya.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> <code>fetchAll()</code> = array de arrays, como <code class="cod-ruta">datos.php</code> · <code>fetch()</code> = una fila o <code>false</code>.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">39</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 40 =================== -->
+  <article class="lamina" id="pag-40" aria-labelledby="t40">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 4</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t40"><span class="tit__num">40.</span> Alta: INSERT con POST</h2>
+      <p class="tit__sub">Formulario, validación, INSERT preparado y vuelta al listado</p>
+    </div>
+
+    <ol class="puntos">
+      <li><span><strong>GET</strong> <code>alta.php</code>: el formulario vacío.</span></li>
+      <li><span><strong>POST</strong>: <code>leer_docente()</code> toma y limpia cada campo (y le saca los puntos al DNI).</span></li>
+      <li><span><code>validar_docente()</code> devuelve los errores por campo. Si hay, vuelve el formulario <strong>con lo que se escribió</strong> y el mensaje debajo de cada casillero.</span></li>
+      <li><span><strong>INSERT preparado</strong>. Email o teléfono vacíos se guardan como <code>NULL</code> (“sin dato”), no como texto vacío.</span></li>
+      <li><span>Si se guardó, <code>redirigir('index.php?ok=alta')</code> (lámina 43). Si el DNI ya existía, el error 1062 se muestra en el campo DNI (lámina 44).</span></li>
+    </ol>
+
+    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">alta.php</span></figcaption>
+        <pre tabindex="0" aria-label="Procesamiento del alta, comentado"><code><span class="c-com">// La primera vez el formulario arranca vacío y sin errores</span>
+<span class="c-atr">$docente</span> = <span class="c-fun">leer_docente</span>([]);
+<span class="c-atr">$errores</span> = [];
+
+<span class="c-com">// ¿Llegó el formulario? POST = enviar datos que cambian algo en el servidor</span>
+<span class="c-fun">if</span> (<span class="c-atr">$_SERVER</span>[<span class="c-str">'REQUEST_METHOD'</span>] === <span class="c-str">'POST'</span>) {
+    <span class="c-atr">$docente</span> = <span class="c-fun">leer_docente</span>(<span class="c-atr">$_POST</span>);       <span class="c-com">// toma y limpia lo que vino</span>
+    <span class="c-atr">$errores</span> = <span class="c-fun">validar_docente</span>(<span class="c-atr">$docente</span>);  <span class="c-com">// valida en el servidor</span>
+
+    <span class="c-com">// Un array vacío cuenta como false: !$errores = "no hay errores"</span>
+    <span class="c-fun">if</span> (!<span class="c-atr">$errores</span>) {
+        <span class="c-com">// Consulta preparada: el SQL lleva marcadores (:dni…), nunca los datos pegados</span>
+        <span class="c-atr">$sql</span> = <span class="c-str">'INSERT INTO docentes (dni, apellido, nombre, email, telefono)
+                VALUES (:dni, :apellido, :nombre, :email, :telefono)'</span>;
+        <span class="c-fun">try</span> {
+            <span class="c-atr">$stmt</span> = <span class="c-fun">conectar</span>()-&gt;<span class="c-fun">prepare</span>(<span class="c-atr">$sql</span>);   <span class="c-com">// MySQL recibe y revisa el SQL</span>
+            <span class="c-atr">$stmt</span>-&gt;<span class="c-fun">execute</span>([                     <span class="c-com">// los datos viajan aparte, en execute()</span>
+                <span class="c-str">'dni'</span>      =&gt; <span class="c-atr">$docente</span>[<span class="c-str">'dni'</span>],
+                <span class="c-str">'apellido'</span> =&gt; <span class="c-atr">$docente</span>[<span class="c-str">'apellido'</span>],
+                <span class="c-str">'nombre'</span>   =&gt; <span class="c-atr">$docente</span>[<span class="c-str">'nombre'</span>],
+                <span class="c-str">'email'</span>    =&gt; <span class="c-fun">nulo_si_vacio</span>(<span class="c-atr">$docente</span>[<span class="c-str">'email'</span>]),
+                <span class="c-str">'telefono'</span> =&gt; <span class="c-fun">nulo_si_vacio</span>(<span class="c-atr">$docente</span>[<span class="c-str">'telefono'</span>]),
+            ]);
+        } <span class="c-fun">catch</span> (<span class="c-fun">PDOException</span> <span class="c-atr">$e</span>) {
+            <span class="c-com">// errorInfo[1] es el código de MySQL: 1062 = valor repetido en un UNIQUE</span>
+            <span class="c-fun">if</span> ((<span class="c-atr">$e</span>-&gt;errorInfo[<span class="c-num">1</span>] ?? <span class="c-num">0</span>) === <span class="c-num">1062</span>) {
+                <span class="c-atr">$errores</span>[<span class="c-str">'dni'</span>] = <span class="c-str">'Ya hay un docente cargado con ese DNI.'</span>;
+            } <span class="c-fun">else</span> {
+                <span class="c-fun">throw</span> <span class="c-atr">$e</span>;   <span class="c-com">// cualquier otro error no se esconde: va al log de Apache</span>
+            }
+        }
+        <span class="c-com">// Si se guardó, se redirige: un F5 en el listado no vuelve a enviar el formulario</span>
+        <span class="c-fun">if</span> (!<span class="c-atr">$errores</span>) {
+            <span class="c-fun">redirigir</span>(<span class="c-str">'index.php?ok=alta'</span>);
+        }
+    }
+}</code></pre>
+      </figure>
+    <div class="g2 g2--arriba">
+      <div class="nota">
+          <h3>El id no se manda</h3>
+          <p>Lo pone <code>AUTO_INCREMENT</code>. En el laboratorio, el primer alta del día recibió el <strong>10</strong>: el 9 lo había consumido el INSERT fallido del Día 2, y MySQL no reutiliza números. Las dos siguientes fueron el 11 y el 12. Un hueco en los ids es normal.</p>
+        </div>
+        <div class="nota">
+          <h3>¿Y la validación del HTML?</h3>
+          <p><code>required</code>, <code>maxlength</code> o <code>type="email"</code> son una comodidad para el usuario; se saltean con F12 o con <code>curl</code>. Por eso el formulario lleva <code>novalidate</code> y valida PHP, siempre: es el mismo criterio del portal.</p>
+        </div>
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Lo que hace <code>leer_docente()</code></caption>
+            <thead><tr><th scope="col">Se escribe</th><th scope="col">Se guarda</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>&nbsp;28.456.123&nbsp;</code></th><td><code>'28456123'</code></td></tr>
+              <tr><th scope="row"><code>&nbsp;Gómez&nbsp;</code></th><td><code>'Gómez'</code></td></tr>
+              <tr><th scope="row">(email vacío)</th><td><code>NULL</code>, con <code>nulo_si_vacio()</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+    </div>
+
+    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">includes/form_docente.php</span></figcaption>
+        <pre tabindex="0" aria-label="Formulario compartido por el alta y la modificación, comentado"><code><span class="c-etq">&lt;?php</span>
+<span class="c-com">// includes/form_docente.php: formulario de docente, para el alta y para la modificación</span>
+<span class="c-com">// Antes del require, la página define:</span>
+<span class="c-com">//   $accion  a dónde se envía (alta.php o editar.php?id=3)</span>
+<span class="c-com">//   $docente los valores de cada campo</span>
+<span class="c-com">//   $errores los mensajes de error, con el nombre del campo como clave</span>
+<span class="c-com">//   $boton   el texto del botón</span>
+
+<span class="c-com">// Los campos del formulario: name =&gt; etiqueta, tipo de &lt;input&gt; y largo máximo (el de la columna)</span>
+<span class="c-atr">$campos</span> = [
+    <span class="c-str">'dni'</span>      =&gt; [<span class="c-str">'etiqueta'</span> =&gt; <span class="c-str">'DNI (sin puntos)'</span>,    <span class="c-str">'tipo'</span> =&gt; <span class="c-str">'text'</span>,  <span class="c-str">'max'</span> =&gt; <span class="c-num">10</span>],
+    <span class="c-str">'apellido'</span> =&gt; [<span class="c-str">'etiqueta'</span> =&gt; <span class="c-str">'Apellido'</span>,            <span class="c-str">'tipo'</span> =&gt; <span class="c-str">'text'</span>,  <span class="c-str">'max'</span> =&gt; <span class="c-num">60</span>],
+    <span class="c-str">'nombre'</span>   =&gt; [<span class="c-str">'etiqueta'</span> =&gt; <span class="c-str">'Nombre'</span>,              <span class="c-str">'tipo'</span> =&gt; <span class="c-str">'text'</span>,  <span class="c-str">'max'</span> =&gt; <span class="c-num">60</span>],
+    <span class="c-str">'email'</span>    =&gt; [<span class="c-str">'etiqueta'</span> =&gt; <span class="c-str">'Email (opcional)'</span>,    <span class="c-str">'tipo'</span> =&gt; <span class="c-str">'email'</span>, <span class="c-str">'max'</span> =&gt; <span class="c-num">120</span>],
+    <span class="c-str">'telefono'</span> =&gt; [<span class="c-str">'etiqueta'</span> =&gt; <span class="c-str">'Teléfono (opcional)'</span>, <span class="c-str">'tipo'</span> =&gt; <span class="c-str">'tel'</span>,   <span class="c-str">'max'</span> =&gt; <span class="c-num">20</span>],
+];
+<span class="c-etq">?&gt;</span>
+<span class="c-com">&lt;!-- novalidate: que valide PHP, así se ven siempre los mensajes del servidor --&gt;</span>
+<span class="c-etq">&lt;form</span> <span class="c-atr">class</span>=<span class="c-str">"tarjeta formulario"</span> <span class="c-atr">action</span>=<span class="c-str">"</span><span class="c-etq">&lt;?=</span> <span class="c-fun">e</span>(<span class="c-atr">$accion</span>) <span class="c-etq">?&gt;</span><span class="c-str">"</span> <span class="c-atr">method</span>=<span class="c-str">"post"</span> <span class="c-atr">novalidate</span><span class="c-etq">&gt;</span>
+<span class="c-etq">&lt;?php</span> <span class="c-fun">foreach</span> (<span class="c-atr">$campos</span> <span class="c-fun">as</span> <span class="c-atr">$campo</span> =&gt; <span class="c-atr">$c</span>): <span class="c-etq">?&gt;</span>
+    <span class="c-etq">&lt;div</span> <span class="c-atr">class</span>=<span class="c-str">"campo"</span><span class="c-etq">&gt;</span>
+        <span class="c-etq">&lt;label</span> <span class="c-atr">for</span>=<span class="c-str">"</span><span class="c-etq">&lt;?=</span> <span class="c-atr">$campo</span> <span class="c-etq">?&gt;</span><span class="c-str">"</span><span class="c-etq">&gt;</span><span class="c-etq">&lt;?=</span> <span class="c-fun">e</span>(<span class="c-atr">$c</span>[<span class="c-str">'etiqueta'</span>]) <span class="c-etq">?&gt;</span><span class="c-etq">&lt;/label</span><span class="c-etq">&gt;</span>
+        <span class="c-com">&lt;!-- value: lo que ya estaba (al editar) o lo que se escribió (si hubo un error) --&gt;</span>
+        <span class="c-etq">&lt;input</span> <span class="c-atr">id</span>=<span class="c-str">"</span><span class="c-etq">&lt;?=</span> <span class="c-atr">$campo</span> <span class="c-etq">?&gt;</span><span class="c-str">"</span> <span class="c-atr">name</span>=<span class="c-str">"</span><span class="c-etq">&lt;?=</span> <span class="c-atr">$campo</span> <span class="c-etq">?&gt;</span><span class="c-str">"</span> <span class="c-atr">type</span>=<span class="c-str">"</span><span class="c-etq">&lt;?=</span> <span class="c-atr">$c</span>[<span class="c-str">'tipo'</span>] <span class="c-etq">?&gt;</span><span class="c-str">"</span>
+               <span class="c-atr">maxlength</span>=<span class="c-str">"</span><span class="c-etq">&lt;?=</span> <span class="c-atr">$c</span>[<span class="c-str">'max'</span>] <span class="c-etq">?&gt;</span><span class="c-str">"</span> <span class="c-atr">value</span>=<span class="c-str">"</span><span class="c-etq">&lt;?=</span> <span class="c-fun">e</span>(<span class="c-atr">$docente</span>[<span class="c-atr">$campo</span>]) <span class="c-etq">?&gt;</span><span class="c-str">"</span><span class="c-etq">&gt;</span>
+        <span class="c-etq">&lt;?php</span> <span class="c-fun">if</span> (<span class="c-fun">isset</span>(<span class="c-atr">$errores</span>[<span class="c-atr">$campo</span>])): <span class="c-etq">?&gt;</span>
+            <span class="c-etq">&lt;p</span> <span class="c-atr">class</span>=<span class="c-str">"error"</span><span class="c-etq">&gt;</span><span class="c-etq">&lt;?=</span> <span class="c-fun">e</span>(<span class="c-atr">$errores</span>[<span class="c-atr">$campo</span>]) <span class="c-etq">?&gt;</span><span class="c-etq">&lt;/p</span><span class="c-etq">&gt;</span>
+        <span class="c-etq">&lt;?php</span> <span class="c-fun">endif</span>; <span class="c-etq">?&gt;</span>
+    <span class="c-etq">&lt;/div</span><span class="c-etq">&gt;</span>
+<span class="c-etq">&lt;?php</span> <span class="c-fun">endforeach</span>; <span class="c-etq">?&gt;</span>
+    <span class="c-etq">&lt;div</span> <span class="c-atr">class</span>=<span class="c-str">"botones"</span><span class="c-etq">&gt;</span>
+        <span class="c-etq">&lt;button</span> <span class="c-atr">class</span>=<span class="c-str">"boton"</span> <span class="c-atr">type</span>=<span class="c-str">"submit"</span><span class="c-etq">&gt;</span><span class="c-etq">&lt;?=</span> <span class="c-fun">e</span>(<span class="c-atr">$boton</span>) <span class="c-etq">?&gt;</span><span class="c-etq">&lt;/button</span><span class="c-etq">&gt;</span>
+        <span class="c-etq">&lt;a</span> <span class="c-atr">href</span>=<span class="c-str">"index.php"</span><span class="c-etq">&gt;</span>Cancelar<span class="c-etq">&lt;/a</span><span class="c-etq">&gt;</span>
+    <span class="c-etq">&lt;/div</span><span class="c-etq">&gt;</span>
+<span class="c-etq">&lt;/form</span><span class="c-etq">&gt;</span></code></pre>
+      </figure>
+    <div class="g2 g2--arriba">
+      <div class="nota">
+          <h3>Un formulario para dos páginas</h3>
+          <p>El alta y la modificación usan <strong>el mismo</strong> formulario: cada página define <code>$accion</code>, <code>$docente</code>, <code>$errores</code> y <code>$boton</code>, y hace <code>require</code>. Un cambio en un campo se hace en un solo lugar.</p><p>Los campos salen de un array y se recorren con <code>foreach</code>, con la sintaxis de plantilla del Día 3.</p>
+        </div>
+        <div class="aviso">
+      <span class="aviso__ico" aria-hidden="true">!</span>
+      <div><h3><code>value</code> también se escapa</h3><p>El valor de cada campo pasa por <code>e()</code>. Si alguien carga un apellido con comillas, como <code>"&gt;&lt;script&gt;</code>, sin escapar rompería el <code>&lt;input&gt;</code> y metería código en la página.</p></div>
+    </div>
+    </div>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“El alta es un formulario POST. PHP limpia y valida cada campo en el servidor; si hay errores, vuelve el formulario con lo que el usuario escribió y el mensaje debajo de cada campo. Si está todo bien, hace un INSERT preparado, con NULL en los campos opcionales vacíos, y redirige al listado.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> validar → INSERT preparado → redirigir. El id lo pone MySQL.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">40</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 41 =================== -->
+  <article class="lamina" id="pag-41" aria-labelledby="t41">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 4</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t41"><span class="tit__num">41.</span> Modificación: el id por GET, el UPDATE por POST</h2>
+      <p class="tit__sub">editar.php?id=3: buscar, mostrar, validar y guardar</p>
+    </div>
+
+    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">editar.php · buscar</span></figcaption>
+        <pre tabindex="0" aria-label="Validar el id y buscar al docente"><code><span class="c-com">// 1) ¿Qué docente? leer_id() devuelve un entero o null</span>
+<span class="c-atr">$id</span> = <span class="c-fun">leer_id</span>(<span class="c-atr">$_GET</span>);
+<span class="c-fun">if</span> (<span class="c-atr">$id</span> === <span class="c-num">null</span>) {
+    <span class="c-fun">pagina_error</span>(<span class="c-num">404</span>, <span class="c-str">'Falta el docente a modificar.'</span>);
+}
+
+<span class="c-atr">$pdo</span> = <span class="c-fun">conectar</span>();
+
+<span class="c-com">// 2) Se busca en la base. El id viene de la URL: también va preparado</span>
+<span class="c-atr">$stmt</span> = <span class="c-atr">$pdo</span>-&gt;<span class="c-fun">prepare</span>(<span class="c-str">'SELECT dni, apellido, nombre, email, telefono FROM docentes WHERE id = :id'</span>);
+<span class="c-atr">$stmt</span>-&gt;<span class="c-fun">execute</span>([<span class="c-str">'id'</span> =&gt; <span class="c-atr">$id</span>]);
+<span class="c-atr">$docente</span> = <span class="c-atr">$stmt</span>-&gt;<span class="c-fun">fetch</span>();   <span class="c-com">// fetch() trae UNA fila, o false si no hay ninguna</span>
+<span class="c-fun">if</span> (<span class="c-atr">$docente</span> === <span class="c-num">false</span>) {
+    <span class="c-fun">pagina_error</span>(<span class="c-num">404</span>, <span class="c-str">'Ese docente no existe.'</span>);
+}
+<span class="c-atr">$errores</span> = [];</code></pre>
+      </figure>
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">editar.php · guardar</span></figcaption>
+        <pre tabindex="0" aria-label="El UPDATE preparado con WHERE id"><code><span class="c-com">// El WHERE es lo más importante: sin él, se cambiarían TODOS los docentes</span>
+<span class="c-atr">$sql</span> = <span class="c-str">'UPDATE docentes
+        SET dni = :dni, apellido = :apellido, nombre = :nombre,
+            email = :email, telefono = :telefono
+        WHERE id = :id'</span>;
+<span class="c-fun">try</span> {
+    <span class="c-atr">$stmt</span> = <span class="c-atr">$pdo</span>-&gt;<span class="c-fun">prepare</span>(<span class="c-atr">$sql</span>);
+    <span class="c-atr">$stmt</span>-&gt;<span class="c-fun">execute</span>([
+        <span class="c-str">'dni'</span>      =&gt; <span class="c-atr">$docente</span>[<span class="c-str">'dni'</span>],
+        <span class="c-str">'apellido'</span> =&gt; <span class="c-atr">$docente</span>[<span class="c-str">'apellido'</span>],
+        <span class="c-str">'nombre'</span>   =&gt; <span class="c-atr">$docente</span>[<span class="c-str">'nombre'</span>],
+        <span class="c-str">'email'</span>    =&gt; <span class="c-fun">nulo_si_vacio</span>(<span class="c-atr">$docente</span>[<span class="c-str">'email'</span>]),
+        <span class="c-str">'telefono'</span> =&gt; <span class="c-fun">nulo_si_vacio</span>(<span class="c-atr">$docente</span>[<span class="c-str">'telefono'</span>]),
+        <span class="c-str">'id'</span>       =&gt; <span class="c-atr">$id</span>,
+    ]);</code></pre>
+      </figure>
+    <div class="g2 g2--arriba">
+      <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Lo que devuelve <code>leer_id($_GET)</code></caption>
+            <thead><tr><th scope="col">URL</th><th scope="col">Da</th></tr></thead>
+            <tbody>
+              <tr class="clave"><th scope="row"><code>editar.php?id=3</code></th><td><code>3</code></td></tr>
+              <tr><th scope="row"><code>editar.php?id=3abc</code></th><td><code>null</code> → 404</td></tr>
+              <tr><th scope="row"><code>editar.php?id=03</code></th><td><code>null</code> (ceros adelante no)</td></tr>
+              <tr><th scope="row"><code>editar.php?id=-1</code></th><td><code>null</code> (mínimo 1)</td></tr>
+              <tr><th scope="row"><code>editar.php?id=1 OR 1=1</code></th><td><code>null</code></td></tr>
+              <tr><th scope="row"><code>editar.php?id[]=3</code></th><td><code>null</code> (un array)</td></tr>
+              <tr><th scope="row"><code>editar.php</code></th><td><code>null</code> (no vino)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="codigo">
+        <figcaption><span class="codigo__archivo">funciones.php · leer_id()</span></figcaption>
+        <pre tabindex="0" aria-label="La función leer_id, comentada"><code><span class="c-com">// leer_id(): toma un id de un array ($_GET) y lo devuelve como número entero</span>
+<span class="c-com">// Devuelve null si no vino, si no es un número o si es menor que 1</span>
+<span class="c-fun">function</span> <span class="c-fun">leer_id</span>(<span class="c-num">array</span> <span class="c-atr">$origen</span>): ?<span class="c-num">int</span>
+{
+    <span class="c-com">// FILTER_VALIDATE_INT: '7' da 7; '7abc', '' o un array dan false</span>
+    <span class="c-atr">$id</span> = <span class="c-fun">filter_var</span>(<span class="c-atr">$origen</span>[<span class="c-str">'id'</span>] ?? <span class="c-str">''</span>, <span class="c-num">FILTER_VALIDATE_INT</span>, [<span class="c-str">'options'</span> =&gt; [<span class="c-str">'min_range'</span> =&gt; <span class="c-num">1</span>]]);
+    <span class="c-fun">return</span> <span class="c-atr">$id</span> === <span class="c-num">false</span> ? <span class="c-num">null</span> : <span class="c-atr">$id</span>;
+}</code></pre>
+      </figure>
+        <div class="nota">
+          <h3>rowCount() en un UPDATE</h3>
+          <p>Cuenta las filas que <strong>cambiaron</strong>. Si se guarda sin modificar nada, da <code>0</code> y no es un error. Por eso no lo usamos para decidir si salió bien: si algo falla, salta la excepción.</p>
+        </div>
+    </div>
+
+    <div class="par par--igual">
+      <div class="aviso">
+      <span class="aviso__ico" aria-hidden="true">!</span>
+      <div><h3>Cualquiera puede cambiar el número de la URL</h3><p>Si <code>editar.php?id=3</code> funciona, <code>editar.php?id=4</code> también. Los datos no se protegen escondiendo el id: se protegen exigiendo <strong>login y permisos</strong> en cada página (Día 5). Validar el id solo garantiza que sea un número que existe.</p></div>
+    </div>
+      <div class="aviso">
+      <span class="aviso__ico" aria-hidden="true">!</span>
+      <div><h3>El WHERE, otra vez</h3><p>Es el incidente del Día 2: un <code>UPDATE</code> sin <code>WHERE</code> cambia <strong>todas</strong> las filas. En el código el <code>WHERE id = :id</code> está siempre, y el id sale de la URL ya validado.</p></div>
+    </div>
+    </div>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Para modificar, el id viaja por GET en la URL. Lo valido como entero, busco al docente con una consulta preparada y, si no existe, respondo 404. El formulario aparece con los datos actuales y al guardar hago un UPDATE preparado con WHERE id: sin ese WHERE cambiaría a todos los docentes.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> id de la URL → <code>filter_var</code> → SELECT → formulario lleno → UPDATE … <strong>WHERE id</strong>.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">41</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 42 =================== -->
+  <article class="lamina" id="pag-42" aria-labelledby="t42">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 4</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t42"><span class="tit__num">42.</span> Baja: POST y confirmación</h2>
+      <p class="tit__sub">Un GET muestra; solo un POST borra</p>
+    </div>
+
+    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">baja.php · el borrado</span></figcaption>
+        <pre tabindex="0" aria-label="El DELETE con POST y el error de clave foránea"><code><span class="c-com">// Solo con POST se borra: un enlace (GET) nunca debe cambiar datos</span>
+<span class="c-fun">if</span> (<span class="c-atr">$_SERVER</span>[<span class="c-str">'REQUEST_METHOD'</span>] === <span class="c-str">'POST'</span>) {
+    <span class="c-fun">try</span> {
+        <span class="c-atr">$stmt</span> = <span class="c-atr">$pdo</span>-&gt;<span class="c-fun">prepare</span>(<span class="c-str">'DELETE FROM docentes WHERE id = :id'</span>);
+        <span class="c-atr">$stmt</span>-&gt;<span class="c-fun">execute</span>([<span class="c-str">'id'</span> =&gt; <span class="c-atr">$id</span>]);
+    } <span class="c-fun">catch</span> (<span class="c-fun">PDOException</span> <span class="c-atr">$e</span>) {
+        <span class="c-com">// La clave foránea de inscripciones (RESTRICT) no deja borrar a un docente inscripto.</span>
+        <span class="c-com">// MySQL avisa con 1451 (con el detalle) o, según la versión y los permisos, con 1217</span>
+        <span class="c-fun">if</span> (<span class="c-fun">in_array</span>(<span class="c-atr">$e</span>-&gt;errorInfo[<span class="c-num">1</span>] ?? <span class="c-num">0</span>, [<span class="c-num">1451</span>, <span class="c-num">1217</span>], <span class="c-num">true</span>)) {
+            <span class="c-atr">$error</span> = <span class="c-str">'No se puede dar de baja: tiene inscripciones cargadas.'</span>;
+        } <span class="c-fun">else</span> {
+            <span class="c-fun">throw</span> <span class="c-atr">$e</span>;
+        }
+    }
+    <span class="c-fun">if</span> (<span class="c-atr">$error</span> === <span class="c-num">null</span>) {
+        <span class="c-fun">redirigir</span>(<span class="c-str">'index.php?ok=baja'</span>);
+    }
+}</code></pre>
+      </figure>
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">baja.php · la confirmación</span></figcaption>
+        <pre tabindex="0" aria-label="El formulario POST de confirmación"><code><span class="c-com">&lt;!-- La confirmación es un formulario POST: un clic en un enlace no alcanza para borrar --&gt;</span>
+<span class="c-etq">&lt;form</span> <span class="c-atr">class</span>=<span class="c-str">"tarjeta confirmar"</span> <span class="c-atr">action</span>=<span class="c-str">"baja.php</span><span class="c-str">?id=</span><span class="c-etq">&lt;?=</span> <span class="c-atr">$id</span> <span class="c-etq">?&gt;</span><span class="c-str">"</span> <span class="c-atr">method</span>=<span class="c-str">"post"</span><span class="c-etq">&gt;</span>
+    <span class="c-etq">&lt;p</span><span class="c-etq">&gt;</span>¿Seguro que querés dar de baja a
+       <span class="c-etq">&lt;strong</span><span class="c-etq">&gt;</span><span class="c-etq">&lt;?=</span> <span class="c-fun">e</span>(<span class="c-fun">mb_strtoupper</span>(<span class="c-atr">$docente</span>[<span class="c-str">'apellido'</span>])) <span class="c-etq">?&gt;</span>, <span class="c-etq">&lt;?=</span> <span class="c-fun">e</span>(<span class="c-atr">$docente</span>[<span class="c-str">'nombre'</span>]) <span class="c-etq">?&gt;</span><span class="c-etq">&lt;/strong</span><span class="c-etq">&gt;</span>
+       (DNI <span class="c-etq">&lt;?=</span> <span class="c-fun">e</span>(<span class="c-atr">$docente</span>[<span class="c-str">'dni'</span>]) <span class="c-etq">?&gt;</span>)?<span class="c-etq">&lt;/p</span><span class="c-etq">&gt;</span>
+    <span class="c-etq">&lt;p</span> <span class="c-atr">class</span>=<span class="c-str">"bajada"</span><span class="c-etq">&gt;</span>Se borran también sus títulos cargados. No se puede deshacer.<span class="c-etq">&lt;/p</span><span class="c-etq">&gt;</span>
+    <span class="c-etq">&lt;div</span> <span class="c-atr">class</span>=<span class="c-str">"botones"</span><span class="c-etq">&gt;</span>
+        <span class="c-etq">&lt;button</span> <span class="c-atr">class</span>=<span class="c-str">"boton boton--peligro"</span> <span class="c-atr">type</span>=<span class="c-str">"submit"</span><span class="c-etq">&gt;</span>Sí, dar de baja<span class="c-etq">&lt;/button</span><span class="c-etq">&gt;</span>
+        <span class="c-etq">&lt;a</span> <span class="c-atr">href</span>=<span class="c-str">"index.php"</span><span class="c-etq">&gt;</span>Cancelar<span class="c-etq">&lt;/a</span><span class="c-etq">&gt;</span>
+    <span class="c-etq">&lt;/div</span><span class="c-etq">&gt;</span>
+<span class="c-etq">&lt;/form</span><span class="c-etq">&gt;</span></code></pre>
+      </figure>
+    <div class="g2 g2--arriba">
+      <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>¿Por qué no borrar con un enlace?</caption>
+            <thead><tr><th scope="col">Si <code>baja.php?id=7</code> borrara con GET…</th><th scope="col">pasaría que…</th></tr></thead>
+            <tbody>
+              <tr><td>Navegadores que <strong>precargan</strong> enlaces</td><td>borrarían sin que nadie haga clic</td></tr>
+              <tr><td>Programas que <strong>recorren</strong> enlaces (buscadores, antivirus del correo)</td><td>ídem</td></tr>
+              <tr><td>Una imagen en otra página: <code>&lt;img src="…/baja.php?id=1"&gt;</code></td><td>con la sesión abierta, borraría al visitarla (se llama <strong>CSRF</strong>)</td></tr>
+              <tr><td>El historial y el F5</td><td>repetirían el pedido</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>¿A quién se puede dar de baja?</caption>
+            <thead><tr><th scope="col">Docente</th><th scope="col">DELETE</th></tr></thead>
+            <tbody>
+              <tr class="clave"><th scope="row">Sosa (id 7): sin inscripciones</th><td>se borra, y su título también (<code>ON DELETE CASCADE</code> en <code>docente_titulo</code>)</td></tr>
+              <tr><th scope="row">Los otros 7: tienen inscripciones</th><td>no: <code>ON DELETE RESTRICT</code> en <code>inscripciones</code> → aviso en pantalla</td></tr>
+            </tbody>
+          </table>
+        </div>
+    </div>
+
+    <figure class="terminal terminal--ancha">
+          <figcaption><span class="terminal__titulo">gestion-srv · el mismo DELETE, con dos usuarios</span></figcaption>
+          <pre tabindex="0" aria-label="DELETE de un docente con inscripciones como root y como app_gestion"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/gestion$ </span>sudo mysql gestion -e "DELETE FROM docentes WHERE id = 1;"</span>
+<span class="t-mal">ERROR 1451 (23000)</span> at line 1: Cannot delete or update a parent row: a foreign key constraint fails (`gestion`.`inscripciones`, CONSTRAINT `fk_insc_docente` FOREIGN KEY (`docente_id`) REFERENCES `docentes` (`id`) ON DELETE RESTRICT)
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/gestion$ </span>mysql -u app_gestion -p gestion -e "DELETE FROM docentes WHERE id = 1;"</span>
+Enter password:
+<span class="t-mal">ERROR 1451 (23000)</span> at line 1: Cannot delete or update a parent row: a foreign key constraint fails (`gestion`.`inscripciones`, CONSTRAINT `fk_insc_docente` FOREIGN KEY (`docente_id`) REFERENCES `docentes` (`id`) ON DELETE RESTRICT)</code></pre>
+          <p class="terminal__nota">En MySQL 8.4 los dos usuarios reciben el <b>1451</b> con la restricción completa. En una prueba anterior con MySQL 8.0, a <code>app_gestion</code> le había dado el genérico <b>1217</b>, sin detalle: por eso <code class="cod-ruta">baja.php</code> atrapa los dos códigos.</p>
+        </figure>
+
+    <div class="par par--igual">
+      <div class="nota">
+          <h3>Dos pasos, sin JavaScript</h3>
+          <p>El enlace “Baja” del listado lleva a <code>baja.php?id=7</code> con <strong>GET</strong>: solo muestra quién es y pregunta. Borra el botón “Sí, dar de baja”, que envía un formulario <strong>POST</strong>. Funciona igual sin JavaScript; un <code>confirm()</code> se puede sumar como ayuda, nunca como única protección.</p>
+        </div>
+      <div class="nota">
+          <h3>¿Borrar o dar de baja?</h3>
+          <p>En un sistema real muchas veces no se borra: se marca al docente como inactivo (<code>activo = 0</code>), una <strong>baja lógica</strong>, para no perder la historia. Acá usamos <code>DELETE</code> para practicar, y la clave foránea cuida lo que no se puede perder.</p>
+        </div>
+    </div>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“La baja tiene dos pasos: el enlace solo muestra una confirmación con los datos del docente, y el borrado se hace con un formulario POST, porque un GET nunca debe cambiar datos. Además la base me protege: si el docente tiene inscripciones, la clave foránea con RESTRICT no deja borrarlo y muestro un aviso.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> GET muestra, POST cambia · la clave foránea decide qué se puede borrar.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">42</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 43 =================== -->
+  <article class="lamina" id="pag-43" aria-labelledby="t43">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 4</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t43"><span class="tit__num">43.</span> Redirigir después de guardar</h2>
+      <p class="tit__sub">Post/Redirect/Get: un F5 no vuelve a guardar</p>
+    </div>
+
+    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">funciones.php · redirigir()</span></figcaption>
+        <pre tabindex="0" aria-label="La función redirigir con header Location y exit"><code><span class="c-com">// redirigir(): le dice al navegador que vaya a otra página y corta el script</span>
+<span class="c-com">// never = esta función nunca vuelve: termina con exit</span>
+<span class="c-fun">function</span> <span class="c-fun">redirigir</span>(<span class="c-num">string</span> <span class="c-atr">$url</span>): <span class="c-num">never</span>
+{
+    <span class="c-com">// Cabecera HTTP "Location": el navegador pide esa URL con GET</span>
+    <span class="c-fun">header</span>(<span class="c-str">'Location: '</span> . <span class="c-atr">$url</span>);
+    <span class="c-com">// Sin exit, PHP seguiría ejecutando el resto de la página</span>
+    <span class="c-fun">exit</span>;
+}</code></pre>
+      </figure>
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">index.php · el mensaje</span></figcaption>
+        <pre tabindex="0" aria-label="Mensajes después de guardar, con lista blanca"><code><span class="c-com">// Después de guardar, las otras páginas vuelven acá con ?ok=alta, ?ok=cambio u ?ok=baja</span>
+<span class="c-com">// Lista blanca: solo se muestra un mensaje de este array, nunca el texto de la URL</span>
+<span class="c-atr">$mensajes</span> = [
+    <span class="c-str">'alta'</span>   =&gt; <span class="c-str">'Docente cargado.'</span>,
+    <span class="c-str">'cambio'</span> =&gt; <span class="c-str">'Cambios guardados.'</span>,
+    <span class="c-str">'baja'</span>   =&gt; <span class="c-str">'Docente dado de baja.'</span>,
+];
+<span class="c-com">// limpiar() descarta lo que no sea texto; si la clave no existe, $aviso queda en null</span>
+<span class="c-atr">$aviso</span> = <span class="c-atr">$mensajes</span>[<span class="c-fun">limpiar</span>(<span class="c-atr">$_GET</span>[<span class="c-str">'ok'</span>] ?? <span class="c-str">''</span>)] ?? <span class="c-num">null</span>;</code></pre>
+      </figure>
+    <div class="g2 g2--arriba">
+      <figure class="terminal">
+          <figcaption><span class="terminal__titulo">gestion-srv · los códigos de estado</span></figcaption>
+          <pre tabindex="0" aria-label="Códigos 404 y 302 vistos con curl"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/gestion$ </span>curl -s -o /dev/null -w "%{http_code}\n" "http://localhost/gestion/editar.php?id=99"</span>
+<span class="t-ok">404</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/gestion$ </span>curl -s -o /dev/null -w "%{http_code}\n" "http://localhost/gestion/editar.php?id=abc"</span>
+<span class="t-ok">404</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/gestion$ </span>curl -s -o /dev/null -w "%{http_code}\n" -X POST "http://localhost/gestion/baja.php?id=12"</span>
+<span class="t-ok">302</span></code></pre>
+          <p class="terminal__nota"><b>404</b>: el docente no existe o el id no es válido (<code>pagina_error()</code>). <b>302</b>: la baja se hizo y redirigió al listado. Ese POST borró a «Prueba, Curl» <b>sin pasar por la confirmación</b>: la confirmación protege de un clic por error, no de un pedido armado a mano. Eso lo resuelven el login y un token (Día 5).</p>
+        </figure>
+        <div class="nota">
+          <h3>¿Por qué <code>exit</code>?</h3>
+          <p><code>header()</code> solo agrega una cabecera: <strong>no corta</strong> el script. Sin <code>exit</code>, PHP seguiría ejecutando (y mandando) el resto de la página, aunque el navegador ya se esté yendo.</p>
+        </div>
+        <div class="nota">
+          <h3><code>?ok=alta</code> y la lista blanca</h3>
+          <p>La URL solo <strong>elige</strong> qué mensaje mostrar; el texto sale del array <code>$mensajes</code>. <code>index.php?ok=&lt;script&gt;</code> no muestra nada.</p>
+        </div>
+    </div>
+
+    <figure class="sim-marco prg d4-sim" data-prg aria-labelledby="prg-t">
+      <div class="sim-marco__cab">
+        <span class="sim-etq sim-etq--red">Simulador</span>
+        <h3 id="prg-t">La ida y vuelta del alta: con y sin redirigir</h3>
+      </div>
+      <div class="selector selector--envolver no-imprimir" role="group" aria-label="Cómo responde alta.php">
+        <button type="button" data-prg-modo="sin" aria-pressed="true">Sin redirigir</button>
+        <button type="button" data-prg-modo="con" aria-pressed="false">Con redirigir (PRG)</button>
+      </div>
+      <div class="d4-viva prg__juego">
+        <div class="navfalso"><span class="navfalso__puntos" aria-hidden="true"></span><span class="navfalso__url" data-prg-url></span></div>
+        <div class="g2">
+          <div class="paso__caja paso__caja--nav"><b>Lo que se ve</b><div class="prg__pantalla" data-prg-pantalla aria-live="polite"></div></div>
+          <div class="paso__caja"><b>Pedidos HTTP</b><ol class="prg__log" data-prg-log></ol><p class="prg__base" data-prg-base></p></div>
+        </div>
+        <div class="sim-controles no-imprimir">
+          <button class="boton boton--acento" type="button" data-prg-enviar>Enviar el formulario ▶</button>
+          <button class="boton boton--claro" type="button" data-prg-f5>⟳ Apretar F5</button>
+          <button class="boton boton--claro" type="button" data-prg-reset>↺ Empezar</button>
+        </div>
+        <p class="paso__exp" data-prg-exp></p>
+      </div>
+      <div class="d4-fija g2">
+        <div class="paso__caja"><b>Sin redirigir</b><ol class="prg__log"><li>GET /gestion/alta.php → 200 (formulario)</li><li>POST /gestion/alta.php → INSERT → 200 «Docente cargado»</li><li>F5 → «¿Reenviar el formulario?» → POST otra vez → INSERT → <strong>1062</strong> (el UNIQUE lo frena; sin UNIQUE, docente duplicado)</li></ol></div>
+        <div class="paso__caja"><b>Con redirigir (PRG)</b><ol class="prg__log"><li>GET /gestion/alta.php → 200 (formulario)</li><li>POST /gestion/alta.php → INSERT → <strong>302</strong> Location: index.php?ok=alta</li><li>GET /gestion/index.php?ok=alta → 200 (listado)</li><li>F5 → GET del listado otra vez: no se guarda nada</li></ol></div>
+      </div>
+    </figure>
+<div class="aviso">
+      <span class="aviso__ico" aria-hidden="true">!</span>
+      <div><h3><code>headers already sent</code></h3><p>Las cabeceras viajan <strong>antes</strong> que el HTML. Si algo ya salió (un <code>echo</code>, un espacio antes de <code>&lt;?php</code>, un enter después de un <code>?&gt;</code> final), PHP avisa <code>Warning: Cannot modify header information - headers already sent by (output started at …/funciones.php:2)</code> y la redirección no ocurre. Por eso se redirige <strong>antes</strong> del <code>require</code> del <code class="cod-ruta">header.php</code> y los archivos que son solo PHP no cierran con <code>?&gt;</code>.</p><p>En Ubuntu, el <code>php.ini</code> de Apache trae <code>output_buffering = 4096</code>: PHP junta hasta 4 KB antes de mandar y a veces “anda igual”. No hay que depender de eso.</p></div>
+    </div>
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Después de guardar redirijo con header Location y exit: es el patrón Post/Redirect/Get. El navegador termina en una página pedida con GET, entonces un F5 o el botón Atrás no reenvían el formulario ni duplican el alta.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> POST que guarda → <strong>302</strong> → GET que muestra.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">43</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 44 =================== -->
+  <article class="lamina" id="pag-44" aria-labelledby="t44">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 4</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t44"><span class="tit__num">44.</span> DNI repetido: la base tiene la última palabra</h2>
+      <p class="tit__sub">UNIQUE, el error 1062 y el mapa del sistema</p>
+    </div>
+
+    <div class="par">
+      <div class="verif"><figure class="codigo">
+        <figcaption><span class="codigo__archivo">alta.php · el DNI repetido</span></figcaption>
+        <pre tabindex="0" aria-label="El catch que traduce el error 1062"><code>} <span class="c-fun">catch</span> (<span class="c-fun">PDOException</span> <span class="c-atr">$e</span>) {
+    <span class="c-com">// errorInfo[1] es el código de MySQL: 1062 = valor repetido en un UNIQUE</span>
+    <span class="c-fun">if</span> ((<span class="c-atr">$e</span>-&gt;errorInfo[<span class="c-num">1</span>] ?? <span class="c-num">0</span>) === <span class="c-num">1062</span>) {
+        <span class="c-atr">$errores</span>[<span class="c-str">'dni'</span>] = <span class="c-str">'Ya hay un docente cargado con ese DNI.'</span>;
+    } <span class="c-fun">else</span> {
+        <span class="c-fun">throw</span> <span class="c-atr">$e</span>;   <span class="c-com">// cualquier otro error no se esconde: va al log de Apache</span>
+    }
+}</code></pre>
+      </figure></div>
+      <div class="verif">
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Errores de MySQL que el sistema traduce</caption>
+            <thead><tr><th scope="col">Código</th><th scope="col">Cuándo</th><th scope="col">Qué hacemos</th></tr></thead>
+            <tbody>
+              <tr class="clave"><th scope="row">1062</th><td>valor repetido en un <code>UNIQUE</code> (el DNI)</td><td>“Ya hay un docente cargado con ese DNI.”</td></tr>
+              <tr><th scope="row">1451 · 1217</th><td>borrar un docente con inscripciones (<code>RESTRICT</code>)</td><td>aviso en la baja</td></tr>
+              <tr><th scope="row">1452</th><td>inscribir a un docente que no existe</td><td>lo vemos con las inscripciones</td></tr>
+              <tr><th scope="row">3819</th><td><code>Check constraint 'chk_puntaje' is violated</code></td><td>puntaje negativo: también se valida antes</td></tr>
+              <tr><th scope="row">1406</th><td><code>Data too long for column 'dni'</code></td><td>no llega: la validación controla el largo</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="aviso">
+      <span class="aviso__ico" aria-hidden="true">!</span>
+      <div><h3><code>getCode()</code> no es 1062</h3><p><code>$e-&gt;getCode()</code> devuelve el <strong>SQLSTATE</strong>, el string <code>"23000"</code>, que es el mismo para 1062, 1451 y 1452. El código de MySQL está en <code>$e-&gt;errorInfo[1]</code>, y es un <strong>int</strong>: por eso se compara con <code>=== 1062</code>.</p></div>
+    </div>
+      </div>
+    </div>
+
+    <div class="par par--igual">
+      <div class="nota">
+          <h3>¿Y si antes busco el DNI con un SELECT?</h3>
+          <p>Entre el SELECT y el INSERT, otra persona (u otra pestaña) puede cargar el mismo DNI. Las dos ven “no existe” y las dos insertan. El índice <code>UNIQUE</code> es la <strong>única garantía</strong>: MySQL nunca deja pasar el segundo. El <code>catch</code> traduce ese error a un mensaje para el usuario.</p><p>Es la misma idea del Día 2: las reglas importantes viven en la base, y PHP las hace amables.</p>
+        </div>
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">el sistema</span></figcaption>
+        <pre tabindex="0" aria-label="Estructura de carpetas del sistema"><code>gestion-legajos-php/
+├── index.php              listado · query + fetchAll + foreach
+├── alta.php               alta · INSERT preparado
+├── editar.php             modificación · ?id= + UPDATE … WHERE id
+├── baja.php               baja · confirmación + DELETE por POST
+├── conexion.php           conectar(): PDO y try/catch
+├── funciones.php          e(), limpiar(), validar_docente(), redirigir(), leer_id()…
+├── config.ejemplo.php     modelo de configuración (va al repo)
+├── config.php             la contraseña real (solo en el servidor, .gitignore)
+├── includes/
+│   ├── header.php         &amp;lt;head&amp;gt; y menú
+│   ├── footer.php         pie y &amp;lt;/html&amp;gt;
+│   └── form_docente.php   el formulario del alta y la modificación
+├── css/styles.css         estilos (mobile first)
+├── database/gestion.sql   esquema y datos ficticios
+└── docs/demo/             los GIF de la demo</code></pre>
+      </figure>
+      <p class="texto">El código completo, con la demo en GIF y cómo instalarlo, está en <a href="https://github.com/Prof-NkoCussi/gestion-legajos-php"><code>gestion-legajos-php</code></a>.</p>
+    </div>
+<div class="tabla-scroll">
+          <table class="tabla">
+            <caption>El mapa del ABM</caption>
+            <thead><tr><th scope="col">Acción</th><th scope="col">URL</th><th scope="col">Método</th><th scope="col">SQL</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Listar</th><td><code>index.php</code></td><td>GET</td><td><code>SELECT … ORDER BY apellido, nombre</code></td></tr>
+              <tr><th scope="row">Alta</th><td><code>alta.php</code></td><td>GET muestra · POST guarda</td><td><code>INSERT INTO docentes … VALUES (:dni, …)</code></td></tr>
+              <tr><th scope="row">Modificación</th><td><code>editar.php?id=3</code></td><td>GET muestra · POST guarda</td><td><code>UPDATE docentes SET … WHERE id = :id</code></td></tr>
+              <tr class="clave"><th scope="row">Baja</th><td><code>baja.php?id=7</code></td><td>GET pregunta · POST borra</td><td><code>DELETE FROM docentes WHERE id = :id</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“El DNI tiene un índice UNIQUE en la base. PHP valida el formato, pero la garantía de que no se repita la da MySQL: si llega un duplicado, atrapo la PDOException, miro el código 1062 en errorInfo y muestro un mensaje claro en el campo DNI. Así funciona aunque dos personas carguen al mismo docente al mismo tiempo.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> PHP valida el formato; la base garantiza las reglas; el <code>catch</code> traduce el error a un mensaje humano.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">44</span></footer>
+  </article>
+
+  <!-- =================== PARA PROFUNDIZAR =================== -->
+  <article class="lamina" id="profundizar" aria-labelledby="t-profundizar">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 4</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t-profundizar">Para profundizar</h2>
+      <p class="tit__sub">Lo que te pueden preguntar en la defensa y lo que pasó en el laboratorio</p>
+    </div>
+
+    <div class="g2">
+      <section class="panel" aria-labelledby="pf1">
+        <h3 class="subtitulo" id="pf1">Preguntas que suelen aparecer</h3>
+        <ul class="vinetas">
+          <li><strong>¿Qué es PDO?</strong> Una capa de PHP para hablar con bases de datos con la misma forma de trabajo para varios motores. La conexión es un objeto.</li>
+          <li><strong>¿Qué es la inyección SQL?</strong> Meter código SQL en un dato para cambiar la consulta. Se evita con consultas preparadas; el mínimo privilegio acota el daño.</li>
+          <li><strong>¿Por qué no conectar como root?</strong> Porque si la aplicación tiene un agujero, el atacante hereda los permisos. <code>app_gestion</code> no puede borrar tablas ni ver otras bases.</li>
+          <li><strong>¿Qué es un DSN?</strong> La “dirección” de la base: motor, servidor, nombre y charset, en un texto.</li>
+          <li><strong>¿Qué es PRG?</strong> Post/Redirect/Get: después de un POST que guarda, se redirige a una página GET.</li>
+          <li><strong>¿Dónde guardás la contraseña de la base?</strong> En <code class="cod-ruta">config.php</code>, fuera del repo, con permisos 640.</li>
+        </ul>
+      </section>
+      <section class="panel" aria-labelledby="pf2">
+        <h3 class="subtitulo subtitulo--red" id="pf2">Errores típicos y qué significan</h3>
+        <ul class="vinetas">
+          <li><code>could not find driver</code> → falta la extensión: <code>sudo apt install php-mysql</code> y reiniciar Apache.</li>
+          <li><code>SQLSTATE[HY093]: Invalid parameter number</code> → un marcador sin valor: las claves de <code>execute()</code> no coinciden con el SQL.</li>
+          <li><code>Uncaught PDOException</code> → nadie atrapó el error: página en blanco y el detalle en <code class="cod-ruta">/var/log/apache2/error.log</code>.</li>
+          <li><code>Cannot modify header information - headers already sent</code> → salió algo antes del <code>header()</code>.</li>
+          <li><code>Undefined array key "id"</code> → se leyó <code>$_GET['id']</code> sin <code>??</code>.</li>
+          <li><strong>Tildes rotas</strong> (<em>BenÃ­tez</em>) → falta <code>charset=utf8mb4</code> en el DSN, o los datos se cargaron con otro juego de caracteres.</li>
+        </ul>
+      </section>
+      <section class="panel" aria-labelledby="pf3">
+        <h3 class="subtitulo" id="pf3">Lo que apareció y cómo se resolvió</h3>
+        <ul class="vinetas">
+          <li><code>ERROR 1045</code> al probar <code>mysql -u app_gestion -p</code> → como root, <code>SELECT user, host FROM mysql.user</code> mostró que el usuario existía: la contraseña no coincidía. Se le puso una nueva con <code>ALTER USER</code> y se probó pegándola desde <code class="cod-ruta">config.php</code> (<code>Ctrl+Shift+V</code> en la terminal de VS Code).</li>
+          <li><strong>Página en blanco con «HTTP ERROR 500»</strong> → el log decía <code>require(…/conexion.php): Failed to open stream</code>: el archivo estaba abierto en VS Code pero <strong>sin guardar</strong>. Se diagnosticó con <code>sudo tail</code>, <code>php -l</code> y <code>find</code>, y se creó con <code>code conexion.php</code>.</li>
+          <li><strong>Un byte de diferencia</strong> con el repo (79 contra 80) → VS Code no agregaba el salto de línea final. Se activaron <em>Insert Final Newline</em> y <em>Trim Final Newlines</em>.</li>
+          <li><strong>La ó del log</strong> sale como <code>\xc3\xb3</code>: Apache escribe los caracteres que no son ASCII como sus bytes.</li>
+          <li><strong>1451, no 1217:</strong> en MySQL 8.4, <code>app_gestion</code> también recibe el error con el detalle de la clave foránea. Se corrigió el comentario de <code class="cod-ruta">baja.php</code>.</li>
+          <li><strong>El próximo id fue el 10</strong> y no el 11 que se esperaba: lo que importa es que <code>AUTO_INCREMENT</code> nunca reutiliza un número.</li>
+          <li><strong>Un <code>curl -X POST</code> a la baja borró sin confirmar</strong> → la confirmación no es seguridad; hacen falta login y token.</li>
+          <li><strong><code>funciones.php</code> DISTINTO</strong> al comparar la VM con GitHub → en la VM se habían agregado títulos de sección. Se copiaron al repo, que siempre tiene que quedar igual a la VM.</li>
+        </ul>
+      </section>
+      <section class="panel" aria-labelledby="pf4">
+        <h3 class="subtitulo subtitulo--red" id="pf4">En el servidor y en XAMPP</h3>
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <caption class="sr-only">Diferencias entre el servidor Ubuntu y XAMPP en Windows</caption>
+            <thead><tr><th scope="col"></th><th scope="col">gestion-srv</th><th scope="col">XAMPP</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Motor</th><td>MySQL 8.4</td><td>MariaDB (compatible: mismo driver <code>mysql:</code>)</td></tr>
+              <tr><th scope="row">Usuario</th><td><code>app_gestion</code> con contraseña</td><td><code>root</code> sin contraseña, de fábrica: solo para tu PC</td></tr>
+              <tr><th scope="row">Administrar</th><td><code>mysql&gt;</code> por SSH</td><td>phpMyAdmin en <code>http://localhost/phpmyadmin</code></td></tr>
+              <tr><th scope="row">Errores</th><td>en el log</td><td>en pantalla</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>El código es el mismo: solo cambia <code class="cod-ruta">config.php</code>. Es la ventaja de tener la configuración separada.</p>
+      </section>
+    </div>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">Día 4</span></footer>
+  </article>
+
+  <!-- =================== DESAFÍO: ¿QUÉ PASA? =================== -->
+  <article class="lamina no-imprimir" id="repaso" aria-labelledby="t-repaso">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 4</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t-repaso">Desafío: ¿qué pasa?</h2>
+      <p class="tit__sub">Nueve fragmentos con todo lo del día</p>
+    </div>
+
+    <p class="texto">Leé el código, decidí qué pasa y recién después tocá la opción. Si te equivocás, leé la explicación antes de seguir.</p>
+    <figure class="sim-marco quiz d4-sim" data-quiz="repaso" aria-labelledby="qz-repaso">
+      <div class="sim-marco__cab">
+        <span class="sim-etq sim-etq--red">Simulador</span>
+        <h3 id="qz-repaso">¿Qué pasa?</h3>
+      </div>
+      <div class="quiz__juego d4-viva">
+        <p class="quiz__cuenta" aria-live="polite"></p>
+        <pre class="quiz__cod"><code></code></pre>
+        <p class="quiz__preg"></p>
+        <div class="sim-controles quiz__ops" role="group" aria-label="Opciones"></div>
+        <p class="quiz__res" aria-live="polite" hidden></p>
+        <div class="sim-controles"><button class="boton boton--acento" type="button" data-quiz-sig hidden>Siguiente ▶</button></div>
+      </div>
+      <ol class="quiz__fijo d4-fija"><li><pre class="quiz__cod"><code><span class="c-atr">$stmt</span> = <span class="c-atr">$pdo</span>-&gt;<span class="c-fun">prepare</span>(<span class="c-str">'SELECT * FROM docentes WHERE id = :id'</span>);
+<span class="c-atr">$stmt</span>-&gt;<span class="c-fun">execute</span>([<span class="c-str">'id'</span> =&gt; <span class="c-num">99</span>]);   <span class="c-com">// no existe</span>
+<span class="c-fun">var_dump</span>(<span class="c-atr">$stmt</span>-&gt;<span class="c-fun">fetch</span>());</code></pre><p><strong>¿Qué imprime?</strong> bool(false) · fetch() devuelve una fila o false si no hay ninguna. Por eso editar.php compara $docente === false y responde 404.</p></li><li><pre class="quiz__cod"><code><span class="c-atr">$stmt</span> = <span class="c-atr">$pdo</span>-&gt;<span class="c-fun">prepare</span>(<span class="c-str">'SELECT * FROM docentes WHERE id = :id'</span>);
+<span class="c-atr">$stmt</span>-&gt;<span class="c-fun">execute</span>([<span class="c-str">'id'</span> =&gt; <span class="c-num">99</span>]);
+<span class="c-fun">var_dump</span>(<span class="c-atr">$stmt</span>-&gt;<span class="c-fun">fetchAll</span>());</code></pre><p><strong>¿Qué imprime?</strong> array(0) {} · fetchAll() siempre devuelve un array: vacío si no hay filas. Por eso el listado pregunta count($docentes) === 0.</p></li><li><pre class="quiz__cod"><code><span class="c-atr">$apellido</span> = <span class="c-str">"' OR '1'='1"</span>;
+<span class="c-atr">$sql</span> = <span class="c-str">"SELECT * FROM docentes WHERE apellido = '</span><span class="c-atr">$apellido</span><span class="c-str">'"</span>;
+<span class="c-fun">echo</span> <span class="c-fun">count</span>(<span class="c-atr">$pdo</span>-&gt;<span class="c-fun">query</span>(<span class="c-atr">$sql</span>)-&gt;<span class="c-fun">fetchAll</span>());</code></pre><p><strong>¿Cuántos docentes trae?</strong> 8 · El SQL queda WHERE apellido = '' OR '1'='1': la segunda condición siempre es verdadera y trae a los 8. Es inyección SQL; con prepare + execute daría 0.</p></li><li><pre class="quiz__cod"><code><span class="c-fun">try</span> {
+    <span class="c-atr">$pdo</span>-&gt;<span class="c-fun">exec</span>(<span class="c-str">"INSERT INTO docentes (dni, apellido, nombre)
+               VALUES ('28456123', 'X', 'Y')"</span>);
+} <span class="c-fun">catch</span> (<span class="c-fun">PDOException</span> <span class="c-atr">$e</span>) {
+    <span class="c-fun">var_dump</span>(<span class="c-atr">$e</span>-&gt;<span class="c-fun">getCode</span>());
+}</code></pre><p><strong>¿Qué imprime?</strong> string(5) "23000" · getCode() da el SQLSTATE, «23000», que es el mismo para el DNI repetido (1062) y para las claves foráneas (1451, 1452). El código de MySQL está en $e-&gt;errorInfo[1].</p></li><li><pre class="quiz__cod"><code><span class="c-fun">header</span>(<span class="c-str">'Location: index.php?ok=alta'</span>);
+<span class="c-atr">$pdo</span>-&gt;<span class="c-fun">exec</span>(<span class="c-str">'DELETE FROM docentes WHERE id = 7'</span>);</code></pre><p><strong>¿Se ejecuta el DELETE?</strong> Sí: header() no corta el script · header() solo agrega una cabecera a la respuesta. El script sigue hasta el final: por eso redirigir() termina con exit.</p></li><li><pre class="quiz__cod"><code><span class="c-atr">$stmt</span> = <span class="c-atr">$pdo</span>-&gt;<span class="c-fun">prepare</span>(<span class="c-str">'SELECT * FROM docentes WHERE dni = :dni'</span>);
+<span class="c-atr">$stmt</span>-&gt;<span class="c-fun">execute</span>([<span class="c-str">'documento'</span> =&gt; <span class="c-str">'28456123'</span>]);</code></pre><p><strong>¿Qué pasa?</strong> SQLSTATE[HY093]: Invalid parameter number · Las claves de execute() tienen que coincidir con los marcadores (sin los dos puntos). :dni no recibió valor: error HY093.</p></li><li><pre class="quiz__cod"><code><span class="c-com">// la URL es editar.php?id=3abc</span>
+<span class="c-atr">$id</span> = <span class="c-fun">leer_id</span>(<span class="c-atr">$_GET</span>);
+<span class="c-fun">var_dump</span>(<span class="c-atr">$id</span>);</code></pre><p><strong>¿Qué imprime?</strong> NULL · FILTER_VALIDATE_INT no acepta «3abc», ni «03», ni «-1», ni «1 OR 1=1»: da false, y leer_id() lo convierte en null.</p></li><li><pre class="quiz__cod"><code><span class="c-com">// Laura Gómez ya se llama 'Laura'</span>
+<span class="c-atr">$stmt</span> = <span class="c-atr">$pdo</span>-&gt;<span class="c-fun">prepare</span>(<span class="c-str">'UPDATE docentes SET nombre = :n WHERE id = :id'</span>);
+<span class="c-atr">$stmt</span>-&gt;<span class="c-fun">execute</span>([<span class="c-str">'n'</span> =&gt; <span class="c-str">'Laura'</span>, <span class="c-str">'id'</span> =&gt; <span class="c-num">1</span>]);
+<span class="c-fun">echo</span> <span class="c-atr">$stmt</span>-&gt;<span class="c-fun">rowCount</span>();</code></pre><p><strong>¿Qué imprime?</strong> 0 · rowCount() cuenta las filas que cambiaron de verdad. Guardar sin modificar nada da 0, y no es un error.</p></li><li><pre class="quiz__cod"><code><span class="c-atr">$pdo</span> = <span class="c-fun">new</span> <span class="c-fun">PDO</span>(<span class="c-str">'mysql:host=localhost;dbname=gestoin;charset=utf8mb4'</span>,
+               <span class="c-str">'app_gestion'</span>, <span class="c-atr">$clave</span>);</code></pre><p><strong>¿Qué error da? (la base se llama gestion)</strong> 1044 Access denied … to database · A un usuario sin permisos sobre esa base, MySQL no le confirma si existe: responde 1044, acceso denegado.</p></li></ol>
+    </figure>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">Día 4</span></footer>
+  </article>
+
+  <!-- =================== PREGUNTAS DE REPASO =================== -->
+  <article class="lamina" id="preguntas" aria-labelledby="t-preguntas">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 4</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t-preguntas">Preguntas de repaso</h2>
+      <p class="tit__sub">Cinco preguntas para repasar el día: respondé en voz alta y después compará</p>
+    </div>
+
+    <p class="texto no-imprimir">Apretá el botón, respondé en voz alta y, al terminar (o a los 60 segundos), abrí la respuesta modelo. No hace falta decirla igual: fijate si nombraste las mismas ideas.</p>
+
+    <ol class="preguntas">
+      <li class="pregunta">
+        <h3 class="pregunta__h">¿Qué es PDO y cómo se conecta el sistema a MySQL?</h3>
+        <div class="pregunta__acc no-imprimir"></div>
+        <details>
+          <summary>Ver respuesta modelo</summary>
+          <div>
+            <p class="respuesta">“PDO es la capa de PHP para trabajar con bases de datos: la conexión es un objeto y se usa igual con MySQL, PostgreSQL o SQLite. En el sistema, la función <code>conectar()</code> arma el DSN con el motor, el servidor, la base y <code>charset=utf8mb4</code>, y se conecta con un usuario de permisos mínimos, <code>app_gestion</code>, nunca con root. La configuro para que los errores sean excepciones, que cada fila llegue como array asociativo y que las consultas preparadas las haga MySQL. Si la conexión falla, el detalle va al log de Apache y el usuario ve un mensaje claro con un código 500.”</p>
+            <div class="extra extra--ok"><b>Para sumar puntos</b><p>Mencionar que el <code>charset=utf8mb4</code> evita las tildes rotas y que, con PDO, cambiar de motor es cambiar el DSN.</p></div>
+            <div class="extra extra--mal"><b>Error común</b><p>Conectar como root o escribir la contraseña dentro del código.</p></div>
+          </div>
+        </details>
+      </li>
+      <li class="pregunta">
+        <h3 class="pregunta__h">¿Qué es la inyección SQL y cómo se evita? Dá un ejemplo.</h3>
+        <div class="pregunta__acc no-imprimir"></div>
+        <details>
+          <summary>Ver respuesta modelo</summary>
+          <div>
+            <p class="respuesta">“Es cuando un dato que escribe el usuario termina funcionando como código SQL. Por ejemplo, si armo la consulta pegando el apellido y alguien escribe <code>' OR '1'='1</code>, la condición queda siempre verdadera y salen todos los registros. La evito con consultas preparadas: mando el SQL con marcadores, como <code>:dni</code>, y los datos por separado en el <code>execute</code>. MySQL entiende la consulta antes de ver los datos, entonces el dato siempre es un valor, nunca código. Además, como el usuario de la base no tiene permiso para borrar tablas, aunque algo fallara el daño quedaría acotado.”</p>
+            <div class="extra extra--ok"><b>Para sumar puntos</b><p>Dar el ejemplo de O’Connor: sin mala intención, un apóstrofo rompe la consulta armada a mano. Y aclarar que los marcadores son para valores: para elegir una columna u ordenar se usa una lista blanca.</p></div>
+            <div class="extra extra--mal"><b>Error común</b><p>Creer que alcanza con <code>htmlspecialchars</code> o con escapar las comillas a mano.</p></div>
+          </div>
+        </details>
+      </li>
+      <li class="pregunta">
+        <h3 class="pregunta__h">¿Dónde se guarda la contraseña de la base de datos y por qué no está en GitHub?</h3>
+        <div class="pregunta__acc no-imprimir"></div>
+        <details>
+          <summary>Ver respuesta modelo</summary>
+          <div>
+            <p class="respuesta">“En un archivo <code>config.php</code> que existe solo en el servidor. Está en el <code>.gitignore</code>, así que Git nunca lo sube. En el repositorio dejo un <code>config.ejemplo.php</code> con los mismos campos y la contraseña en blanco, para que quien instale sepa qué completar. En el servidor le doy permisos 640: lo leo y lo edito yo, Apache solo lo lee y nadie más tiene acceso. Y si alguien lo pide desde el navegador, PHP lo ejecuta y no muestra nada: en el laboratorio dio <code>200 0 bytes</code>.”</p>
+            <div class="extra extra--ok"><b>Para sumar puntos</b><p>Contar que, si una contraseña llega a publicarse, lo primero es cambiarla con <code>ALTER USER</code>, porque queda en el historial de Git. Y que una copia como <code>config.php.bak</code> Apache la mostraría como texto.</p></div>
+            <div class="extra extra--mal"><b>Error común</b><p>Borrar el archivo del repositorio y creer que con eso alcanza.</p></div>
+          </div>
+        </details>
+      </li>
+      <li class="pregunta">
+        <h3 class="pregunta__h">¿Cómo se arma la baja de un docente y por qué no se borra con un enlace?</h3>
+        <div class="pregunta__acc no-imprimir"></div>
+        <details>
+          <summary>Ver respuesta modelo</summary>
+          <div>
+            <p class="respuesta">“En dos pasos. El enlace «Baja» del listado solo muestra una confirmación con el nombre y el DNI del docente. El borrado lo hace un formulario POST, porque un GET nunca tiene que cambiar datos: un navegador que precarga enlaces, un buscador o una imagen en otra página podrían borrar sin que nadie haga clic. Además, la base protege los datos: si el docente tiene inscripciones, la clave foránea con RESTRICT no deja borrarlo (error 1451), y el sistema muestra un aviso.”</p>
+            <div class="extra extra--ok"><b>Para sumar puntos</b><p>Mencionar la baja lógica (marcar al docente como inactivo en vez de borrarlo) para conservar la historia, y que sus títulos se borran solos por el <code>ON DELETE CASCADE</code>.</p></div>
+            <div class="extra extra--mal"><b>Error común</b><p>Decir que la confirmación es una medida de seguridad. En el laboratorio, un <code>curl -X POST</code> borró igual: lo que protege de verdad es exigir login y permisos.</p></div>
+          </div>
+        </details>
+      </li>
+      <li class="pregunta">
+        <h3 class="pregunta__h">¿Qué pasa si se carga un DNI que ya existe? ¿Y por qué se redirige después de guardar?</h3>
+        <div class="pregunta__acc no-imprimir"></div>
+        <details>
+          <summary>Ver respuesta modelo</summary>
+          <div>
+            <p class="respuesta">“El DNI tiene un índice UNIQUE en la base: si llega uno repetido, MySQL rechaza el INSERT con el error 1062. Atrapo la PDOException, miro el código en <code>errorInfo[1]</code> y muestro «Ya hay un docente cargado con ese DNI» debajo del campo. Así funciona aunque dos personas carguen al mismo docente al mismo tiempo. Si se guardó bien, redirijo con <code>header('Location: index.php?ok=alta')</code> y <code>exit</code>: es el patrón Post/Redirect/Get, para que un F5 no reenvíe el formulario. El <code>exit</code> va porque <code>header()</code> no corta el script, y el <code>?ok=alta</code> solo elige qué mensaje mostrar de una lista fija.”</p>
+            <div class="extra extra--ok"><b>Para sumar puntos</b><p>Explicar por qué no alcanza con buscar el DNI antes con un SELECT: entre el SELECT y el INSERT otra persona puede cargar el mismo. Y mostrar el 302 con <code>curl -i</code>.</p></div>
+            <div class="extra extra--mal"><b>Error común</b><p>Comparar <code>$e-&gt;getCode()</code> con 1062: devuelve el SQLSTATE, <code>"23000"</code>, que es el mismo para varios errores.</p></div>
+          </div>
+        </details>
+      </li>
+    </ol>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">Día 4</span></footer>
+  </article>
+
+  <!-- =================== RESUMEN DEL DÍA =================== -->
+  <article class="lamina" id="resumen" aria-labelledby="t-resumen">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 4</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t-resumen">Resumen del día</h2>
+      <p class="tit__sub">Lo que quedó hecho y lo que hay que tener a mano</p>
+    </div>
+
+    <div class="g2">
+      <section class="panel" aria-labelledby="r1">
+        <h3 class="subtitulo" id="r1">Hecho</h3>
+        <ul class="checklist">
+          <li>Carpeta <code class="cod-ruta">/var/www/html/gestion</code> de <code>nkocussi:www-data</code>, con setgid</li>
+          <li><code class="cod-ruta">config.php</code> con la contraseña real y permisos 640; <code class="cod-ruta">config.ejemplo.php</code> en el repo</li>
+          <li><code class="cod-ruta">conexion.php</code> probado, y roto a propósito (1044 y 2002)</li>
+          <li>Listado de docentes con <code>fetchAll</code> y <code>foreach</code></li>
+          <li>Alta, con validación y DNI repetido (1062)</li>
+          <li>Modificación con <code>?id=</code> y 404 para los ids que no existen</li>
+          <li>Baja con confirmación por POST y la clave foránea (1451)</li>
+          <li>Repositorio <a href="https://github.com/Prof-NkoCussi/gestion-legajos-php"><code>gestion-legajos-php</code></a>: un commit por función, README con la demo en GIF</li>
+        </ul>
+      </section>
+      <section class="panel" aria-labelledby="r2">
+        <h3 class="subtitulo subtitulo--red" id="r2">Reescritura sin mirar</h3>
+        <p>El bloque que guarda un docente: el <code>INSERT</code> con marcadores, <code>prepare</code> y <code>execute</code> con <code>nulo_si_vacio()</code>, el <code>catch</code> que separa el DNI repetido del resto y la redirección.</p>
+        <ul class="vinetas">
+          <li><strong>Bien:</strong> <code>catch (PDOException $e)</code>, el código en <code>$e-&gt;errorInfo[1]</code> (no en <code>getCode()</code>), el mensaje en <code>$errores['dni']</code>, <code>throw $e</code> para lo demás y <code>redirigir('index.php?ok=alta')</code> solo si no hubo errores.</li>
+          <li><strong>A mejorar:</strong> faltaron los comentarios, y el primer intento vino copiado del archivo. Hay que repetirlo sin nada abierto.</li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="tabla-scroll">
+      <table class="tabla">
+        <caption>Lo que hay que tener a mano del Día 4</caption>
+        <thead><tr><th scope="col">PHP</th><th scope="col">Qué hace</th></tr></thead>
+        <tbody>
+          <tr><td><code>new PDO($dsn, $usuario, $clave, $opciones)</code></td><td>abrir la conexión</td></tr>
+          <tr><td><code>'mysql:host=localhost;dbname=gestion;charset=utf8mb4'</code></td><td>el DSN</td></tr>
+          <tr><td><code>PDO::ERRMODE_EXCEPTION</code> · <code>FETCH_ASSOC</code> · <code>EMULATE_PREPARES =&gt; false</code></td><td>las tres opciones</td></tr>
+          <tr><td><code>$config = require __DIR__ . '/config.php';</code></td><td>leer la configuración (un <code>return</code> de un array)</td></tr>
+          <tr><td><code>try { … } catch (PDOException $e) { … }</code> · <code>error_log()</code></td><td>atrapar el error · mandarlo al log</td></tr>
+          <tr><td><code>$pdo-&gt;query($sql)</code></td><td>consulta sin datos de afuera</td></tr>
+          <tr><td><code>$stmt = $pdo-&gt;prepare($sql)</code> · <code>$stmt-&gt;execute(['dni' =&gt; $dni])</code></td><td>consulta preparada</td></tr>
+          <tr><td><code>fetchAll()</code> · <code>fetch()</code> · <code>rowCount()</code> · <code>lastInsertId()</code></td><td>todas las filas · una o false · filas cambiadas · último id</td></tr>
+          <tr><td><code>$e-&gt;errorInfo[1]</code> (1062, 1451)</td><td>el código de error de MySQL</td></tr>
+          <tr><td><code>filter_var($v, FILTER_VALIDATE_INT, …)</code></td><td>validar el id de la URL</td></tr>
+          <tr><td><code>header('Location: …'); exit;</code> · <code>http_response_code(404)</code></td><td>redirigir · código de estado</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tabla-scroll">
+      <table class="tabla">
+        <caption>Los comandos del Día 4</caption>
+        <thead><tr><th scope="col">Comando</th><th scope="col">Dónde</th><th scope="col">Qué hace</th></tr></thead>
+        <tbody>
+          <tr><td><code>sudo mkdir</code> · <code>sudo chown nkocussi:www-data</code> · <code>sudo chmod 2755</code></td><td>bash</td><td>crear la carpeta del sistema, con el grupo de Apache y setgid</td></tr>
+          <tr><td><code>cp config.ejemplo.php config.php</code> · <code>chmod 640 config.php</code></td><td>bash</td><td>crear la configuración real · que la lea solo Apache</td></tr>
+          <tr><td><code>mysql -u app_gestion -p gestion -e "SELECT …"</code></td><td>bash</td><td>probar el usuario de la aplicación y ver los datos</td></tr>
+          <tr><td><code>sudo mysql -e "SELECT user, host FROM mysql.user …"</code></td><td>bash</td><td>ver si un usuario existe (diagnóstico del 1045)</td></tr>
+          <tr><td><code>ALTER USER 'app_gestion'@'localhost' IDENTIFIED BY '…';</code></td><td>mysql&gt;</td><td>ponerle una contraseña nueva</td></tr>
+          <tr><td><code>php -l archivo.php</code> · <code>code archivo.php</code> · <code>find … -iname</code></td><td>bash</td><td>revisar la sintaxis · abrir o crear el archivo en VS Code · buscar un archivo</td></tr>
+          <tr><td><code>sudo tail -n 1 /var/log/apache2/error.log</code></td><td>bash</td><td>ver el último error de PHP</td></tr>
+          <tr><td><code>sudo systemctl stop mysql</code> · <code>start</code></td><td>bash</td><td>apagar MySQL para probar el error 2002 (y volver a prenderlo)</td></tr>
+          <tr><td><code>curl -s -o /dev/null -w "%{http_code}
+" URL</code> · <code>-X POST</code> · <code>-d</code></td><td>bash</td><td>ver el código de estado · mandar un POST · mandar datos</td></tr>
+          <tr><td><code>for f in …; do curl -s RAW/$f | diff -q - "$f" …; done</code></td><td>bash</td><td>comparar los archivos de la VM con el repositorio</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Día 5:</strong> login con sesiones y <code>password_hash</code>, roles, token CSRF, el listado de docentes por materia con filtro y la exportación a CSV, en el mismo sistema.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">Día 4</span></footer>
+  </article>
+</main>
+
+<script type="application/json" id="datos-dia4">{"viaje": [{"de": "nav", "a": "apache", "t": "Navegador → Apache", "m": "GET /gestion/index.php HTTP/1.1\nHost: 192.168.1.29", "x": "El navegador pide la página. No sabe que existe MySQL: para él es una página más."}, {"de": "apache", "a": "php", "t": "Apache → PHP", "m": "/var/www/html/gestion/index.php", "x": "Apache ve que es un .php y se lo pasa al intérprete de PHP, como en el portal."}, {"de": "php", "a": "mysql", "t": "PHP → MySQL · conexión", "m": "new PDO('mysql:host=localhost;dbname=gestion;charset=utf8mb4',\n        'app_gestion', '••••••••', $opciones)", "x": "conectar() abre la conexión con PDO, con el usuario de permisos mínimos. La contraseña sale de config.php y nunca viaja al navegador."}, {"de": "php", "a": "mysql", "t": "PHP → MySQL · consulta", "m": "SELECT id, dni, apellido, nombre, email, telefono\nFROM docentes\nORDER BY apellido, nombre", "x": "PHP le manda la consulta. Viaja por el socket local: MySQL está en la misma máquina."}, {"de": "mysql", "a": "php", "t": "MySQL → PHP · filas", "m": "+----+-----------+-----------+\n| id | apellido  | nombre    |\n+----+-----------+-----------+\n|  6 | Benítez   | Damián    |\n|  2 | Fernández | Martín    |\n|  1 | Gómez     | Laura     |\n|  8 | Luna      | Ricardo   |\n|  5 | Medina    | Sofía     |\n|  4 | Paz       | Diego     |\n|  3 | Ríos      | Carolina  |\n|  7 | Sosa      | Valentina |\n+----+-----------+-----------+\n8 rows (columnas recortadas)", "x": "MySQL ejecuta la consulta y devuelve las filas, ya ordenadas por apellido."}, {"de": "php", "a": "php", "t": "PHP · fetchAll()", "m": "$docentes = [\n    ['id' => 6, 'dni' => '33221100', 'apellido' => 'Benítez', …],\n    ['id' => 2, 'dni' => '31987654', 'apellido' => 'Fernández', …],\n    … (8 filas)\n];", "x": "fetchAll() convierte las filas en un array de arrays: la misma forma que tenían los datos del portal en datos.php, pero sacados de la base."}, {"de": "php", "a": "apache", "t": "PHP → Apache · HTML", "m": "<tr><td><strong>BENÍTEZ<\/strong>, Damián<\/td><td>33221100<\/td>…<\/tr>\n<tr><td><strong>FERNÁNDEZ<\/strong>, Martín<\/td><td>31987654<\/td>…<\/tr>\n…", "x": "Con foreach arma una fila de la tabla HTML por docente, y pasa cada dato por e() antes de mostrarlo."}, {"de": "apache", "a": "nav", "t": "Apache → Navegador", "m": "HTTP/1.1 200 OK\nContent-Type: text/html; charset=UTF-8\n\n<!DOCTYPE html>\n<html lang=\"es-AR\"> … 8 docentes, por apellido …", "x": "Al navegador le llega solo HTML. Ni el SQL, ni la contraseña, ni las filas crudas salen del servidor."}], "fallos": {"ok": {"n": "Todo bien", "cod": "200 OK", "p": "<h1>Docentes<\/h1>\n8 docentes, por apellido.\nBENÍTEZ, Damián · 33221100 …", "l": "(nada nuevo: no hubo errores)", "x": "Se conectó, consultó y armó la página. El error.log no se entera."}, "clave": {"n": "Contraseña mal", "cod": "500 Internal Server Error", "p": "No se pudo conectar con la base de datos. Avisá al administrador del sistema.", "l": "[Tue Nov 24 15:39:26.865036 2026] [php:notice] [pid 1278:tid 1278] [client 192.168.1.25:53583] Error de conexi\\xc3\\xb3n a MySQL: SQLSTATE[HY000] [1045] Access denied for user 'app_gestion'@'localhost' (using password: YES)", "x": "1045: usuario o contraseña incorrectos. MySQL da el mismo mensaje en los dos casos, a propósito (lo vimos al renombrar el usuario). Se revisa config.php."}, "base": {"n": "Base mal escrita", "cod": "500 Internal Server Error", "p": "No se pudo conectar con la base de datos. Avisá al administrador del sistema.", "l": "[Tue Nov 24 15:39:26.865036 2026] [php:notice] [pid 1278:tid 1278] [client 192.168.1.25:53583] Error de conexi\\xc3\\xb3n a MySQL: SQLSTATE[HY000] [1044] Access denied for user 'app_gestion'@'localhost' to database 'gestoin'", "x": "Con 'gestoin' en vez de 'gestion' no dice «la base no existe» (1049): dice 1044, acceso denegado. A un usuario sin permisos sobre esa base, MySQL no le confirma si existe."}, "apagado": {"n": "MySQL apagado", "cod": "500 Internal Server Error", "p": "No se pudo conectar con la base de datos. Avisá al administrador del sistema.", "l": "[Tue Nov 24 15:41:09.426658 2026] [php:notice] [pid 1277:tid 1277] [client 192.168.1.25:55556] Error de conexi\\xc3\\xb3n a MySQL: SQLSTATE[HY000] [2002] No such file or directory", "x": "2002: no hay nadie del otro lado. Con host 'localhost' PHP busca el socket /var/run/mysqld/mysqld.sock, y con MySQL apagado ese archivo no existe. Se revisa con systemctl status mysql."}, "archivo": {"n": "Falta un archivo", "cod": "500 Internal Server Error", "p": "(página en blanco: Chrome muestra «HTTP ERROR 500»)", "l": "[Tue Nov 24 15:28:32.127447 2026] [php:warn] [pid 1277:tid 1277] [client 192.168.1.25:64088] PHP Warning:  require(/var/www/html/gestion/conexion.php): Failed to open stream: No such file or directory in /var/www/html/gestion/prueba_conexion.php on line 3\n[Tue Nov 24 15:28:32.127709 2026] [php:error] [pid 1277:tid 1277] [client 192.168.1.25:64088] PHP Fatal error:  Uncaught Error: Failed opening required '/var/www/html/gestion/conexion.php' (include_path='.:/usr/share/php') in /var/www/html/gestion/prueba_conexion.php:3", "x": "Pasó en el laboratorio: conexion.php se había creado en VS Code pero no estaba guardado. require es obligatorio: si no encuentra el archivo, corta con un Fatal error. Se diagnosticó con el error.log, php -l y find."}, "sincatch": {"n": "Sin try/catch", "cod": "500 Internal Server Error", "p": "(página en blanco)", "l": "[Tue Nov 24 15:39:26.865036 2026] [php:error] [pid 1278:tid 1278] [client 192.168.1.25:53583] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] No such file or directory in /var/www/html/gestion/conexion.php:27\nStack trace:\n#0 /var/www/html/gestion/conexion.php(27): PDO->__construct()\n#1 /var/www/html/gestion/index.php(6): conectar()\n#2 {main}\n  thrown in /var/www/html/gestion/conexion.php on line 27", "x": "Sin catch, la excepción no la atrapa nadie: «Uncaught». En el servidor display_errors está en Off, así que el usuario ve una página en blanco y no sabe qué pasó."}, "xampp": {"n": "Sin try/catch, en XAMPP", "cod": "500 Internal Server Error", "p": "Fatal error: Uncaught PDOException: SQLSTATE[HY000] [1045] Access denied for user 'app_gestion'@'localhost' (using password: YES) in C:\\xampp\\htdocs\\gestion\\conexion.php:27", "l": "(XAMPP muestra el error en la pantalla)", "x": "Con display_errors en On (lo normal en XAMPP), el usuario ve el usuario de la base, el servidor y la ruta de los archivos. Cómodo para programar, peligroso en un servidor."}}, "iny": [{"entrada": "Gómez", "sql": "SELECT apellido, nombre FROM docentes WHERE apellido = 'Gómez'", "mano": {"filas": [{"apellido": "Gómez", "nombre": "Laura"}]}, "prep": {"filas": [{"apellido": "Gómez", "nombre": "Laura"}]}}, {"entrada": "gomez", "sql": "SELECT apellido, nombre FROM docentes WHERE apellido = 'gomez'", "mano": {"filas": [{"apellido": "Gómez", "nombre": "Laura"}]}, "prep": {"filas": [{"apellido": "Gómez", "nombre": "Laura"}]}}, {"entrada": "' OR '1'='1", "sql": "SELECT apellido, nombre FROM docentes WHERE apellido = '' OR '1'='1'", "mano": {"filas": [{"apellido": "Gómez", "nombre": "Laura"}, {"apellido": "Fernández", "nombre": "Martín"}, {"apellido": "Ríos", "nombre": "Carolina"}, {"apellido": "Paz", "nombre": "Diego"}, {"apellido": "Medina", "nombre": "Sofía"}, {"apellido": "Benítez", "nombre": "Damián"}, {"apellido": "Sosa", "nombre": "Valentina"}, {"apellido": "Luna", "nombre": "Ricardo"}]}, "prep": {"filas": []}}, {"entrada": "O'Connor", "sql": "SELECT apellido, nombre FROM docentes WHERE apellido = 'O'Connor'", "mano": {"error": "SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'Connor'' at line 1"}, "prep": {"filas": []}}, {"entrada": "x'; DROP TABLE docentes; -- ", "sql": "SELECT apellido, nombre FROM docentes WHERE apellido = 'x'; DROP TABLE docentes; -- '", "mano": {"error": "SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'DROP TABLE docentes; -- '' at line 1"}, "prep": {"filas": []}}, {"entrada": "' OR 1=1 -- ", "sql": "SELECT apellido, nombre FROM docentes WHERE apellido = '' OR 1=1 -- '", "mano": {"filas": [{"apellido": "Gómez", "nombre": "Laura"}, {"apellido": "Fernández", "nombre": "Martín"}, {"apellido": "Ríos", "nombre": "Carolina"}, {"apellido": "Paz", "nombre": "Diego"}, {"apellido": "Medina", "nombre": "Sofía"}, {"apellido": "Benítez", "nombre": "Damián"}, {"apellido": "Sosa", "nombre": "Valentina"}, {"apellido": "Luna", "nombre": "Ricardo"}]}, "prep": {"filas": []}}], "fetch": [{"id": 1, "apellido": "Gómez", "nombre": "Laura", "email": "lgomez@mail.com"}, {"id": 2, "apellido": "Fernández", "nombre": "Martín", "email": "mfernandez@mail.com"}, {"id": 3, "apellido": "Ríos", "nombre": "Carolina", "email": "crios@mail.com"}, {"id": 4, "apellido": "Paz", "nombre": "Diego", "email": null}], "quiz": {"repaso": [{"c": "$stmt = $pdo->prepare('SELECT * FROM docentes WHERE id = :id');\n$stmt->execute(['id' => 99]);   // no existe\nvar_dump($stmt->fetch());", "op": ["bool(false)", "array(0) {}", "NULL"], "ok": 0, "x": "fetch() devuelve una fila o false si no hay ninguna. Por eso editar.php compara $docente === false y responde 404.", "h": "<span class=\"c-atr\">$stmt<\/span> = <span class=\"c-atr\">$pdo<\/span>-&gt;<span class=\"c-fun\">prepare<\/span>(<span class=\"c-str\">'SELECT * FROM docentes WHERE id = :id'<\/span>);\n<span class=\"c-atr\">$stmt<\/span>-&gt;<span class=\"c-fun\">execute<\/span>([<span class=\"c-str\">'id'<\/span> =&gt; <span class=\"c-num\">99<\/span>]);   <span class=\"c-com\">// no existe<\/span>\n<span class=\"c-fun\">var_dump<\/span>(<span class=\"c-atr\">$stmt<\/span>-&gt;<span class=\"c-fun\">fetch<\/span>());"}, {"c": "$stmt = $pdo->prepare('SELECT * FROM docentes WHERE id = :id');\n$stmt->execute(['id' => 99]);\nvar_dump($stmt->fetchAll());", "op": ["bool(false)", "array(0) {}", "Error"], "ok": 1, "x": "fetchAll() siempre devuelve un array: vacío si no hay filas. Por eso el listado pregunta count($docentes) === 0.", "h": "<span class=\"c-atr\">$stmt<\/span> = <span class=\"c-atr\">$pdo<\/span>-&gt;<span class=\"c-fun\">prepare<\/span>(<span class=\"c-str\">'SELECT * FROM docentes WHERE id = :id'<\/span>);\n<span class=\"c-atr\">$stmt<\/span>-&gt;<span class=\"c-fun\">execute<\/span>([<span class=\"c-str\">'id'<\/span> =&gt; <span class=\"c-num\">99<\/span>]);\n<span class=\"c-fun\">var_dump<\/span>(<span class=\"c-atr\">$stmt<\/span>-&gt;<span class=\"c-fun\">fetchAll<\/span>());"}, {"c": "$apellido = \"' OR '1'='1\";\n$sql = \"SELECT * FROM docentes WHERE apellido = '$apellido'\";\necho count($pdo->query($sql)->fetchAll());", "q": "¿Cuántos docentes trae?", "op": ["0", "1", "8"], "ok": 2, "x": "El SQL queda WHERE apellido = '' OR '1'='1': la segunda condición siempre es verdadera y trae a los 8. Es inyección SQL; con prepare + execute daría 0.", "h": "<span class=\"c-atr\">$apellido<\/span> = <span class=\"c-str\">\"' OR '1'='1\"<\/span>;\n<span class=\"c-atr\">$sql<\/span> = <span class=\"c-str\">\"SELECT * FROM docentes WHERE apellido = '<\/span><span class=\"c-atr\">$apellido<\/span><span class=\"c-str\">'\"<\/span>;\n<span class=\"c-fun\">echo<\/span> <span class=\"c-fun\">count<\/span>(<span class=\"c-atr\">$pdo<\/span>-&gt;<span class=\"c-fun\">query<\/span>(<span class=\"c-atr\">$sql<\/span>)-&gt;<span class=\"c-fun\">fetchAll<\/span>());"}, {"c": "try {\n    $pdo->exec(\"INSERT INTO docentes (dni, apellido, nombre)\n               VALUES ('28456123', 'X', 'Y')\");\n} catch (PDOException $e) {\n    var_dump($e->getCode());\n}", "op": ["int(1062)", "string(5) \"23000\"", "string(4) \"1062\""], "ok": 1, "x": "getCode() da el SQLSTATE, «23000», que es el mismo para el DNI repetido (1062) y para las claves foráneas (1451, 1452). El código de MySQL está en $e->errorInfo[1].", "h": "<span class=\"c-fun\">try<\/span> {\n    <span class=\"c-atr\">$pdo<\/span>-&gt;<span class=\"c-fun\">exec<\/span>(<span class=\"c-str\">\"INSERT INTO docentes (dni, apellido, nombre)\n               VALUES ('28456123', 'X', 'Y')\"<\/span>);\n} <span class=\"c-fun\">catch<\/span> (<span class=\"c-fun\">PDOException<\/span> <span class=\"c-atr\">$e<\/span>) {\n    <span class=\"c-fun\">var_dump<\/span>(<span class=\"c-atr\">$e<\/span>-&gt;<span class=\"c-fun\">getCode<\/span>());\n}"}, {"c": "header('Location: index.php?ok=alta');\n$pdo->exec('DELETE FROM docentes WHERE id = 7');", "q": "¿Se ejecuta el DELETE?", "op": ["No: header() redirige y corta", "Sí: header() no corta el script", "Da error"], "ok": 1, "x": "header() solo agrega una cabecera a la respuesta. El script sigue hasta el final: por eso redirigir() termina con exit.", "h": "<span class=\"c-fun\">header<\/span>(<span class=\"c-str\">'Location: index.php?ok=alta'<\/span>);\n<span class=\"c-atr\">$pdo<\/span>-&gt;<span class=\"c-fun\">exec<\/span>(<span class=\"c-str\">'DELETE FROM docentes WHERE id = 7'<\/span>);"}, {"c": "$stmt = $pdo->prepare('SELECT * FROM docentes WHERE dni = :dni');\n$stmt->execute(['documento' => '28456123']);", "q": "¿Qué pasa?", "op": ["Trae a Gómez", "No trae nada", "SQLSTATE[HY093]: Invalid parameter number"], "ok": 2, "x": "Las claves de execute() tienen que coincidir con los marcadores (sin los dos puntos). :dni no recibió valor: error HY093.", "h": "<span class=\"c-atr\">$stmt<\/span> = <span class=\"c-atr\">$pdo<\/span>-&gt;<span class=\"c-fun\">prepare<\/span>(<span class=\"c-str\">'SELECT * FROM docentes WHERE dni = :dni'<\/span>);\n<span class=\"c-atr\">$stmt<\/span>-&gt;<span class=\"c-fun\">execute<\/span>([<span class=\"c-str\">'documento'<\/span> =&gt; <span class=\"c-str\">'28456123'<\/span>]);"}, {"c": "// la URL es editar.php?id=3abc\n$id = leer_id($_GET);\nvar_dump($id);", "op": ["int(3)", "NULL", "string(4) \"3abc\""], "ok": 1, "x": "FILTER_VALIDATE_INT no acepta «3abc», ni «03», ni «-1», ni «1 OR 1=1»: da false, y leer_id() lo convierte en null.", "h": "<span class=\"c-com\">// la URL es editar.php?id=3abc<\/span>\n<span class=\"c-atr\">$id<\/span> = <span class=\"c-fun\">leer_id<\/span>(<span class=\"c-atr\">$_GET<\/span>);\n<span class=\"c-fun\">var_dump<\/span>(<span class=\"c-atr\">$id<\/span>);"}, {"c": "// Laura Gómez ya se llama 'Laura'\n$stmt = $pdo->prepare('UPDATE docentes SET nombre = :n WHERE id = :id');\n$stmt->execute(['n' => 'Laura', 'id' => 1]);\necho $stmt->rowCount();", "op": ["1", "0", "false"], "ok": 1, "x": "rowCount() cuenta las filas que cambiaron de verdad. Guardar sin modificar nada da 0, y no es un error.", "h": "<span class=\"c-com\">// Laura Gómez ya se llama 'Laura'<\/span>\n<span class=\"c-atr\">$stmt<\/span> = <span class=\"c-atr\">$pdo<\/span>-&gt;<span class=\"c-fun\">prepare<\/span>(<span class=\"c-str\">'UPDATE docentes SET nombre = :n WHERE id = :id'<\/span>);\n<span class=\"c-atr\">$stmt<\/span>-&gt;<span class=\"c-fun\">execute<\/span>([<span class=\"c-str\">'n'<\/span> =&gt; <span class=\"c-str\">'Laura'<\/span>, <span class=\"c-str\">'id'<\/span> =&gt; <span class=\"c-num\">1<\/span>]);\n<span class=\"c-fun\">echo<\/span> <span class=\"c-atr\">$stmt<\/span>-&gt;<span class=\"c-fun\">rowCount<\/span>();"}, {"c": "$pdo = new PDO('mysql:host=localhost;dbname=gestoin;charset=utf8mb4',\n               'app_gestion', $clave);", "q": "¿Qué error da? (la base se llama gestion)", "op": ["1049 Unknown database", "1044 Access denied … to database", "2002 No such file"], "ok": 1, "x": "A un usuario sin permisos sobre esa base, MySQL no le confirma si existe: responde 1044, acceso denegado.", "h": "<span class=\"c-atr\">$pdo<\/span> = <span class=\"c-fun\">new<\/span> <span class=\"c-fun\">PDO<\/span>(<span class=\"c-str\">'mysql:host=localhost;dbname=gestoin;charset=utf8mb4'<\/span>,\n               <span class=\"c-str\">'app_gestion'<\/span>, <span class=\"c-atr\">$clave<\/span>);"}]}}</script>
+<script src="../assets/js/comun.js"></script>
+<script src="../assets/js/preguntas.js"></script>
+<script src="../assets/js/dia04.js"></script>
+</body>
+</html>

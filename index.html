@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sistema de Gestión — Proyecto Integrador · Software II · Prof. Nicolás A. Cussi</title>
+  <meta name="description" content="Proyecto Integrador de Software II (Técnico en Programación): un sistema web de gestión de legajos docentes, de punta a punta. LAMP, SQL, PHP, JavaScript, Git, Linux, redes y soporte. Prof. Nicolás A. Cussi.">
+  <meta name="theme-color" content="#4F46E5">
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="preload" href="assets/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/estilos.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-servidor" viewBox="0 0 48 48">
+      <rect x="8" y="5" width="32" height="12" rx="2" style="fill:var(--ac)"/>
+      <rect x="8" y="18" width="32" height="12" rx="2" style="fill:var(--ac2)"/>
+      <rect x="8" y="31" width="32" height="12" rx="2"/>
+      <rect x="8" y="5" width="32" height="12" rx="2"/>
+      <rect x="8" y="18" width="32" height="12" rx="2"/>
+      <path d="M14 11h2M14 24h2M14 37h2M24 37h10"/>
+    </symbol>
+  </defs>
+</svg>
+
+<a class="saltar" href="#indice">Saltar al índice</a>
+
+<main class="portada">
+  <div class="cab" aria-hidden="true">
+    <svg class="cab__logo"><use href="#i-servidor"/></svg>
+    <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+    <div class="cab__lema">2026</div>
+    <span class="cab__raya"></span>
+  </div>
+
+  <div class="portada__hero">
+    <h1>Sistema Web de<br> <span>Gestión de Legajos</span></h1>
+    <p class="tit__sub">Proyecto Integrador · Software II · Técnico en Programación</p>
+  </div>
+
+  <p class="portada__datos">
+    <strong class="portada__escuela">C.T.P. “Olga B. de Arko” · Ushuaia, Tierra del Fuego</strong><br>
+    <strong>Prof. Nicolás A. Cussi</strong>
+  </p>
+
+  <p class="uso"><b>El proyecto:</b> construimos de punta a punta un Sistema Web de Gestión de Legajos: títulos, inscripciones y orden de mérito, sobre un servidor Linux con Apache, MySQL y PHP. Al final, cada grupo lo defiende en forma oral.</p>
+
+  <p class="uso"><b>Cómo usarlo:</b> cada día tiene sus láminas con lo que se hizo en el laboratorio, simuladores para practicar, una página “Para profundizar”, una <b>autoevaluación con respuestas modelo</b> y un resumen con los comandos. El botón “PDF” arma las hojas A4.</p>
+
+  <section class="bloque" id="indice" aria-labelledby="t-indice">
+    <h2 class="subtitulo" id="t-indice">Índice</h2>
+    <div class="lista-dias" style="margin-top:12px">
+      <a class="dia" href="dias/dia01.html">
+        <span class="dia__num">01</span>
+        <span class="dia__titulo">Laboratorio + LAMP</span>
+        <span class="dia__temas">Cliente y servidor · LAMP · VirtualBox en modo puente · Ubuntu Server · SSH · LVM · Apache · MySQL · PHP · <code>ss -tlnp</code></span>
+        <span class="dia__meta">Láminas 1–10 <span class="dia__visto" data-visto="1" hidden>· ✓ Visto</span></span>
+      </a>
+      <a class="dia" href="dias/dia02.html">
+        <span class="dia__num">02</span>
+        <span class="dia__titulo">SQL desde cero</span>
+        <span class="dia__temas">Base <code>gestion</code> · claves primarias y foráneas · <code>GRANT</code> · INSERT, SELECT, UPDATE, DELETE · JOIN · GROUP BY · orden de mérito · transacciones y backup</span>
+        <span class="dia__meta">Láminas 11–23 <span class="dia__visto" data-visto="2" hidden>· ✓ Visto</span></span>
+      </a>
+      <a class="dia" href="dias/dia03.html">
+        <span class="dia__num">03</span>
+        <span class="dia__titulo">PHP básico</span>
+        <span class="dia__temas">Variables y tipos · arrays · if, for y foreach · funciones y <code>switch</code> · <code>date()</code> · formularios GET y POST · validación y <code>htmlspecialchars</code> · <code>include</code> · constancias</span>
+        <span class="dia__meta">Láminas 24–33 <span class="dia__visto" data-visto="3" hidden>· ✓ Visto</span></span>
+      </a>
+      <a class="dia" href="dias/dia04.html">
+        <span class="dia__num">04</span>
+        <span class="dia__titulo">PHP + MySQL</span>
+        <span class="dia__temas">Conexión con PDO · <code>config.php</code> fuera del repositorio · try/catch · consultas preparadas e inyección SQL · <code>fetchAll</code> · alta, baja y modificación de docentes · redirigir después de guardar · DNI repetido</span>
+        <span class="dia__meta">Láminas 34–44 <span class="dia__visto" data-visto="4" hidden>· ✓ Visto</span></span>
+      </a>
+      <a class="dia" href="dias/dia05.html">
+        <span class="dia__num">05</span>
+        <span class="dia__titulo">Login, seguridad y listados</span>
+        <span class="dia__temas">Sesiones y cookies · <code>password_hash</code> · proteger cada página · roles admin y operador · token CSRF · XSS e inyección SQL · docentes por materia con JOIN y lista blanca · exportar a CSV</span>
+        <span class="dia__meta">Láminas 45–57 <span class="dia__visto" data-visto="5" hidden>· ✓ Visto</span></span>
+      </a>
+      <a class="dia" href="dias/dia06.html">
+        <span class="dia__num">06</span>
+        <span class="dia__titulo">JavaScript + Git</span>
+        <span class="dia__temas">Un sistema nuevo de alumnos y notas · JavaScript en el navegador y PHP en el servidor · DOM y eventos · validar formularios · buscador en vivo · JSON y <code>fetch</code> · Apache con un Alias a <code>public/</code> · commits, ramas, merge, push y deploy key</span>
+        <span class="dia__meta">Láminas 58–70 <span class="dia__visto" data-visto="6" hidden>· ✓ Visto</span></span>
+      </a>
+      <a class="dia" href="dias/dia07.html">
+        <span class="dia__num">07</span>
+        <span class="dia__titulo">Linux admin + archivos</span>
+        <span class="dia__temas">Usuarios, grupos y permisos · setgid y umask · <code>systemctl</code> y logs · backup con <code>mysqldump</code>, cron y rotación · restaurar y comprobar · <code>ufw</code> · Samba · permisos de compartido contra NTFS</span>
+        <span class="dia__meta">Láminas 71–83 <span class="dia__visto" data-visto="7" hidden>· ✓ Visto</span></span>
+      </a>
+      <div class="dia dia--pronto">
+        <span class="dia__num">08</span>
+        <span class="dia__titulo">Redes, impresoras y hardware</span>
+        <span class="dia__temas">Subnetting · DHCP, DNS y gateway · diagnóstico de red · impresora y scanner en red · casos de soporte</span>
+        <span class="dia__meta">Próximamente</span>
+      </div>
+      <div class="dia dia--pronto">
+        <span class="dia__num">09</span>
+        <span class="dia__titulo">Defensa del proyecto</span>
+        <span class="dia__temas">Simulacro de defensa oral · </span>
+        <span class="dia__meta">Próximamente</span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="pie pie--portada"><span class="pie__linea"></span><span>Sistema de Gestión — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span></footer>
+</main>
+
+<script src="assets/js/comun.js"></script>
+</body>
+</html>

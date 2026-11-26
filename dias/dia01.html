@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Día 1 — Laboratorio + LAMP · Sistema de Legajos</title>
+  <meta name="description" content="Día 1 del Proyecto Integrador de Software II (Sistema de Legajos): cliente y servidor, LAMP, VirtualBox en modo puente, instalación de Ubuntu Server, SSH, Apache, MySQL y PHP. Con simuladores y autoevaluación.">
+  <meta name="theme-color" content="#4F46E5">
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="preload" href="../assets/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/estilos.css">
+</head>
+<body data-dia="1">
+
+<!-- ====== Íconos ====== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-servidor" viewBox="0 0 48 48">
+      <rect x="8" y="5" width="32" height="12" rx="2" style="fill:var(--ac)"/>
+      <rect x="8" y="18" width="32" height="12" rx="2" style="fill:var(--ac2)"/>
+      <rect x="8" y="31" width="32" height="12" rx="2"/>
+      <rect x="8" y="5" width="32" height="12" rx="2"/>
+      <rect x="8" y="18" width="32" height="12" rx="2"/>
+      <path d="M14 11h2M14 24h2M14 37h2M24 37h10"/>
+    </symbol>
+    <symbol id="i-atras" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-descarga" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-foco" viewBox="0 0 48 48">
+      <path d="M24 2.5v4M10 8.5l2.8 2.8M38 8.5l-2.8 2.8M4 22h4M40 22h4"/>
+      <path d="M24 12a10 10 0 0 0-6.2 17.8c1.4 1.2 2.2 2.6 2.2 4.2v1h8v-1c0-1.6.8-3 2.2-4.2A10 10 0 0 0 24 12z" style="fill:var(--ac)"/>
+      <path d="M20 39h8M21.5 43h5"/>
+    </symbol>
+    <symbol id="i-micro" viewBox="0 0 48 48">
+      <rect x="17" y="4" width="14" height="24" rx="7" style="fill:var(--ac)"/>
+      <path d="M11 22a13 13 0 0 0 26 0M24 35v8M17 43h14"/>
+    </symbol>
+    <symbol id="i-cliente" viewBox="0 0 48 48">
+      <rect x="5" y="7" width="38" height="26" rx="3" style="fill:var(--ac)"/>
+      <rect x="5" y="7" width="38" height="26" rx="3"/>
+      <path d="M18 41h12M24 33v8"/>
+    </symbol>
+    <symbol id="i-terminal" viewBox="0 0 48 48">
+      <rect x="4" y="7" width="40" height="34" rx="4" style="fill:var(--ac2)"/>
+      <path d="M8 7h32a4 4 0 0 1 4 4v5H4v-5a4 4 0 0 1 4-4z" style="fill:var(--ac)"/>
+      <rect x="4" y="7" width="40" height="34" rx="4"/>
+      <path d="M4 16h40M12 23l7 6-7 6M23 35h12"/>
+    </symbol>
+    <symbol id="i-base" viewBox="0 0 48 48">
+      <ellipse cx="24" cy="10" rx="15" ry="5" style="fill:var(--ac)"/>
+      <path d="M9 10v28c0 2.8 6.7 5 15 5s15-2.2 15-5V10" style="fill:var(--ac2)"/>
+      <ellipse cx="24" cy="10" rx="15" ry="5"/>
+      <path d="M9 19c0 2.8 6.7 5 15 5s15-2.2 15-5M9 28.5c0 2.8 6.7 5 15 5s15-2.2 15-5"/>
+    </symbol>
+    <symbol id="i-candado" viewBox="0 0 48 48">
+      <path d="M15 21v-6a9 9 0 0 1 18 0v6"/>
+      <rect x="9" y="21" width="30" height="22" rx="4" style="fill:var(--ac)"/>
+      <path d="M24 29v6"/>
+    </symbol>
+    <symbol id="i-red" viewBox="0 0 48 48">
+      <rect x="18" y="4" width="12" height="10" rx="2" style="fill:var(--ac)"/>
+      <rect x="4" y="34" width="12" height="10" rx="2" style="fill:var(--ac2)"/>
+      <rect x="32" y="34" width="12" height="10" rx="2" style="fill:var(--ac2)"/>
+      <path d="M24 14v10M10 34v-10h28v10"/>
+    </symbol>
+    <symbol id="i-disco" viewBox="0 0 48 48">
+      <rect x="6" y="8" width="36" height="32" rx="4" style="fill:var(--ac2)"/>
+      <circle cx="24" cy="22" r="9" style="fill:var(--ac)"/>
+      <circle cx="24" cy="22" r="2"/>
+      <path d="M12 34h6"/>
+    </symbol>
+  </defs>
+</svg>
+
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="barra">
+  <div class="barra__fila">
+    <a class="boton" href="../index.html"><svg aria-hidden="true" focusable="false"><use href="#i-atras"/></svg><span>Índice</span></a>
+    <span class="barra__titulo">Día 1 — Laboratorio + LAMP</span>
+    <button class="boton" type="button" data-imprimir aria-label="Guardar en PDF">
+      <svg aria-hidden="true" focusable="false"><use href="#i-descarga"/></svg><span><span class="boton__largo">Guardar </span>PDF</span>
+    </button>
+  </div>
+  <nav class="partes" aria-label="Partes del Día 1">
+    <a href="#pag-1">1 · Cliente y servidor</a>
+    <a href="#pag-2">2 · LAMP</a>
+    <a href="#pag-3">3 · VM y red</a>
+    <a href="#pag-4">4 · Ubuntu Server</a>
+    <a href="#pag-5">5 · SSH</a>
+    <a href="#pag-5b">5 · SSH explicado</a>
+    <a href="#pag-6">6 · Disco y apt</a>
+    <a href="#pag-7">7 · Apache</a>
+    <a href="#pag-8">8 · MySQL</a>
+    <a href="#pag-9">9 · PHP</a>
+    <a href="#pag-10">10 · Puertos</a>
+    <a href="#profundizar">Para profundizar</a>
+    <a href="#repaso">Terminal de repaso</a>
+    <a href="#preguntas">Preguntas</a>
+    <a href="#resumen">Resumen</a>
+  </nav>
+</header>
+
+<main id="contenido" class="laminas">
+  <h1 class="sr-only">Día 1 — Laboratorio + LAMP</h1>
+
+  <!-- =================== LÁMINA 1 =================== -->
+  <article class="lamina" id="pag-1" aria-labelledby="t1">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 1</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t1"><span class="tit__num">1.</span> Cliente y servidor</h2>
+      <p class="tit__sub">Quién pide, quién responde y por qué ventanilla</p>
+    </div>
+
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-servidor"/></svg>
+      <p>Un <strong>servidor</strong> es un <strong>programa</strong> que se queda esperando pedidos y los contesta. Por extensión, también se le dice servidor a la <strong>máquina</strong> donde corren esos programas.</p>
+    </div>
+
+    <div class="panel">
+      <h3 class="subtitulo">El modelo cliente-servidor</h3>
+      <div class="g2">
+        <div class="tarjeta">
+          <span class="tarjeta__cab">Cliente</span>
+          <svg class="ico ico--l" aria-hidden="true"><use href="#i-cliente"/></svg>
+          <p><strong>Inicia</strong> el pedido. Ejemplos: el navegador, la terminal SSH de Windows, una app.</p>
+        </div>
+        <div class="tarjeta">
+          <span class="tarjeta__cab tarjeta__cab--red">Servidor</span>
+          <svg class="ico ico--l" aria-hidden="true"><use href="#i-servidor"/></svg>
+          <p><strong>Atiende</strong> el pedido. Ejemplos: Apache (web), MySQL (datos), sshd (acceso remoto).</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="par">
+      <div class="panel">
+        <h3 class="subtitulo subtitulo--red">Puertos: la ventanilla de cada servicio</h3>
+        <p>Una misma máquina atiende varias cosas a la vez. Cada servicio <strong>escucha</strong> en un número de <strong>puerto</strong>, y el cliente indica a cuál le habla: <code>IP:puerto</code>.</p>
+      </div>
+      <table class="tabla">
+        <caption>Los puertos del Día 1</caption>
+        <thead><tr><th scope="col">Servicio</th><th scope="col">Puerto</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">SSH</th><td>22</td></tr>
+          <tr><th scope="row">HTTP (web)</th><td>80</td></tr>
+          <tr><th scope="row">HTTPS (web segura)</th><td>443</td></tr>
+          <tr><th scope="row">MySQL</th><td>3306</td></tr>
+          <tr><th scope="row">DNS</th><td>53</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“En el modelo cliente-servidor, el cliente inicia el pedido y el servidor lo atiende. Cada servicio escucha en un puerto, y así una misma máquina puede ofrecer web, base de datos y acceso remoto al mismo tiempo.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> servidor = programa que espera y responde. La IP dice <em>a qué máquina</em> le hablo; el puerto, <em>a qué servicio</em> de esa máquina.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">1</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 2 =================== -->
+  <article class="lamina" id="pag-2" aria-labelledby="t2">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 1</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t2"><span class="tit__num">2.</span> LAMP</h2>
+      <p class="tit__sub">Cuatro programas que juntos sirven una web dinámica</p>
+    </div>
+
+    <p class="texto">Un <strong>stack</strong> es un conjunto de programas que trabajan juntos. <strong>LAMP</strong> es el stack clásico (y libre) para aplicaciones web como el “Sistema de Legajos” que vamos a armar.</p>
+
+    <ul class="lamp">
+      <li><b>L</b><h3>Linux</h3><p>El sistema operativo. La base donde corre todo. Acá: Ubuntu Server 26.04.1 LTS.</p></li>
+      <li><b>A</b><h3>Apache</h3><p>El servidor web. Recibe los pedidos HTTP (puerto 80) y devuelve páginas.</p></li>
+      <li><b>M</b><h3>MySQL</h3><p>El motor de base de datos. Guarda los datos: docentes, títulos, puntajes.</p></li>
+      <li><b>P</b><h3>PHP</h3><p>El lenguaje del lado del servidor. Consulta a MySQL y arma el HTML.</p></li>
+    </ul>
+
+    <figure class="sim-marco flujo" data-flujo aria-labelledby="flujo-t">
+      <div class="sim-marco__cab">
+        <span class="sim-etq">Simulador</span>
+        <h3 id="flujo-t">El recorrido de un pedido</h3>
+      </div>
+      <div class="sim-controles no-imprimir">
+        <div class="selector" role="group" aria-label="Qué pide el navegador">
+          <button type="button" data-flujo-modo="php" aria-pressed="true">prueba.php</button>
+          <button type="button" data-flujo-modo="html" aria-pressed="false">index.html</button>
+        </div>
+      </div>
+      <div class="flujo__svg esquema">
+        <svg viewBox="0 0 700 150" role="img" aria-label="Navegador, Apache, PHP y MySQL en fila, unidos por flechas: HTTP puerto 80 entre navegador y Apache, módulo entre Apache y PHP, SQL puerto 3306 entre PHP y MySQL">
+          <path class="via" data-via="v1" d="M130 75h70"/>
+          <path class="via" data-via="v2" d="M320 75h70"/>
+          <path class="via" data-via="v3" d="M510 75h70"/>
+          <text class="via-txt" x="165" y="62" text-anchor="middle">HTTP :80</text>
+          <text class="via-txt" x="355" y="62" text-anchor="middle">módulo</text>
+          <text class="via-txt" x="545" y="62" text-anchor="middle">SQL :3306</text>
+          <g class="nodo" data-nodo="nav"><rect x="10" y="35" width="120" height="80" rx="10"/><text x="70" y="72" text-anchor="middle">Navegador</text><text class="sub" x="70" y="92" text-anchor="middle">Windows (cliente)</text></g>
+          <g class="nodo" data-nodo="apache"><rect x="200" y="35" width="120" height="80" rx="10"/><text x="260" y="72" text-anchor="middle">Apache</text><text class="sub" x="260" y="92" text-anchor="middle">servidor web</text></g>
+          <g class="nodo" data-nodo="php"><rect x="390" y="35" width="120" height="80" rx="10"/><text x="450" y="72" text-anchor="middle">PHP</text><text class="sub" x="450" y="92" text-anchor="middle">ejecuta código</text></g>
+          <g class="nodo" data-nodo="mysql"><rect x="580" y="35" width="110" height="80" rx="10"/><text x="635" y="72" text-anchor="middle">MySQL</text><text class="sub" x="635" y="92" text-anchor="middle">datos</text></g>
+          <text class="via-txt" x="445" y="140" text-anchor="middle">— todo esto corre dentro de gestion-srv (192.168.1.29) —</text>
+        </svg>
+      </div>
+      <div class="flujo__paso" aria-live="polite"><b>Sin JavaScript</b><p>Mirá los pasos en la lista de abajo.</p></div>
+      <div class="sim-controles no-imprimir">
+        <button class="boton boton--claro" type="button" data-flujo-ant>◀ Anterior</button>
+        <button class="boton boton--acento" type="button" data-flujo-sig>Siguiente ▶</button>
+      </div>
+      <ol class="flujo__lista vinetas">
+        <li><strong>1.</strong> El navegador pide <code>http://192.168.1.29/prueba.php</code> al puerto 80.</li>
+        <li><strong>2.</strong> Apache lo recibe y, como es <code>.php</code>, se lo pasa a PHP.</li>
+        <li><strong>3.</strong> PHP ejecuta el código y le pide datos a MySQL (puerto 3306).</li>
+        <li><strong>4.</strong> MySQL responde; PHP arma el HTML con ese dato.</li>
+        <li><strong>5.</strong> Apache le devuelve el HTML al navegador. Un <code>index.html</code> no pasa por PHP ni por MySQL.</li>
+      </ol>
+    </figure>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“El navegador nunca ve el código PHP: PHP se ejecuta en el servidor y lo único que viaja al cliente es el HTML que generó.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> Linux es la base, Apache atiende, PHP piensa y MySQL recuerda. Un archivo estático lo resuelve Apache solo.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">2</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 3 =================== -->
+  <article class="lamina" id="pag-3" aria-labelledby="t3">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 1</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t3"><span class="tit__num">3.</span> La VM y la red</h2>
+      <p class="tit__sub">VirtualBox, recursos y modo puente</p>
+    </div>
+
+    <div class="par">
+      <div class="panel">
+        <h3 class="subtitulo">La máquina virtual</h3>
+        <p>Una <strong>máquina virtual</strong> es una computadora simulada dentro de la tuya: tiene su propio disco, memoria y placa de red. Si la rompés, tu Windows no se entera.</p>
+        <div class="aviso">
+          <span class="aviso__ico" aria-hidden="true">!</span>
+          <div><h3>Instalación desatendida: desactivada</h3><p>Si VirtualBox ofrece <em>Unattended Installation</em>, se saltea. Si no, instala todo solo y te perdés el proceso que tenés que poder explicar.</p></div>
+        </div>
+      </div>
+      <table class="tabla">
+        <caption>La VM del laboratorio</caption>
+        <tbody>
+          <tr><th scope="row">Nombre</th><td><code>gestion-srv</code></td></tr>
+          <tr><th scope="row">Sistema</th><td>Ubuntu Server 26.04.1 LTS</td></tr>
+          <tr><th scope="row">Memoria</th><td>2048 MB</td></tr>
+          <tr><th scope="row">CPU</th><td>2</td></tr>
+          <tr><th scope="row">Disco</th><td>25 GB, reservado dinámicamente</td></tr>
+          <tr class="clave"><th scope="row">Red</th><td><strong>Adaptador puente</strong> → placa real de la PC</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure class="sim-marco red-sim" data-red aria-labelledby="red-t">
+      <div class="sim-marco__cab">
+        <span class="sim-etq sim-etq--red">Simulador</span>
+        <h3 id="red-t">Modo puente vs NAT</h3>
+      </div>
+      <div class="sim-controles no-imprimir">
+        <div class="selector" role="group" aria-label="Modo de red de la VM">
+          <button type="button" data-red-modo="puente" aria-pressed="true">Puente</button>
+          <button type="button" data-red-modo="nat" aria-pressed="false">NAT</button>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="esquema" data-red-fig="puente">
+          <svg viewBox="0 0 320 210" role="img" aria-label="Modo puente: el router 192.168.1.1 se conecta con la PC Windows 192.168.1.x y, por la misma placa, con la VM 192.168.1.29. Las dos están en la misma red.">
+            <text x="160" y="16" text-anchor="middle">PUENTE</text>
+            <rect x="110" y="26" width="100" height="40" rx="8" fill="#E0E7FF" stroke="#4F46E5" stroke-width="2.5"/>
+            <text x="160" y="44" text-anchor="middle">Router</text><text class="ip" x="160" y="59" text-anchor="middle">192.168.1.1</text>
+            <rect x="20" y="96" width="280" height="104" rx="10" fill="#EEF2F7" stroke="#CBD3DB" stroke-width="2"/>
+            <text x="34" y="116">Tu PC (Windows)</text><text class="ip" x="34" y="132">192.168.1.x</text>
+            <rect x="170" y="112" width="116" height="74" rx="8" fill="#F0FDFA" stroke="#0F766E" stroke-width="2.5"/>
+            <text x="228" y="138" text-anchor="middle">VM gestion-srv</text><text class="ip" x="228" y="156" text-anchor="middle">192.168.1.29</text>
+            <path d="M140 66v30M190 66l38 46" stroke="#0F766E" stroke-width="3"/>
+            <text class="ip" x="34" y="160">misma red:</text><text class="ip" x="34" y="176">192.168.1.0/24</text>
+          </svg>
+        </div>
+        <div class="esquema" data-red-fig="nat">
+          <svg viewBox="0 0 320 210" role="img" aria-label="Modo NAT: el router se conecta solo con la PC Windows. La VM 10.0.2.15 queda en una red interna de VirtualBox, detrás de la PC.">
+            <text x="160" y="16" text-anchor="middle">NAT</text>
+            <rect x="110" y="26" width="100" height="40" rx="8" fill="#E0E7FF" stroke="#4F46E5" stroke-width="2.5"/>
+            <text x="160" y="44" text-anchor="middle">Router</text><text class="ip" x="160" y="59" text-anchor="middle">192.168.1.1</text>
+            <rect x="20" y="96" width="280" height="104" rx="10" fill="#EEF2F7" stroke="#CBD3DB" stroke-width="2"/>
+            <text x="34" y="116">Tu PC (Windows)</text><text class="ip" x="34" y="132">192.168.1.x</text>
+            <rect x="170" y="112" width="116" height="74" rx="8" fill="#FFEDD5" stroke="#C2410C" stroke-width="2.5" stroke-dasharray="6 4"/>
+            <text x="228" y="138" text-anchor="middle">VM gestion-srv</text><text class="ip ip--nat" x="228" y="156" text-anchor="middle">10.0.2.15</text>
+            <path d="M160 66v30" stroke="#0F766E" stroke-width="3"/>
+            <text class="ip ip--nat" x="34" y="160">VM en red</text><text class="ip ip--nat" x="34" y="176">interna, escondida</text>
+          </svg>
+        </div>
+      </div>
+      <div class="sim-controles no-imprimir">
+        <span class="sim-sinjs">Probá desde Windows:</span>
+        <button class="boton boton--claro" type="button" data-red-prueba="ping">ping</button>
+        <button class="boton boton--claro" type="button" data-red-prueba="ssh">ssh</button>
+        <button class="boton boton--claro" type="button" data-red-prueba="web">navegador</button>
+        <button class="boton boton--claro" type="button" data-red-prueba="inet">¿la VM tiene internet?</button>
+      </div>
+      <p class="red-res" aria-live="polite" hidden></p>
+    </figure>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“En modo puente la VM es un equipo más de la red, con IP propia. En NAT queda escondida detrás del anfitrión: sale a internet, pero desde afuera no se llega sin reenviar puertos.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> un servidor tiene que ser alcanzable. Por eso puente: la VM recibe <code>192.168.1.29</code> del router y Windows llega directo.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">3</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 4 =================== -->
+  <article class="lamina" id="pag-4" aria-labelledby="t4">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 1</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t4"><span class="tit__num">4.</span> Instalar Ubuntu Server</h2>
+      <p class="tit__sub">El instalador, pantalla por pantalla</p>
+    </div>
+
+    <p class="texto">El instalador de Ubuntu Server se maneja solo con el teclado: <kbd>↑</kbd> <kbd>↓</kbd> para moverte, <kbd>Espacio</kbd> para marcar y <kbd>Enter</kbd> para elegir. Acá lo podés recorrer de nuevo: las pantallas que cambian no te dejan seguir hasta hacerlo bien.</p>
+
+    <figure class="sim-marco ub-js" data-ub aria-labelledby="ub-t">
+      <div class="sim-marco__cab">
+        <span class="sim-etq">Simulador</span>
+        <h3 id="ub-t">Instalador de Ubuntu Server 26.04.1</h3>
+      </div>
+      <div class="ub">
+        <div class="ub__barra" aria-live="polite">Willkommen! Bienvenue! Welcome!</div>
+        <div class="ub__cuerpo">
+
+          <section class="ub__pantalla" data-titulo="Willkommen! Bienvenue! Welcome! ¡Bienvenido!" data-guia="Elegí el idioma. <b>English</b> te deja los errores en inglés, más fáciles de buscar en internet. En el laboratorio se usó <b>Español</b>: algunas pantallas igual quedan en inglés.">
+            <p>Use UP, DOWN and ENTER keys to select your language.</p>
+            <div class="ub__lista">
+              <label class="ub__op"><input type="radio" name="ub-idioma" data-ub-reset> English</label>
+              <label class="ub__op"><input type="radio" name="ub-idioma" data-ub-reset data-def> Español</label>
+              <label class="ub__op"><input type="radio" name="ub-idioma" data-ub-reset> Português</label>
+              <label class="ub__op"><input type="radio" name="ub-idioma" data-ub-reset> Français</label>
+            </div>
+          </section>
+
+          <section class="ub__pantalla" data-titulo="Keyboard configuration" data-guia="Distribución <b>Spanish (Latin American)</b>, para que <kbd>@</kbd>, <kbd>ñ</kbd> y los símbolos salgan donde los ves en el teclado.">
+            <div class="ub__campo">
+              <label for="ub-tec">Layout:</label>
+              <select id="ub-tec" data-ub-reset data-def="es-la"><option value="en">English (US)</option><option value="es">Spanish</option><option value="es-la">Spanish (Latin American)</option></select>
+              <label for="ub-var">Variant:</label>
+              <select id="ub-var"><option>Spanish (Latin American)</option></select>
+            </div>
+          </section>
+
+          <section class="ub__pantalla" data-regla="tipo" data-titulo="Choose the type of installation" data-guia="<b>Ubuntu Server</b>, la completa. La <em>minimized</em> es para equipos que nadie va a administrar a mano.">
+            <div class="ub__lista">
+              <label class="ub__op"><input type="radio" name="ub-tipo" value="server" data-ub-reset> Ubuntu Server</label>
+              <p class="ub__gris">The default install contains a curated selection of packages that allow a comfortable experience for operating your server.</p>
+              <label class="ub__op"><input type="radio" name="ub-tipo" value="min" data-ub-reset data-def> Ubuntu Server (minimized)</label>
+              <p class="ub__gris">This version has been customized to have a small runtime footprint in environments where humans are not expected to log in.</p>
+            </div>
+          </section>
+
+          <section class="ub__pantalla" data-titulo="Network configuration" data-guia="Tiene que aparecer <code>enp0s3</code> con una IP de tu red. <b>Anotala.</b> Si dice <code>10.0.2.x</code>, la VM quedó en NAT: revisá el adaptador.">
+            <p>Configure at least one interface this server can use to talk to other machines, and which preferably provides sufficient access for updates.</p>
+            <div class="ub__scroll"><table class="ub__tabla">
+              <thead><tr><th scope="col">NAME</th><th scope="col">TYPE</th><th scope="col">NOTES</th></tr></thead>
+              <tbody>
+                <tr><td>[ enp0s3</td><td>eth</td><td>- ▸ ]</td></tr>
+                <tr><td colspan="3">  DHCPv4  <strong style="color:#fff">192.168.1.29/24</strong></td></tr>
+                <tr><td colspan="3" class="ub__gris">  08:00:27:3c:7a:0b / Intel Corporation / 82540EM Gigabit Ethernet Controller</td></tr>
+              </tbody>
+            </table></div>
+          </section>
+
+          <section class="ub__pantalla" data-titulo="Proxy configuration · Ubuntu archive mirror" data-guia="Proxy: <b>vacío</b> (no usás). Mirror: el que viene. Es el servidor de donde se bajan los paquetes.">
+            <div class="ub__campo"><label for="ub-proxy">Proxy address:</label><input id="ub-proxy" type="text" data-ub-reset></div>
+            <div class="ub__campo"><label for="ub-mirror">Mirror address:</label><input id="ub-mirror" type="text" value="http://archive.ubuntu.com/ubuntu/" data-ub-reset data-def="http://archive.ubuntu.com/ubuntu/"></div>
+            <p class="ub__gris">This mirror location passed tests.</p>
+          </section>
+
+          <section class="ub__pantalla" data-titulo="Guided storage configuration" data-guia="<b>Use an entire disk</b> + <b>LVM</b>. Solo usa el disco virtual de 25 GB: tu Windows no se toca.">
+            <div class="ub__lista">
+              <label class="ub__op ub__op--on"><input type="radio" name="ub-disco" checked> Use an entire disk</label>
+              <p class="ub__gris">    [ VBOX_HARDDISK_VB3cc7a0b1-224918e6   local disk 25.000G ▾ ]</p>
+              <label class="ub__op ub__op--on"><input type="checkbox" checked>  Set up this disk as an LVM group</label>
+              <label class="ub__op"><input type="checkbox">  Encrypt the LVM group with LUKS</label>
+              <label class="ub__op"><input type="radio" name="ub-disco"> Custom storage layout</label>
+            </div>
+          </section>
+
+          <section class="ub__pantalla" data-ub-lv data-regla="lv" data-clave data-titulo="Storage configuration" data-guia="Ubuntu usa solo <b>la mitad</b> del grupo LVM para <code>/</code>. Entrá a <b>ubuntu-lv</b> y poné el máximo (<b>22.996G</b>). En el laboratorio lo arreglamos después con <code>lvextend</code>.">
+            <p>RESUMEN DEL SISTEMA DE ARCHIVOS</p>
+            <div class="ub__scroll"><table class="ub__tabla">
+              <thead><tr><th scope="col">PUNTO DE MONTAJE</th><th scope="col">TAMAÑO</th><th scope="col">TIPO</th><th scope="col">DISPOSITIVO</th></tr></thead>
+              <tbody>
+                <tr><td>[ /</td><td data-lv-tam>11.496G</td><td>new ext4</td><td>new LVM logical volume ▸ ]</td></tr>
+                <tr><td>[ /boot</td><td>2.000G</td><td>new ext4</td><td>new partition of disco local ▸ ]</td></tr>
+              </tbody>
+            </table></div>
+            <p>DISPOSITIVOS DISPONIBLES</p>
+            <div class="ub__scroll"><table class="ub__tabla"><tbody>
+              <tr><td>[ ubuntu-vg (new)</td><td>LVM volume group</td><td>22.996G ▸ ]</td></tr>
+              <tr><td>  espacio disponible</td><td></td><td data-lv-libre>11.500G</td></tr>
+            </tbody></table></div>
+            <p>DISPOSITIVOS UTILIZADOS</p>
+            <div class="ub__scroll"><table class="ub__tabla"><tbody>
+              <tr><td>[ ubuntu-vg (new)</td><td>LVM volume group</td><td>22.996G ▸ ]</td></tr>
+              <tr><td><button type="button" class="ub__boton" data-lv-abrir>ubuntu-lv</button></td><td>new, to be formatted as ext4, mounted at /</td><td data-lv-tam>11.496G</td></tr>
+              <tr><td>[ VBOX_HARDDISK_VB3cc7a0b1-224918e6</td><td>disco local</td><td>25.000G ▸ ]</td></tr>
+              <tr><td>  partition 1</td><td>new, BIOS grub spacer</td><td>1.000M</td></tr>
+              <tr><td>  partition 2</td><td>new, to be formatted as ext4, mounted at /boot</td><td>2.000G</td></tr>
+              <tr><td>  partition 3</td><td>new, PV of LVM volume group ubuntu-vg</td><td>22.997G</td></tr>
+            </tbody></table></div>
+            <div class="ub__dialogo" hidden>
+              <p>Editar volumen lógico «ubuntu-lv» del grupo ubuntu-vg</p>
+              <div class="ub__campo"><label for="ub-lv">Size (max 22.996G):</label><input id="ub-lv" type="text" value="11.496G"></div>
+              <div class="ub__botones"><button type="button" class="ub__boton" data-lv-max>Usar máximo</button><button type="button" class="ub__boton ub__boton--sig" data-lv-guardar>Guardar</button></div>
+            </div>
+          </section>
+
+          <section class="ub__pantalla" data-sin-sig data-titulo="Confirmar acción destructiva" data-guia="Aviso de que se borra el disco elegido. Es el disco <b>virtual</b>, vacío: <b>Continuar</b>.">
+            <div class="ub__dialogo">
+              <p>Selecting Continue below will begin the installation process and result in the loss of data on the disks selected to be formatted.</p>
+              <p>You will not be able to return to this or a previous screen once the installation has started.</p>
+              <p>Are you sure you want to continue?</p>
+              <div class="ub__botones"><button type="button" class="ub__boton" data-ub-no>No</button><button type="button" class="ub__boton ub__boton--peligro" data-ub-continuar>Continuar</button></div>
+            </div>
+          </section>
+
+          <section class="ub__pantalla" data-regla="perfil" data-titulo="Profile configuration" data-guia="Con este usuario entrás por SSH. En el laboratorio: servidor <code>gestion-srv</code> (con doble “a”, se cambia con <code>hostnamectl</code>) y usuario <code>nkocussi</code>.">
+            <div class="ub__campo"><label for="ub-n">Your name:</label><input id="ub-n" type="text" data-ub-reset data-def="Nicolás Cussi"></div>
+            <div class="ub__campo"><label for="ub-s">Your server's name:</label><input id="ub-s" type="text" data-ub-reset data-def="gestion-srv"></div>
+            <div class="ub__campo"><label for="ub-u">Pick a username:</label><input id="ub-u" type="text" data-ub-reset data-def="nkocussi"></div>
+            <div class="ub__campo"><label for="ub-p1">Choose a password:</label><input id="ub-p1" type="password" data-ub-reset autocomplete="off"></div>
+            <div class="ub__campo"><label for="ub-p2">Confirm your password:</label><input id="ub-p2" type="password" data-ub-reset autocomplete="off"></div>
+          </section>
+
+          <section class="ub__pantalla" data-titulo="Upgrade to Ubuntu Pro" data-guia="<b>Skip for now.</b> Ubuntu Pro es soporte extendido; para el laboratorio no hace falta.">
+            <div class="ub__lista">
+              <label class="ub__op"><input type="radio" name="ub-pro"> Enable Ubuntu Pro</label>
+              <label class="ub__op ub__op--on"><input type="radio" name="ub-pro" checked> Skip for now</label>
+            </div>
+          </section>
+
+          <section class="ub__pantalla" data-regla="ssh" data-clave data-titulo="SSH configuration" data-guia="La más importante: marcá <b>Install OpenSSH server</b>. Sin esto no entrás desde Windows (se arregla con <code>sudo apt install openssh-server</code>, pero mejor de entrada).">
+            <div class="ub__lista">
+              <label class="ub__op"><input type="checkbox" data-ub-reset> Install OpenSSH server</label>
+              <label class="ub__op ub__op--on"><input type="checkbox" checked> Allow password authentication over SSH</label>
+            </div>
+            <p class="ub__gris">Import SSH key: [ No ▾ ]</p>
+          </section>
+
+          <section class="ub__pantalla" data-regla="snaps" data-titulo="Featured server snaps" data-guia="<b>No marques nada.</b> MySQL, Apache y PHP los instalamos con <code>apt</code>, que es la forma estándar en Ubuntu Server.">
+            <div class="ub__lista">
+              <label class="ub__op"><input type="checkbox" data-ub-reset> microk8s</label>
+              <label class="ub__op"><input type="checkbox" data-ub-reset> nextcloud</label>
+              <label class="ub__op"><input type="checkbox" data-ub-reset> docker</label>
+              <label class="ub__op"><input type="checkbox" data-ub-reset> mosquitto</label>
+              <label class="ub__op"><input type="checkbox" data-ub-reset> powershell</label>
+            </div>
+          </section>
+
+          <section class="ub__pantalla" data-instalando data-titulo="Installing system" data-guia="Instalando. Puede tardar. Si aparecen mensajes de <code>soft lockup</code>, mirá “Para profundizar”.">
+            <div class="ub__progreso"><span></span></div>
+            <pre class="ub__log" style="margin:0;white-space:pre-wrap" data-pasos="configuring apt|installing system|final system configuration|configuring cloud-init|installing openssh-server|downloading and installing security updates|copying logs to installation target|install complete!"></pre>
+          </section>
+
+          <section class="ub__pantalla" data-fin data-boton="↺ Otra vez" data-titulo="gestion-srv · primer arranque" data-guia="¡Listo! En el primer arranque, cloud-init genera las claves SSH del servidor. Apretá <kbd>Enter</kbd> si los mensajes tapan el login.">
+            <p>cloud-init[1003]: Generating public/private ed25519 key pair.</p>
+            <p>cloud-init[1003]: SHA256:CnWFf4ZmGe4EG5Fhw3YqKGN5Gbw8zfEOUZZA4gCDCAw root@gestion-srv</p>
+            <p>&nbsp;</p>
+            <p>gestion-srv login: _</p>
+          </section>
+        </div>
+        <div class="ub__botones">
+          <button type="button" class="ub__boton" data-ub-atras>Atrás</button>
+          <button type="button" class="ub__boton ub__boton--sig" data-ub-sig>Hecho</button>
+        </div>
+      </div>
+      <p class="ub-guia" aria-live="polite"></p>
+    </figure>
+
+    <div class="ub-sinjs">
+      <table class="tabla">
+        <caption>Pantalla por pantalla</caption>
+        <thead><tr><th scope="col">Pantalla</th><th scope="col">Qué elegir</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Idioma</th><td>English o Español</td></tr>
+          <tr><th scope="row">Teclado</th><td>Spanish (Latin American)</td></tr>
+          <tr><th scope="row">Tipo</th><td>Ubuntu Server (no la <em>minimized</em>)</td></tr>
+          <tr><th scope="row">Red</th><td><code>enp0s3</code> con <code>192.168.1.29</code>: anotar la IP</td></tr>
+          <tr><th scope="row">Proxy / Mirror</th><td>vacío / el que viene</td></tr>
+          <tr><th scope="row">Almacenamiento</th><td>Use an entire disk + LVM</td></tr>
+          <tr class="clave"><th scope="row">Resumen del disco</th><td>Editar <code>ubuntu-lv</code> al máximo (22.996G)</td></tr>
+          <tr><th scope="row">Acción destructiva</th><td>Continuar (disco virtual)</td></tr>
+          <tr><th scope="row">Perfil</th><td><code>gestion-srv</code> · usuario <code>nkocussi</code></td></tr>
+          <tr><th scope="row">Ubuntu Pro</th><td>Skip for now</td></tr>
+          <tr class="clave"><th scope="row">SSH</th><td>✅ Install OpenSSH server</td></tr>
+          <tr><th scope="row">Snaps</th><td>Ninguno</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Instalo la versión Server sin interfaz gráfica: consume menos recursos, tiene menos cosas que actualizar y se administra por SSH.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> dos pantallas definen el resto del día: el <b>disco</b> (darle todo el espacio a <code>/</code>) y <b>SSH</b> (marcar OpenSSH server).</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">4</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 5 =================== -->
+  <article class="lamina" id="pag-5" aria-labelledby="t5">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 1</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t5"><span class="tit__num">5.</span> Primer arranque y SSH</h2>
+      <p class="tit__sub">Entrar al servidor desde Windows</p>
+    </div>
+
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-candado"/></svg>
+      <p><strong>SSH</strong> (<em>Secure Shell</em>) es un protocolo de acceso remoto <strong>cifrado</strong>, en el puerto 22. Te deja usar la terminal de otra máquina por la red. Reemplazó a <strong>Telnet</strong>, que mandaba todo, contraseña incluida, en texto plano.</p>
+    </div>
+
+    <figure class="terminal">
+      <figcaption><span class="terminal__titulo">Consola de la VM · después de iniciar sesión</span></figcaption>
+      <pre tabindex="0" aria-label="Mensaje de bienvenida de Ubuntu"><code>Welcome to Ubuntu 26.04.1 LTS (GNU/Linux 7.0.0-44-generic x86_64)
+
+  System load:  0.0                Processes:               126
+  Usage of /:   47.3% of 11.21GB   Users logged in:         0
+  Memory usage: 9%                 IPv4 address for enp0s3: <span class="t-cian">192.168.1.29</span>
+Se pueden aplicar 50 actualizaciones de forma inmediata.
+
+<span class="t-u">nkocussi@gestion-srv</span>:<span class="t-r">~</span>$ _</code></pre>
+      <p class="terminal__nota"><code>11.21GB</code>: el volumen quedó a la mitad (lámina 6). La IP ya aparece acá.</p>
+    </figure>
+
+    <table class="tabla">
+      <caption>Cómo leer el prompt <code>nkocussi@gestion-srv:~$</code></caption>
+      <tbody>
+        <tr><th scope="row"><code>nkocussi</code></th><td>el usuario con el que entraste</td></tr>
+        <tr><th scope="row"><code>gestion-srv</code></th><td>el nombre del equipo</td></tr>
+        <tr><th scope="row"><code>~</code></th><td>tu carpeta personal: <code class="cod-ruta">/home/nkocussi</code></td></tr>
+        <tr><th scope="row"><code>$</code> / <code>#</code></th><td><code>$</code> usuario común · <code>#</code> root</td></tr>
+      </tbody>
+    </table>
+
+    <div class="par par--term">
+      <figure class="terminal">
+        <figcaption><span class="terminal__titulo">PowerShell en Windows</span></figcaption>
+        <pre tabindex="0" aria-label="Conexión por SSH desde Windows"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">PS&gt; </span>ping 192.168.1.29</span>
+Respuesta desde 192.168.1.29: bytes=32 tiempo&lt;1m TTL=64
+<span class="t-cmd"><span class="t-u" aria-hidden="true">PS&gt; </span>ssh nkocussi@192.168.1.29</span>
+The authenticity of host '192.168.1.29' can't be established.
+ED25519 key fingerprint is SHA256:CnWFf4ZmGe4EG5Fhw3...
+Are you sure you want to continue connecting (yes/no/[fingerprint])? <span class="t-cmd">yes</span>
+nkocussi@192.168.1.29's password:</code></pre>
+      </figure>
+      <div class="nota">
+        <h3>La huella del servidor</h3>
+        <p>En el primer arranque, <strong>cloud-init</strong> genera las claves del servidor en <code class="cod-ruta">/etc/ssh/</code>. La huella (<em>fingerprint</em>) es su “DNI”.</p>
+        <p>La primera vez, Windows la muestra y la guarda. Si un día cambia sin motivo, alguien puede estar haciéndose pasar por el servidor (<em>man-in-the-middle</em>).</p>
+      </div>
+    </div>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Administro los servidores Linux por SSH: es cifrado, no necesito estar frente a la máquina y desde un solo lugar llego a todos los equipos.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> del lado del servidor corre <code>sshd</code> (paquete <code>openssh-server</code>); del lado de Windows, el cliente <code>ssh</code>, que ya viene en Windows 10 y 11.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num" aria-label="Lámina 5, hoja 1 de 2">5 · 1/2</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 5 · Hoja 2 =================== -->
+  <article class="lamina" id="pag-5b" aria-labelledby="t5b">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 1</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t5b"><span class="tit__num">5.</span> SSH, explicado simple<span class="sr-only"> (sigue)</span></h2>
+      <p class="tit__sub">Qué es, cómo funciona y por qué es seguro · sigue</p>
+    </div>
+
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-terminal"/></svg>
+      <p>Es un <strong>control remoto de la terminal</strong>: escribís en tu PC y los comandos se ejecutan <strong>en el servidor</strong>. Todo viaja en un <strong>sobre cerrado</strong> que solo abren tu PC y el servidor: el cifrado.</p>
+    </div>
+
+    <div class="panel">
+      <h3 class="subtitulo">Qué significan las letras: <strong>S</strong>ecure <strong>SH</strong>ell</h3>
+      <div class="g2">
+        <div class="tarjeta">
+          <span class="tarjeta__cab">Secure · seguro</span>
+          <p>Comandos, respuestas y contraseña viajan <strong>cifrados</strong>.</p>
+        </div>
+        <div class="tarjeta">
+          <span class="tarjeta__cab tarjeta__cab--red">Shell · intérprete de comandos</span>
+          <p>El programa que entiende lo que escribís. En Ubuntu, <code>bash</code>: el del prompt <code>nkocussi@gestion-srv:~$</code>.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 class="subtitulo subtitulo--red">Qué pasa cuando escribís <code>ssh nkocussi@192.168.1.29</code></h3>
+      <ol class="puntos puntos--red">
+        <li><span><strong>Llamada.</strong> El <code>ssh</code> de Windows golpea el puerto <strong>22</strong> del servidor, donde escucha <code>sshd</code>.</span></li>
+        <li><span><strong>¿Sos vos?</strong> El servidor muestra su <strong>huella</strong>; la primera vez respondés <code>yes</code> y Windows la guarda.</span></li>
+        <li><span><strong>Sobre cerrado.</strong> Acuerdan una clave secreta: desde acá, <strong>todo viaja cifrado</strong>.</span></li>
+        <li><span><strong>Identificación.</strong> Recién ahora mandás tu contraseña, ya cifrada. Si es correcta, aparece el prompt del servidor.</span></li>
+      </ol>
+    </div>
+
+    <figure class="sim-marco espia" data-espia aria-labelledby="espia-t">
+      <div class="sim-marco__cab">
+        <span class="sim-etq sim-etq--red">Simulador</span>
+        <h3 id="espia-t">¿Qué ve alguien que espía la red?</h3>
+      </div>
+      <div class="sim-controles no-imprimir">
+        <div class="selector" role="group" aria-label="Protocolo">
+          <button type="button" data-espia-modo="telnet" aria-pressed="true">Telnet (puerto 23)</button>
+          <button type="button" data-espia-modo="ssh" aria-pressed="false">SSH (puerto 22)</button>
+        </div>
+      </div>
+      <div class="g2 espia__cajas">
+        <figure class="terminal" data-espia-caja="telnet">
+          <figcaption><span class="terminal__titulo">Paquetes capturados · Telnet</span></figcaption>
+          <pre tabindex="0" aria-label="Lo que se captura con Telnet: todo legible"><code>login: <span class="t-mal">nkocussi</span>
+Password: <span class="t-mal">MiClave2026!</span>
+nkocussi@gestion-srv:~$ <span class="t-mal">sudo mysql</span></code></pre>
+          <p class="terminal__nota">❌ Se lee todo, contraseña incluida. Ya no se usa.</p>
+        </figure>
+        <figure class="terminal" data-espia-caja="ssh">
+          <figcaption><span class="terminal__titulo">Paquetes capturados · SSH</span></figcaption>
+          <pre tabindex="0" aria-label="Lo que se captura con SSH: datos cifrados ilegibles"><code><span class="t-cian">SSH-2.0-OpenSSH (Ubuntu)</span>
+8f 3a c1 9e 52 d7 0b 6e a4 f1 27 c9 3d 88 e0 15
+4b 7c 02 fa 91 5e d3 68 0c b2 7f 44 e9 1a 36 cd
+<span class="t-com">... (todo así, imposible de leer)</span></code></pre>
+          <p class="terminal__nota">✅ Ilegible. Y la huella confirma que el servidor es el correcto.</p>
+        </figure>
+      </div>
+    </figure>
+
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“SSH significa Secure Shell: es una terminal remota cifrada. Escribo en mi PC y los comandos se ejecutan en el servidor, por el puerto 22, y nadie que mire la red puede leer lo que mando. También lo uso para copiar archivos de forma segura, con scp o sftp.”</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num" aria-label="Lámina 5, hoja 2 de 2">5 · 2/2</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 6 =================== -->
+  <article class="lamina" id="pag-6" aria-labelledby="t6">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 1</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t6"><span class="tit__num">6.</span> El disco y las actualizaciones</h2>
+      <p class="tit__sub">LVM en caliente y <code>apt</code></p>
+    </div>
+
+    <div class="par">
+      <figure class="terminal">
+        <figcaption><span class="terminal__titulo">Agrandar el volumen raíz</span></figcaption>
+        <pre tabindex="0" aria-label="Comandos para agrandar el volumen con LVM"><code><span class="t-com"># ver los grupos LVM y cuánto queda libre (VFree)</span>
+<span class="t-cmd"><span class="t-ok" aria-hidden="true">$ </span>sudo vgs</span>
+<span class="t-com"># sumar TODO el espacio libre a / (-r agranda también el ext4)</span>
+<span class="t-cmd"><span class="t-ok" aria-hidden="true">$ </span>sudo lvextend -r -l +100%FREE /dev/ubuntu-vg/ubuntu-lv</span>
+<span class="t-com"># comprobar: tiene que decir ~22G</span>
+<span class="t-cmd"><span class="t-ok" aria-hidden="true">$ </span>df -h /</span></code></pre>
+      </figure>
+      <div class="nota">
+        <h3>¿Qué es LVM?</h3>
+        <p>Una capa entre el disco físico y el sistema de archivos. Permite <strong>agrandar, achicar o sumar discos</strong> a un volumen sin reinstalar y sin apagar.</p>
+        <p>Ubuntu deja libre la mitad del grupo a propósito, para que vos decidas dónde usarla.</p>
+      </div>
+    </div>
+
+    <div class="par">
+      <figure class="terminal">
+        <figcaption><span class="terminal__titulo">Actualizar el sistema</span></figcaption>
+        <pre tabindex="0" aria-label="Comandos apt update y apt upgrade"><code><span class="t-com"># descarga la LISTA de paquetes (todavía no instala nada)</span>
+<span class="t-cmd"><span class="t-ok" aria-hidden="true">$ </span>sudo apt update</span>
+<span class="t-com"># instala las actualizaciones (-y responde "sí" solo)</span>
+<span class="t-cmd"><span class="t-ok" aria-hidden="true">$ </span>sudo apt upgrade -y</span>
+...
+Running kernel seems to be up-to-date.
+Restarting services...
+ systemctl restart cron.service ... ssh.service ...
+Service restarts being deferred:
+ systemctl restart unattended-upgrades.service ...
+User sessions running outdated binaries: ...
+<span class="t-cmd"><span class="t-ok" aria-hidden="true">$ </span>sudo reboot</span></code></pre>
+      </figure>
+      <div class="nota">
+        <h3><code>update</code> vs <code>upgrade</code></h3>
+        <p><code>update</code> actualiza el <strong>catálogo</strong>; <code>upgrade</code> actualiza los <strong>programas</strong>. Pregunta clásica.</p>
+        <p>Al final, <strong>needrestart</strong> avisa qué servicios reinició y cuáles quedan para después. Un <code>reboot</code> deja todo limpio.</p>
+        <p><code>sudo</code> ejecuta como administrador (root).</p>
+      </div>
+    </div>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Si el servidor del sistema se queda sin espacio, con LVM agrego un disco o uso el espacio libre del grupo y extiendo el volumen en caliente, sin reinstalar.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> primero el espacio (<code>lvextend</code>), después las actualizaciones (<code>apt update</code> + <code>upgrade</code>), y recién ahí se instalan servicios.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">6</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 7 =================== -->
+  <article class="lamina" id="pag-7" aria-labelledby="t7">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 1</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t7"><span class="tit__num">7.</span> Apache</h2>
+      <p class="tit__sub">La A: instalar, verificar y saber dónde está todo</p>
+    </div>
+
+    <figure class="terminal">
+      <figcaption><span class="terminal__titulo">Instalar y verificar</span></figcaption>
+      <pre tabindex="0" aria-label="Instalación de Apache y su estado"><code><span class="t-cmd"><span class="t-ok" aria-hidden="true">$ </span>sudo apt install apache2 -y</span>
+<span class="t-cmd"><span class="t-ok" aria-hidden="true">$ </span>systemctl status apache2</span>
+<span class="t-ok">●</span> apache2.service - The Apache HTTP Server
+     Loaded: loaded (/usr/lib/systemd/system/apache2.service; <span class="t-ok">enabled</span>; preset: <span class="t-ok">enabled</span>)
+     Active: <span class="t-ok">active (running)</span> since Sat 2026-11-21 05:27:45 UTC; 21s ago
+   Main PID: 2143 (apache2)
+     Memory: 5.6M (peak: 5.6M)
+nov 21 05:27:45 gestion-srv apachectl[2143]: AH00558: apache2: Could not reliably determine the server's fully qualified domain name...</code></pre>
+      <p class="terminal__nota"><code>enabled</code> = arranca solo al prender · <code>active (running)</code> = está andando · se sale del paginador con <kbd>q</kbd>.</p>
+    </figure>
+
+    <div class="g2">
+      <table class="tabla">
+        <caption>Manejar un servicio con <code>systemctl</code></caption>
+        <tbody>
+          <tr><th scope="row"><code>status</code></th><td>ver el estado</td></tr>
+          <tr><th scope="row"><code>start</code> / <code>stop</code></th><td>arrancar / detener</td></tr>
+          <tr><th scope="row"><code>restart</code></th><td>reiniciar (corta conexiones)</td></tr>
+          <tr><th scope="row"><code>reload</code></th><td>releer la configuración sin cortar</td></tr>
+          <tr><th scope="row"><code>enable</code></th><td>que arranque al encender</td></tr>
+        </tbody>
+      </table>
+      <table class="tabla">
+        <caption>Dónde está cada cosa</caption>
+        <tbody>
+          <tr><th scope="row"><code class="cod-ruta">/etc/apache2/</code></th><td>configuración (<code>apache2.conf</code>, <code>ports.conf</code>)</td></tr>
+          <tr><th scope="row"><code>sites-</code> / <code>mods-enabled</code></th><td>sitios y módulos activos (<code>a2ensite</code>, <code>a2enmod</code>)</td></tr>
+          <tr class="clave"><th scope="row"><code class="cod-ruta">/var/www/html/</code></th><td><strong>DocumentRoot</strong>: los archivos de la web</td></tr>
+          <tr><th scope="row"><code class="cod-ruta">/var/log/apache2/</code></th><td><code>access.log</code> (visitas) y <code>error.log</code> (errores)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="par">
+      <figure class="terminal">
+        <figcaption><span class="terminal__titulo">Sacar el aviso AH00558</span></figcaption>
+        <pre tabindex="0" aria-label="Configurar ServerName"><code><span class="t-cmd"><span class="t-ok" aria-hidden="true">$ </span>echo "ServerName localhost" | sudo tee /etc/apache2/conf-available/servername.conf</span>
+<span class="t-cmd"><span class="t-ok" aria-hidden="true">$ </span>sudo a2enconf servername</span>
+<span class="t-cmd"><span class="t-ok" aria-hidden="true">$ </span>sudo apache2ctl configtest</span>
+Syntax OK
+<span class="t-cmd"><span class="t-ok" aria-hidden="true">$ </span>sudo systemctl reload apache2</span></code></pre>
+      </figure>
+      <div class="aviso">
+        <span class="aviso__ico" aria-hidden="true">!</span>
+        <div><h3>Siempre <code>configtest</code> antes de reiniciar</h3><p>Si la configuración tiene un error y reiniciás igual, Apache no levanta y <strong>el sitio se cae</strong>. AH00558 es solo una advertencia: Apache no sabe su nombre.</p></div>
+      </div>
+    </div>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Si una página no carga, miro <code>systemctl status apache2</code> y después <code>/var/log/apache2/error.log</code>. El log casi siempre dice qué pasa.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> <code>http://192.168.1.29</code> mostró <b>“It works!”</b>: Apache atiende y la red llega. Los archivos van en <code class="cod-ruta">/var/www/html/</code>.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">7</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 8 =================== -->
+  <article class="lamina" id="pag-8" aria-labelledby="t8">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 1</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t8"><span class="tit__num">8.</span> MySQL</h2>
+      <p class="tit__sub">La M: instalar, asegurar y crear un usuario</p>
+    </div>
+
+    <div class="par">
+      <figure class="terminal">
+        <figcaption><span class="terminal__titulo">Instalar y asegurar</span></figcaption>
+        <pre tabindex="0" aria-label="Instalación de MySQL y asistente de seguridad"><code><span class="t-cmd"><span class="t-ok" aria-hidden="true">$ </span>sudo apt install mysql-server -y</span>
+<span class="t-cmd"><span class="t-ok" aria-hidden="true">$ </span>sudo mysql_secure_installation</span>
+Please enter 0 = LOW, 1 = MEDIUM and 2 = STRONG: <span class="t-cmd">1</span>
+Skipping password set for root as authentication
+with auth_socket is used by default.
+Remove anonymous users? <span class="t-cmd">y</span>
+Disallow root login remotely? <span class="t-cmd">y</span>
+Remove test database and access to it? <span class="t-cmd">y</span>
+Reload privilege tables now? <span class="t-cmd">y</span>
+All done!</code></pre>
+      </figure>
+      <table class="tabla">
+        <caption>Qué hace cada respuesta</caption>
+        <tbody>
+          <tr><th scope="row">MEDIUM</th><td>contraseñas de 8+ con mayúscula, número y símbolo</td></tr>
+          <tr><th scope="row">auth_socket</th><td>root entra solo con <code>sudo</code>, sin contraseña</td></tr>
+          <tr><th scope="row">anónimos</th><td>se borran usuarios sin nombre</td></tr>
+          <tr><th scope="row">root remoto</th><td>root solo desde el propio servidor</td></tr>
+          <tr><th scope="row">test</th><td>se borra una base que cualquiera podía usar</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure class="terminal terminal--ancha">
+      <figcaption><span class="terminal__titulo">Dentro de MySQL (sudo mysql)</span></figcaption>
+      <pre tabindex="0" aria-label="Crear el usuario lab y listar los usuarios"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">mysql&gt; </span>CREATE USER 'lab'@'localhost' IDENTIFIED BY 'Lab2026!';</span>
+Query OK, 0 rows affected (0,01 sec)
+
+<span class="t-cmd"><span class="t-u" aria-hidden="true">mysql&gt; </span>SELECT user, host, plugin FROM mysql.user;</span>
++------------------+-----------+-----------------------+
+| user             | host      | plugin                |
++------------------+-----------+-----------------------+
+| debian-sys-maint | localhost | auth_socket           |
+| <span class="t-cian">lab</span>              | localhost | caching_sha2_password |
+| mysql.infoschema | localhost | caching_sha2_password |
+| mysql.session    | localhost | caching_sha2_password |
+| mysql.sys        | localhost | caching_sha2_password |
+| <span class="t-cian">root</span>             | localhost | auth_socket           |
++------------------+-----------+-----------------------+
+6 rows in set (0,00 sec)</code></pre>
+      <p class="terminal__nota">Todos son <code>@localhost</code> y no hay anónimos. <code>caching_sha2_password</code> guarda la contraseña como hash SHA-256, nunca en texto plano.</p>
+    </figure>
+
+    <div class="g2">
+      <div class="nota">
+        <h3>Usuario = nombre + host</h3>
+        <p><code>'lab'@'localhost'</code> y <code>'lab'@'%'</code> son <strong>dos usuarios distintos</strong>: el primero entra solo desde el servidor; el segundo, desde cualquier lado.</p>
+      </div>
+      <div class="nota">
+        <h3>Mínimo privilegio</h3>
+        <p>La aplicación usa su propio usuario, con permisos solo sobre su base. Si vulneran la app, no se llevan el servidor de bases entero.</p>
+      </div>
+    </div>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Nunca conecto una aplicación con root. Le creo un usuario propio, solo desde localhost y solo con permisos sobre su base: principio de mínimo privilegio.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> <code>mysql_secure_installation</code> cierra lo inseguro de fábrica; <code>auth_socket</code> protege a root; la app usa <code>lab</code>.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">8</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 9 =================== -->
+  <article class="lamina" id="pag-9" aria-labelledby="t9">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 1</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t9"><span class="tit__num">9.</span> PHP y la prueba integral</h2>
+      <p class="tit__sub">La P, y las cuatro letras trabajando juntas</p>
+    </div>
+
+    <div class="par">
+      <figure class="terminal">
+        <figcaption><span class="terminal__titulo">Instalar PHP</span></figcaption>
+        <pre tabindex="0" aria-label="Instalación de PHP y verificación"><code><span class="t-cmd"><span class="t-ok" aria-hidden="true">$ </span>sudo apt install php libapache2-mod-php php-mysql -y</span>
+<span class="t-cmd"><span class="t-ok" aria-hidden="true">$ </span>sudo systemctl restart apache2</span>
+<span class="t-cmd"><span class="t-ok" aria-hidden="true">$ </span>php -v</span>
+PHP 8.5.4 (cli) (built: Nov 19 2026 00:22:49) (NTS)
+    with Zend OPcache v8.5.4, ...
+<span class="t-cmd"><span class="t-ok" aria-hidden="true">$ </span>php -m | grep -i mysql</span>
+<span class="t-mal">mysql</span>i
+<span class="t-mal">mysql</span>nd
+pdo_<span class="t-mal">mysql</span></code></pre>
+      </figure>
+      <table class="tabla">
+        <caption>Los tres paquetes</caption>
+        <tbody>
+          <tr><th scope="row"><code>php</code></th><td>el intérprete</td></tr>
+          <tr><th scope="row"><code>libapache2-mod-php</code></th><td>enseña a Apache a ejecutar <code>.php</code></td></tr>
+          <tr><th scope="row"><code>php-mysql</code></th><td>PDO y mysqli para hablar con MySQL</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="par">
+      <table class="tabla">
+        <caption>Lo que importa de <code>info.php</code> (<code>phpinfo()</code>)</caption>
+        <tbody>
+          <tr class="clave"><th scope="row">Server API</th><td>Apache 2 Handler: Apache ejecuta PHP</td></tr>
+          <tr><th scope="row">php.ini cargado</th><td><code class="cod-ruta">/etc/php/8.5/apache2/php.ini</code> (el de la terminal es <code class="cod-ruta">cli/php.ini</code>)</td></tr>
+          <tr><th scope="row">Apache</th><td>2.4.66 (Ubuntu)</td></tr>
+          <tr class="clave"><th scope="row">User/Group</th><td><code>www-data</code>: Apache no corre como root</td></tr>
+        </tbody>
+      </table>
+      <div class="aviso">
+        <span class="aviso__ico" aria-hidden="true">!</span>
+        <div><h3><code>info.php</code> nunca queda publicado</h3><p>Muestra versiones, rutas y usuarios: información de oro para un atacante. Se borra después de probar.</p></div>
+      </div>
+    </div>
+
+    <figure class="codigo">
+      <figcaption><span class="codigo__archivo">/var/www/html/prueba.php</span></figcaption>
+      <pre tabindex="0" aria-label="Código de prueba.php"><code><span class="c-etq">&lt;?php</span>                                   <span class="c-com">// abre PHP</span>
+<span class="c-atr">$host</span>    = <span class="c-str">'localhost'</span>;                 <span class="c-com">// MySQL corre en la misma máquina</span>
+<span class="c-atr">$usuario</span> = <span class="c-str">'lab'</span>;                       <span class="c-com">// el usuario que creamos en MySQL</span>
+<span class="c-atr">$clave</span>   = <span class="c-str">'Lab2026!'</span>;                  <span class="c-com">// su contraseña (solo laboratorio)</span>
+
+<span class="c-etq">try</span> {                                   <span class="c-com">// intentá esto; si falla, salta al catch</span>
+    <span class="c-atr">$pdo</span> = <span class="c-etq">new</span> <span class="c-fun">PDO</span>(<span class="c-str">"mysql:host=$host;charset=utf8mb4"</span>, <span class="c-atr">$usuario</span>, <span class="c-atr">$clave</span>);
+    <span class="c-com">// conexión con PDO: motor mysql, en localhost, con utf8mb4 (acentos y ñ)</span>
+    <span class="c-atr">$version</span> = <span class="c-atr">$pdo</span>-&gt;<span class="c-fun">query</span>(<span class="c-str">'SELECT VERSION()'</span>)-&gt;<span class="c-fun">fetchColumn</span>();
+    <span class="c-com">// manda una consulta SQL y trae el primer valor: la versión</span>
+    <span class="c-etq">echo</span> <span class="c-str">"✅ LAMP OK — PHP "</span> . <span class="c-num">PHP_VERSION</span> . <span class="c-str">" conectado a MySQL $version"</span>;
+} <span class="c-etq">catch</span> (<span class="c-fun">PDOException</span> <span class="c-atr">$e</span>) {             <span class="c-com">// si la conexión falló...</span>
+    <span class="c-etq">echo</span> <span class="c-str">"❌ Error: "</span> . <span class="c-atr">$e</span>-&gt;<span class="c-fun">getMessage</span>();  <span class="c-com">// ...muestra el motivo</span>
+}</code></pre>
+    </figure>
+
+    <div class="aviso aviso--ok">
+      <span class="aviso__ico" aria-hidden="true">✓</span>
+      <div><h3>Resultado en <code>http://192.168.1.29/prueba.php</code></h3><p><strong>✅ LAMP OK — PHP 8.5.4 conectado a MySQL 8.4</strong>. El archivo no cierra con <code>?&gt;</code> (en archivos solo PHP evita espacios sobrantes). Al terminar: <code>sudo rm /var/www/html/info.php /var/www/html/prueba.php</code>.</p></div>
+    </div>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> <code>info.php</code> prueba Apache + PHP; <code>prueba.php</code> prueba PHP + MySQL. Las dos juntas demuestran que el stack LAMP está completo.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">9</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 10 =================== -->
+  <article class="lamina" id="pag-10" aria-labelledby="t10">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 1</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t10"><span class="tit__num">10.</span> ¿Qué está escuchando?</h2>
+      <p class="tit__sub"><code>ss -tlnp</code> y la superficie de ataque</p>
+    </div>
+
+    <figure class="terminal terminal--ancha">
+      <figcaption><span class="terminal__titulo">Puertos abiertos en gestion-srv</span></figcaption>
+      <pre tabindex="0" aria-label="Salida de sudo ss -tlnp"><code><span class="t-cmd"><span class="t-ok" aria-hidden="true">$ </span>sudo ss -tlnp</span>
+State   Local Address:Port   Process
+LISTEN  127.0.0.53%lo:53     users:(("systemd-resolve",pid=593,fd=17))
+LISTEN     127.0.0.54:53     users:(("systemd-resolve",pid=593,fd=19))
+LISTEN      <span class="t-cian">127.0.0.1:3306</span>   users:(("<span class="t-ok">mysqld</span>",pid=3029,fd=24))
+LISTEN        <span class="t-cian">0.0.0.0:22</span>     users:(("<span class="t-ok">sshd</span>",pid=1411,fd=3),("systemd",pid=1,fd=208))
+LISTEN     127.0.0.1:33060   users:(("mysqld",pid=3029,fd=21))
+LISTEN           [::]:22     users:(("sshd",pid=1411,fd=4),("systemd",pid=1,fd=210))
+LISTEN              <span class="t-cian">*:80</span>     users:(("<span class="t-ok">apache2</span>",pid=10200,fd=4),("apache2",pid=10174,fd=4),…)</code></pre>
+      <p class="terminal__nota"><code>-t</code> TCP · <code>-l</code> solo los que escuchan · <code>-n</code> puertos en número · <code>-p</code> qué proceso (necesita <code>sudo</code>). Columnas Recv-Q, Send-Q y Peer omitidas.</p>
+    </figure>
+
+    <table class="tabla">
+      <caption>Línea por línea</caption>
+      <thead><tr><th scope="col">Dirección:Puerto</th><th scope="col">Proceso</th><th scope="col">Qué significa</th></tr></thead>
+      <tbody>
+        <tr><td><code>127.0.0.53:53</code></td><td>systemd-resolved</td><td>DNS local de Ubuntu</td></tr>
+        <tr class="clave"><td><code>127.0.0.1:3306</code></td><td>mysqld</td><td>MySQL <strong>solo desde el propio servidor</strong></td></tr>
+        <tr><td><code>127.0.0.1:33060</code></td><td>mysqld</td><td>X Protocol de MySQL, también local</td></tr>
+        <tr><td><code>0.0.0.0:22</code> · <code>[::]:22</code></td><td>sshd</td><td>SSH abierto a la red, en IPv4 e IPv6</td></tr>
+        <tr><td><code>*:80</code></td><td>apache2</td><td>la web, abierta a la red (proceso principal + workers)</td></tr>
+      </tbody>
+    </table>
+
+    <div class="g2">
+      <div class="nota">
+        <h3><code>127.0.0.1</code> vs <code>0.0.0.0</code></h3>
+        <p><code>127.0.0.1</code>: acepta conexiones <strong>solo desde la misma máquina</strong>. <code>0.0.0.0</code> o <code>*</code>: desde <strong>cualquier interfaz</strong>, o sea, desde la red.</p>
+      </div>
+      <div class="nota">
+        <h3>Snapshot <code>LAMP-limpio</code></h3>
+        <p><code>sudo poweroff</code> → VirtualBox → <em>Máquina → Instantáneas → Tomar</em>. Si mañana rompo algo, vuelvo a este punto en segundos.</p>
+      </div>
+    </div>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Con <code>ss -tlnp</code> verifico qué servicios escuchan y desde dónde. SSH y Apache están expuestos porque los necesito; MySQL escucha solo en 127.0.0.1, así la base no es accesible desde afuera. Eso reduce la superficie de ataque.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> todo servicio que escucha en la red es una puerta. Abrís solo las que necesitás.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">10</span></footer>
+  </article>
+
+  <!-- =================== PARA PROFUNDIZAR =================== -->
+  <article class="lamina" id="profundizar" aria-labelledby="tpf">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 1</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="tpf">Para profundizar</h2>
+      <p class="tit__sub">Lo que te pueden preguntar en la defensa y lo que pasó en el laboratorio</p>
+    </div>
+
+    <div class="g2">
+      <section class="panel" aria-labelledby="pf1">
+        <h3 class="subtitulo" id="pf1">“La página no carga”: el orden</h3>
+        <ol class="puntos">
+          <li><span>¿Llego? <code>ping 192.168.1.29</code> y <code>ssh</code>.</span></li>
+          <li><span>¿Está andando? <code>systemctl status apache2 mysql</code>.</span></li>
+          <li><span>¿Escucha? <code>sudo ss -tlnp</code> (80 y 3306).</span></li>
+          <li><span>¿Por qué falló? <code class="cod-ruta">/var/log/apache2/error.log</code> o <code>journalctl -u apache2</code>.</span></li>
+          <li><span>¿Toqué algo? <code>sudo apache2ctl configtest</code>, y recién ahí <code>restart</code>.</span></li>
+        </ol>
+      </section>
+      <section class="panel" aria-labelledby="pf2">
+        <h3 class="subtitulo subtitulo--red" id="pf2">auth_socket, explicado</h3>
+        <p>MySQL le pregunta a Linux <strong>qué usuario del sistema</strong> se está conectando. Si es root (o usa <code>sudo</code>), entra sin contraseña; si no, no entra de ninguna forma:</p>
+        <p><code>ERROR 1698 (28000): Access denied for user 'nkocussi'@'localhost'</code></p>
+        <p>No hay contraseña de root que robar ni adivinar por la red.</p>
+      </section>
+      <section class="panel" aria-labelledby="pf3">
+        <h3 class="subtitulo" id="pf3">LAMP y sus parientes</h3>
+        <ul class="vinetas">
+          <li><strong>LEMP</strong>: Nginx (se lee “engine-x”) en lugar de Apache.</li>
+          <li><strong>MariaDB</strong>: una bifurcación libre de MySQL, compatible.</li>
+          <li><strong>XAMPP</strong>: Apache + MariaDB + PHP en un instalador para Windows. Sirve para desarrollar; para un servidor real, Linux.</li>
+          <li><strong>WAMP</strong>: lo mismo, con Windows como base.</li>
+        </ul>
+      </section>
+      <section class="panel" aria-labelledby="pf4">
+        <h3 class="subtitulo subtitulo--red" id="pf4">Lo que apareció y cómo se resolvió</h3>
+        <ul class="vinetas">
+          <li><code>watchdog: BUG: soft lockup</code>: la VM no recibía CPU. Causa típica: Hyper-V activo (tortuga verde en VirtualBox) o la PC cargada. Se esperó y siguió sola.</li>
+          <li><code>AH00558</code>: Apache sin <code>ServerName</code>. Advertencia, no error.</li>
+          <li>Volumen a la mitad: se corrigió con <code>lvextend -r</code>.</li>
+          <li>Servidor <code>gestion-srv</code> con doble “a”: <code>sudo hostnamectl set-hostname</code> + <code class="cod-ruta">/etc/hosts</code>.</li>
+          <li>Paginador de <code>systemctl</code>: se sale con <kbd>q</kbd>. En <code>nano</code>: <kbd>Ctrl</kbd>+<kbd>O</kbd> guarda, <kbd>Ctrl</kbd>+<kbd>X</kbd> sale.</li>
+        </ul>
+      </section>
+    </div>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">Día 1</span></footer>
+  </article>
+
+  <!-- =================== TERMINAL DE REPASO =================== -->
+  <article class="lamina no-imprimir" id="repaso" aria-labelledby="trep">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 1</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="trep">Terminal de repaso</h2>
+      <p class="tit__sub">Un gestion-srv de mentira para practicar los comandos</p>
+    </div>
+
+    <p class="texto">Escribí los comandos como en el servidor real. Las salidas son las del laboratorio. Probá también <strong>equivocarte a propósito</strong>: sin <code>sudo</code>, MySQL sin <code>sudo</code>, SQL sin <code>;</code>. Los errores también se preguntan.</p>
+
+    <div class="repaso" data-repaso>
+      <div class="repaso__term">
+        <pre class="repaso__salida" aria-live="polite" tabindex="0" aria-label="Salida de la terminal"></pre>
+        <form class="repaso__fila" autocomplete="off">
+          <span class="repaso__prompt" aria-hidden="true"></span>
+          <input type="text" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Comando de la terminal">
+        </form>
+      </div>
+      <div class="panel">
+        <h3 class="subtitulo subtitulo--red">Misiones</h3>
+        <ol class="misiones">
+          <li data-mision="ip">Averiguá la IP del servidor.</li>
+          <li data-mision="apache">Comprobá que Apache esté activo.</li>
+          <li data-mision="puertos">Mirá qué puertos escuchan y qué proceso usa cada uno.</li>
+          <li data-mision="php">Verificá que PHP tenga los módulos de MySQL.</li>
+          <li data-mision="usuarios">Entrá a MySQL como root y listá los usuarios.</li>
+          <li data-mision="parar">Detené Apache, probá con <code>curl http://localhost</code> que la web no responde y volvé a arrancarlo.</li>
+        </ol>
+        <p class="sim-sinjs">Atajos:</p>
+        <div class="atajos">
+          <button type="button" data-atajo="help">help</button>
+          <button type="button" data-atajo="systemctl status apache2">systemctl status</button>
+          <button type="button" data-atajo="sudo ss -tlnp">sudo ss -tlnp</button>
+          <button type="button" data-atajo="sudo mysql">sudo mysql</button>
+          <button type="button" data-atajo="curl http://localhost">curl</button>
+        </div>
+        <button class="boton boton--claro" type="button" data-repaso-reset>↺ Reiniciar terminal</button>
+      </div>
+    </div>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">Día 1</span></footer>
+  </article>
+
+  <!-- =================== AUTOEVALUACIÓN =================== -->
+  <article class="lamina" id="preguntas" aria-labelledby="tpr">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 1</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="tpr">Preguntas de repaso</h2>
+      <p class="tit__sub">Cinco preguntas para repasar el día: respondé en voz alta y después compará</p>
+    </div>
+
+    <p class="texto no-imprimir">Apretá el botón, respondé en voz alta y, al terminar (o a los 60 segundos), abrí la respuesta modelo. No hace falta decirla igual: fijate si nombraste las mismas ideas.</p>
+
+    <ol class="preguntas">
+      <li class="pregunta">
+        <h3 class="pregunta__h">¿Qué es LAMP y qué función cumple cada componente en una aplicación web?</h3>
+        <div class="pregunta__acc no-imprimir"></div>
+        <details>
+          <summary>Ver respuesta modelo</summary>
+          <div>
+            <p class="respuesta">“LAMP es un conjunto de cuatro programas libres que juntos sirven aplicaciones web dinámicas. Linux es el sistema operativo del servidor. Apache es el servidor web: recibe los pedidos HTTP en el puerto 80 y devuelve las páginas. Cuando el pedido es un archivo PHP, Apache se lo pasa a PHP, que ejecuta el código del lado del servidor, le pide los datos a MySQL y genera el HTML final. MySQL es el motor de base de datos donde se guarda la información, por ejemplo los docentes y sus puntajes. Al navegador solo le llega el HTML: nunca ve el código PHP.”</p>
+            <div class="extra extra--ok"><b>Para sumar puntos</b><p>Dar un ejemplo del proyecto (“el listado de orden de mérito lo arma PHP con una consulta a MySQL”) y nombrar alternativas: Nginx (LEMP) o MariaDB.</p></div>
+            <div class="extra extra--mal"><b>Error común</b><p>Decir que PHP corre en el navegador. Ese es JavaScript; PHP corre en el servidor.</p></div>
+          </div>
+        </details>
+      </li>
+      <li class="pregunta">
+        <h3 class="pregunta__h">Un usuario dice que la página del sistema no carga. ¿Cómo verificás, en el servidor, si Apache y MySQL están funcionando?</h3>
+        <div class="pregunta__acc no-imprimir"></div>
+        <details>
+          <summary>Ver respuesta modelo</summary>
+          <div>
+            <p class="respuesta">“Voy de lo general a lo particular. Primero confirmo que llego al servidor: <code>ping</code> a su IP y entro por SSH. Después reviso los servicios con <code>systemctl status apache2</code> y <code>systemctl status mysql</code>: tienen que decir <em>active (running)</em>. Con <code>sudo ss -tlnp</code> verifico que Apache escuche en el 80 y MySQL en el 3306. Si un servicio está caído, busco el motivo en los logs: <code>/var/log/apache2/error.log</code> o <code>journalctl -u apache2</code>. Si alguien tocó la configuración, corro <code>apache2ctl configtest</code> antes de reiniciar. Recién ahí lo arranco o lo reinicio con <code>systemctl</code>.”</p>
+            <div class="extra extra--ok"><b>Para sumar puntos</b><p>Empezar preguntando qué ve exactamente el usuario (¿un error?, ¿pantalla en blanco?) y probar desde otra PC, para descartar que el problema sea su equipo o su red.</p></div>
+            <div class="extra extra--mal"><b>Error común</b><p>Reiniciar el servidor de entrada, sin mirar los logs: a veces “se arregla” y no sabés por qué falló.</p></div>
+          </div>
+        </details>
+      </li>
+      <li class="pregunta">
+        <h3 class="pregunta__h">¿Por qué la máquina virtual va en modo puente y no en NAT? ¿Qué diferencia hay?</h3>
+        <div class="pregunta__acc no-imprimir"></div>
+        <details>
+          <summary>Ver respuesta modelo</summary>
+          <div>
+            <p class="respuesta">“En modo puente la VM se conecta a la red física como un equipo más: el router le da una IP de la misma red que mi PC, en mi caso 192.168.1.29, y cualquier equipo de la red puede llegar a ella. En NAT, la VM queda en una red interna de VirtualBox, con una IP tipo 10.0.2.15, escondida detrás de mi PC: sale a internet, pero desde afuera no se llega sin configurar reenvío de puertos. Como es un servidor y necesito entrar por SSH y ver la web desde Windows, elegí puente.”</p>
+            <div class="extra extra--ok"><b>Para sumar puntos</b><p>Mencionar que en algunas redes institucionales o Wi-Fi el modo puente está bloqueado, y que ahí usaría NAT con reenvío de puertos (2222→22, 8080→80) o una red solo-anfitrión.</p></div>
+            <div class="extra extra--mal"><b>Error común</b><p>Decir que en NAT la VM no tiene internet. Sí tiene: lo que no puede es recibir conexiones desde afuera.</p></div>
+          </div>
+        </details>
+      </li>
+      <li class="pregunta">
+        <h3 class="pregunta__h">¿Qué es SSH y por qué se usa para administrar servidores en lugar de trabajar directamente en la máquina?</h3>
+        <div class="pregunta__acc no-imprimir"></div>
+        <details>
+          <summary>Ver respuesta modelo</summary>
+          <div>
+            <p class="respuesta">“SSH, Secure Shell, es un protocolo de acceso remoto cifrado que funciona en el puerto 22. Me permite abrir la terminal de un servidor desde otra computadora. Todo viaja cifrado, incluida la contraseña; antes se usaba Telnet, que mandaba todo en texto plano. Se usa porque los servidores suelen estar en un rack o en la nube, sin monitor ni interfaz gráfica, y porque desde un solo puesto administro todos los equipos. Además permite copiar archivos con scp o sftp y autenticarse con claves en vez de contraseña.”</p>
+            <div class="extra extra--ok"><b>Para sumar puntos</b><p>Explicar la huella del servidor (la primera conexión la muestra; si cambia, alerta de <em>man-in-the-middle</em>) y nombrar buenas prácticas: claves en vez de contraseña, root sin acceso por SSH, fail2ban.</p></div>
+            <div class="extra extra--mal"><b>Error común</b><p>Confundir SSH con SSL/HTTPS. Los dos cifran, pero son protocolos distintos para cosas distintas.</p></div>
+          </div>
+        </details>
+      </li>
+      <li class="pregunta">
+        <h3 class="pregunta__h">¿Qué medidas de seguridad se toman al instalar MySQL y por qué no usar el usuario root para la aplicación?</h3>
+        <div class="pregunta__acc no-imprimir"></div>
+        <details>
+          <summary>Ver respuesta modelo</summary>
+          <div>
+            <p class="respuesta">“Corrí <code>mysql_secure_installation</code>: activé la validación de contraseñas en nivel medio, borré los usuarios anónimos, prohibí que root entre de forma remota y borré la base de prueba. En Ubuntu, root de MySQL usa auth_socket: solo entra quien es administrador del sistema con sudo. Además verifiqué que MySQL escuche solo en 127.0.0.1, así que no está expuesto a la red. Para la aplicación creé un usuario propio, lab@localhost, porque aplico el principio de mínimo privilegio: si alguien vulnera la aplicación, solo accede a lo que ese usuario tiene permitido, no a todo el servidor de bases de datos.”</p>
+            <div class="extra extra--ok"><b>Para sumar puntos</b><p>Agregar que a ese usuario le doy permisos solo sobre su base (<code>GRANT … ON gestion.*</code>, Día 2) y que hago backups automáticos con <code>mysqldump</code> (Día 7).</p></div>
+            <div class="extra extra--mal"><b>Error común</b><p>Decir “le pongo una contraseña difícil a root y conecto la app con root”. La contraseña no arregla el exceso de permisos.</p></div>
+          </div>
+        </details>
+      </li>
+    </ol>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">Día 1</span></footer>
+  </article>
+
+  <!-- =================== RESUMEN =================== -->
+  <article class="lamina" id="resumen" aria-labelledby="tres">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 1</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="tres">Resumen del día</h2>
+      <p class="tit__sub">Lo que quedó hecho y los comandos para tener a mano</p>
+    </div>
+
+    <div class="g2">
+      <section class="panel" aria-labelledby="r1">
+        <h3 class="subtitulo" id="r1">Hecho</h3>
+        <ul class="checklist">
+          <li>VM en VirtualBox, modo puente, IP <code>192.168.1.29</code></li>
+          <li>Ubuntu Server 26.04.1 LTS instalado y actualizado</li>
+          <li>Volumen raíz agrandado con <code>lvextend</code></li>
+          <li>Conexión por SSH desde Windows</li>
+          <li>Apache 2.4.66: “It works!”</li>
+          <li>MySQL 8.4 asegurado + usuario <code>lab</code></li>
+          <li>PHP 8.5.4 con PDO y mysqli</li>
+          <li><code>info.php</code> y <code>prueba.php</code> OK, y borrados</li>
+          <li>Snapshot <code>LAMP-limpio</code></li>
+        </ul>
+      </section>
+      <section class="panel" aria-labelledby="r2">
+        <h3 class="subtitulo subtitulo--red" id="r2">Reescritura sin mirar</h3>
+        <p>En un papel, de memoria. Después compará con las láminas 6 a 9.</p>
+        <ul class="checklist checklist--vacio">
+          <li>Los tres <code>apt install</code> con sus paquetes</li>
+          <li>Cómo verifico que un servicio anda</li>
+          <li>El contenido de <code>info.php</code></li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="tabla-scroll">
+      <table class="tabla">
+        <caption>Los comandos del Día 1</caption>
+        <thead><tr><th scope="col">Comando</th><th scope="col">Qué hace</th></tr></thead>
+        <tbody>
+          <tr><td><code>ip a</code> · <code>hostname -I</code></td><td>ver la IP del servidor</td></tr>
+          <tr><td><code>ssh usuario@IP</code></td><td>conectarse por SSH (desde Windows)</td></tr>
+          <tr><td><code>sudo apt update</code> · <code>sudo apt upgrade -y</code></td><td>actualizar el catálogo / los programas</td></tr>
+          <tr><td><code>systemctl status servicio</code></td><td>ver si un servicio anda</td></tr>
+          <tr><td><code>sudo systemctl restart|reload servicio</code></td><td>reiniciar / recargar la configuración</td></tr>
+          <tr><td><code>sudo apache2ctl configtest</code></td><td>revisar la configuración de Apache</td></tr>
+          <tr><td><code>sudo mysql</code></td><td>entrar a MySQL como root (auth_socket)</td></tr>
+          <tr><td><code>php -v</code> · <code>php -m</code></td><td>versión y módulos de PHP</td></tr>
+          <tr><td><code>sudo ss -tlnp</code></td><td>qué puertos escuchan y qué proceso</td></tr>
+          <tr><td><code>sudo lvextend -r -l +100%FREE …</code> · <code>df -h /</code></td><td>agrandar el volumen / ver el espacio</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Día 2:</strong> SQL desde cero. La base <code>gestion</code>, sus tablas y el orden de mérito.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">Día 1</span></footer>
+  </article>
+</main>
+
+<script src="../assets/js/comun.js"></script>
+<script src="../assets/js/preguntas.js"></script>
+<script src="../assets/js/dia01.js"></script>
+</body>
+</html>

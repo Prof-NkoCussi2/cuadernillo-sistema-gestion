@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Día 3 — PHP básico · Sistema de Legajos</title>
+  <meta name="description" content="Día 3 del Proyecto Integrador de Software II (Sistema de Legajos): PHP desde cero. Variables, arrays, if, for y foreach, funciones, switch, date(), include, formularios GET y POST, validación del lado del servidor y htmlspecialchars. Con simuladores y autoevaluación.">
+  <meta name="theme-color" content="#4F46E5">
+  <link rel="icon" href="data:,">
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="preload" href="../assets/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/estilos.css">
+</head>
+<body data-dia="3">
+
+<!-- ====== Íconos ====== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-servidor" viewBox="0 0 48 48">
+      <rect x="8" y="5" width="32" height="12" rx="2" style="fill:var(--ac)"/>
+      <rect x="8" y="18" width="32" height="12" rx="2" style="fill:var(--ac2)"/>
+      <rect x="8" y="31" width="32" height="12" rx="2"/>
+      <rect x="8" y="5" width="32" height="12" rx="2"/>
+      <rect x="8" y="18" width="32" height="12" rx="2"/>
+      <path d="M14 11h2M14 24h2M14 37h2M24 37h10"/>
+    </symbol>
+    <symbol id="i-atras" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-descarga" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-foco" viewBox="0 0 48 48">
+      <path d="M24 2.5v4M10 8.5l2.8 2.8M38 8.5l-2.8 2.8M4 22h4M40 22h4"/>
+      <path d="M24 12a10 10 0 0 0-6.2 17.8c1.4 1.2 2.2 2.6 2.2 4.2v1h8v-1c0-1.6.8-3 2.2-4.2A10 10 0 0 0 24 12z" style="fill:var(--ac)"/>
+      <path d="M20 39h8M21.5 43h5"/>
+    </symbol>
+    <symbol id="i-micro" viewBox="0 0 48 48">
+      <rect x="17" y="4" width="14" height="24" rx="7" style="fill:var(--ac)"/>
+      <path d="M11 22a13 13 0 0 0 26 0M24 35v8M17 43h14"/>
+    </symbol>
+    <symbol id="i-codigo" viewBox="0 0 48 48">
+      <rect x="4" y="8" width="40" height="32" rx="4" style="fill:var(--ac2)"/>
+      <path d="M8 8h32a4 4 0 0 1 4 4v4H4v-4a4 4 0 0 1 4-4z" style="fill:var(--ac)"/>
+      <rect x="4" y="8" width="40" height="32" rx="4"/>
+      <path d="M4 16h40M18 22l-6 5 6 5M30 22l6 5-6 5M26 20l-4 15"/>
+    </symbol>
+    <symbol id="i-caja" viewBox="0 0 48 48">
+      <rect x="5" y="7" width="11" height="9" rx="2" style="fill:var(--ac)"/>
+      <rect x="5" y="20" width="11" height="9" rx="2" style="fill:var(--ac)"/>
+      <rect x="5" y="33" width="11" height="9" rx="2" style="fill:var(--ac)"/>
+      <rect x="20" y="7" width="23" height="9" rx="2" style="fill:var(--ac2)"/>
+      <rect x="5" y="7" width="11" height="9" rx="2"/><rect x="5" y="20" width="11" height="9" rx="2"/><rect x="5" y="33" width="11" height="9" rx="2"/>
+      <rect x="20" y="7" width="23" height="9" rx="2"/><rect x="20" y="20" width="23" height="9" rx="2"/><rect x="20" y="33" width="23" height="9" rx="2"/>
+    </symbol>
+    <symbol id="i-vueltas" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="15" style="fill:var(--ac2)"/>
+      <path d="M38 17a15 15 0 0 0-27-3M10 31a15 15 0 0 0 27 3"/>
+      <path d="M10 7v8h8M38 41v-8h-8"/>
+    </symbol>
+    <symbol id="i-reloj" viewBox="0 0 48 48">
+      <circle cx="24" cy="26" r="17" style="fill:var(--ac2)"/>
+      <circle cx="24" cy="26" r="17"/>
+      <path d="M24 16v10l7 5M19 4h10M24 4v5"/>
+    </symbol>
+    <symbol id="i-form" viewBox="0 0 48 48">
+      <rect x="7" y="4" width="34" height="40" rx="4" style="fill:var(--ac2)"/>
+      <rect x="7" y="4" width="34" height="40" rx="4"/>
+      <rect x="13" y="11" width="22" height="6" rx="1.5" style="fill:var(--blanco, #fff)"/>
+      <rect x="13" y="21" width="22" height="6" rx="1.5" style="fill:var(--blanco, #fff)"/>
+      <rect x="13" y="11" width="22" height="6" rx="1.5"/><rect x="13" y="21" width="22" height="6" rx="1.5"/>
+      <rect x="22" y="32" width="13" height="6" rx="3" style="fill:var(--ac)"/>
+    </symbol>
+    <symbol id="i-escudo" viewBox="0 0 48 48">
+      <path d="M24 4l16 6v12c0 10-7 18-16 22C15 40 8 32 8 22V10z" style="fill:var(--ac2)"/>
+      <path d="M17 24l5 5 9-10"/>
+    </symbol>
+    <symbol id="i-piezas" viewBox="0 0 48 48">
+      <rect x="6" y="5" width="36" height="9" rx="2" style="fill:var(--ac)"/>
+      <rect x="6" y="18" width="36" height="16" rx="2" style="fill:var(--ac2)"/>
+      <rect x="6" y="38" width="36" height="6" rx="2" style="fill:var(--ac)"/>
+      <rect x="6" y="5" width="36" height="9" rx="2"/><rect x="6" y="18" width="36" height="16" rx="2"/><rect x="6" y="38" width="36" height="6" rx="2"/>
+    </symbol>
+    <symbol id="i-impresora" viewBox="0 0 48 48">
+      <rect x="13" y="4" width="22" height="12" rx="1.5"/>
+      <rect x="5" y="16" width="38" height="18" rx="4" style="fill:var(--ac)"/>
+      <rect x="13" y="28" width="22" height="16" rx="1.5" style="fill:var(--ac2)"/>
+      <rect x="5" y="16" width="38" height="18" rx="4"/><rect x="13" y="28" width="22" height="16" rx="1.5"/>
+      <path d="M18 34h12M18 39h8M36 22h2"/>
+    </symbol>
+  </defs>
+</svg>
+
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="barra">
+  <div class="barra__fila">
+    <a class="boton" href="../index.html"><svg aria-hidden="true" focusable="false"><use href="#i-atras"/></svg><span>Índice</span></a>
+    <span class="barra__titulo">Día 3 — PHP básico</span>
+    <button class="boton" type="button" data-imprimir aria-label="Guardar en PDF">
+      <svg aria-hidden="true" focusable="false"><use href="#i-descarga"/></svg><span><span class="boton__largo">Guardar </span>PDF</span>
+    </button>
+  </div>
+  <nav class="partes" aria-label="Partes del Día 3">
+    <a href="#pag-24">24 · ¿Qué es PHP?</a>
+    <a href="#pag-25">25 · Variables</a>
+    <a href="#pag-26">26 · Arrays</a>
+    <a href="#pag-27">27 · if, for, foreach</a>
+    <a href="#pag-28">28 · Funciones y switch</a>
+    <a href="#pag-29">29 · Fechas</a>
+    <a href="#pag-30">30 · GET y POST</a>
+    <a href="#pag-31">31 · Validar y escapar</a>
+    <a href="#pag-32">32 · Armar el portal</a>
+    <a href="#pag-33">33 · Constancias</a>
+    <a href="#profundizar">Para profundizar</a>
+    <a href="#repaso">Desafío</a>
+    <a href="#preguntas">Preguntas</a>
+    <a href="#resumen">Resumen</a>
+  </nav>
+</header>
+
+<main id="contenido" class="laminas">
+  <h1 class="sr-only">Día 3 — PHP básico</h1>
+
+  <!-- =================== LÁMINA 24 =================== -->
+  <article class="lamina" id="pag-24" aria-labelledby="t24">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 3</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t24"><span class="tit__num">24.</span> PHP, el lenguaje del servidor</h2>
+      <p class="tit__sub">Lo que escribís no es lo que le llega al navegador</p>
+    </div>
+
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-codigo"/></svg>
+      <p><strong>PHP</strong> es un lenguaje que se ejecuta <strong>en el servidor</strong>. Apache recibe el pedido de un <code>.php</code>, se lo pasa a PHP, PHP ejecuta el código y <strong>genera HTML</strong>. Al navegador solo le llega ese HTML: nunca ve el código, las variables ni los datos internos.</p>
+    </div>
+
+    <div class="par par--igual">
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">hola.php</span></figcaption>
+        <pre tabindex="0" aria-label="Primer archivo PHP, comentado"><code><span class="c-etq">&lt;?php</span>
+<span class="c-com">// hola.php — prueba de que Apache le pasa los .php al intérprete de PHP</span>
+<span class="c-com">// Todo lo que está dentro de la etiqueta de PHP lo ejecuta el servidor</span>
+
+<span class="c-com">// echo manda texto a la respuesta que recibe el navegador</span>
+<span class="c-fun">echo</span> <span class="c-str">"&lt;h1&gt;Hola desde PHP&lt;/h1&gt;"</span>;
+
+<span class="c-com">// PHP_VERSION es una constante que ya trae PHP con la versión instalada</span>
+<span class="c-com">// El punto (.) une textos: eso se llama concatenar</span>
+<span class="c-fun">echo</span> <span class="c-str">"&lt;p&gt;Versión de PHP: "</span> . <span class="c-num">PHP_VERSION</span> . <span class="c-str">"&lt;/p&gt;"</span>;
+
+<span class="c-com">// date('d/m/Y H:i') arma la fecha y la hora con el formato que le pedimos</span>
+<span class="c-com">// d = día, m = mes, Y = año con 4 cifras, H = hora 0-23, i = minutos</span>
+<span class="c-fun">echo</span> <span class="c-str">"&lt;p&gt;Fecha y hora según PHP: "</span> . <span class="c-fun">date</span>(<span class="c-str">'d/m/Y H:i'</span>) . <span class="c-str">"&lt;/p&gt;"</span>;
+
+<span class="c-com">// date_default_timezone_get() devuelve la zona horaria que está usando PHP</span>
+<span class="c-fun">echo</span> <span class="c-str">"&lt;p&gt;Zona horaria de PHP: "</span> . <span class="c-fun">date_default_timezone_get</span>() . <span class="c-str">"&lt;/p&gt;"</span>;</code></pre>
+      </figure>
+      <div class="verif">
+        <figure class="terminal">
+          <figcaption><span class="terminal__titulo">gestion-srv · lo que devolvió en el laboratorio</span></figcaption>
+          <pre tabindex="0" aria-label="Salida real de curl para hola.php y de date"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/portal$ </span>curl http://localhost/portal/hola.php</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true"></span>date</span>
+&lt;h1&gt;Hola desde PHP&lt;/h1&gt;&lt;p&gt;Versión de PHP: <span class="t-cian">8.5.4</span>&lt;/p&gt;&lt;p&gt;Fecha y hora según PHP: <span class="t-mal">23/11/2026 03:37</span>&lt;/p&gt;&lt;p&gt;Zona horaria de PHP: <span class="t-mal">UTC</span>&lt;/p&gt;<span class="t-ok">lun 23 nov 2026 00:37:52 -03</span></code></pre>
+          <p class="terminal__nota"><code>curl</code> pide la página como un navegador: llega <strong>solo HTML</strong>. PHP dice 03:37 (UTC) y Linux 00:37 (Ushuaia): lámina 29. La salida de <code>date</code> quedó pegada porque los <code>echo</code> no terminan con salto de línea.</p>
+        </figure>
+        <div class="nota">
+          <h3>Las reglas de escritura</h3>
+          <ul class="vinetas">
+            <li><code>&lt;?php</code> abre el código. En un archivo que es solo PHP, <strong>no se cierra</strong> con <code>?&gt;</code>: así no se cuela un espacio en la respuesta.</li>
+            <li>Cada instrucción termina en <code>;</code>. Si falta, aparece <code>Parse error</code>.</li>
+            <li>Comentarios: <code>//</code> una línea, <code>/* … */</code> varias.</li>
+            <li><code>&lt;?= $x ?&gt;</code> es un <code>echo</code> corto para usar dentro del HTML.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <figure class="sim-marco paso d3-sim" data-paso="mezcla" aria-labelledby="paso1-t">
+      <div class="sim-marco__cab">
+        <span class="sim-etq">Simulador</span>
+        <h3 id="paso1-t">PHP ejecuta, el navegador recibe</h3>
+      </div>
+      <div class="paso__grid">
+        <ol class="lineas" tabindex="0" aria-label="Código, con número de línea"><li data-l="1"><code><span class="c-etq">&lt;h1</span><span class="c-etq">&gt;</span>Portal del C.T.P.<span class="c-etq">&lt;/h1</span><span class="c-etq">&gt;</span></code></li><li data-l="2"><code><span class="c-etq">&lt;?php</span></code></li><li data-l="3"><code><span class="c-com">// Variables: guardan un dato con un nombre</span></code></li><li data-l="4"><code><span class="c-atr">$escuela</span> = <span class="c-str">'C.T.P. "Olga B. de Arko"'</span>;</code></li><li data-l="5"><code><span class="c-atr">$anio</span> = <span class="c-num">2026</span>;</code></li><li data-l="6"><code><span class="c-com">// echo agrega texto a la respuesta</span></code></li><li data-l="7"><code><span class="c-fun">echo</span> <span class="c-str">"&lt;p&gt;Bienvenidos al </span><span class="c-atr">$escuela</span><span class="c-str">&lt;/p&gt;"</span>;</code></li><li data-l="8"><code><span class="c-etq">?&gt;</span></code></li><li data-l="9"><code><span class="c-etq">&lt;p</span><span class="c-etq">&gt;</span>Ciclo lectivo <span class="c-etq">&lt;?=</span> <span class="c-atr">$anio</span> <span class="c-etq">?&gt;</span><span class="c-etq">&lt;/p</span><span class="c-etq">&gt;</span></code></li></ol>
+        <div class="paso__estado d3-viva">
+          <div class="paso__caja"><b>Memoria del servidor</b><div class="paso__vars"></div></div>
+          <div class="paso__caja paso__caja--nav"><b>Lo que recibe el navegador</b><pre class="paso__salida"></pre></div>
+        </div>
+      </div>
+      <p class="paso__exp d3-viva" aria-live="polite"></p>
+      <div class="sim-controles no-imprimir">
+        <button class="boton boton--claro" type="button" data-paso-ant>◀ Anterior</button>
+        <button class="boton boton--acento" type="button" data-paso-sig>Siguiente ▶</button>
+        <button class="boton boton--claro" type="button" data-paso-reset>↺ Empezar</button>
+      </div>
+      <div class="d3-fija paso__fijo"><ol class="puntos puntos--red"><li><span><strong>Línea 1.</strong> Fuera de la etiqueta de PHP todo es HTML: pasa tal cual a la respuesta.</span></li><li><span><strong>Línea 2.</strong> &lt;?php abre el modo PHP: desde acá, el servidor ejecuta instrucciones.</span></li><li><span><strong>Línea 4.</strong> Se crea $escuela, un string. Al navegador no le llega nada: es memoria del servidor.</span></li><li><span><strong>Línea 5.</strong> $anio es un int: un número entero, sin comillas.</span></li><li><span><strong>Línea 7.</strong> echo agrega texto a la respuesta. Entre comillas dobles, $escuela se reemplaza por su valor.</span></li><li><span><strong>Línea 8.</strong> ?&gt; cierra el modo PHP: se vuelve a HTML.</span></li><li><span><strong>Línea 9.</strong> &lt;?= es un echo corto: imprime $anio en medio del HTML.</span></li><li><span><strong>Fin.</strong> Fin. El navegador recibe solo ese HTML: las variables y el código se quedaron en el servidor.</span></li></ol><div class="paso__caja paso__caja--nav"><b>Lo que recibe el navegador</b><pre class="paso__salida">&lt;h1&gt;Portal del C.T.P.&lt;/h1&gt;
+&lt;p&gt;Bienvenidos al C.T.P. "Olga B. de Arko"&lt;/p&gt;
+&lt;p&gt;Ciclo lectivo 2026&lt;/p&gt;</pre></div></div>
+    </figure>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“PHP es un lenguaje del lado del servidor: Apache le pasa el archivo, PHP lo ejecuta y devuelve HTML. Por eso el usuario nunca ve el código ni los datos internos, y por eso puedo confiar en lo que hace PHP y no en lo que hace el navegador.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> el <code>.php</code> es una receta que cocina el servidor. Al navegador le llega el plato (HTML), nunca la receta.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">24</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 25 =================== -->
+  <article class="lamina" id="pag-25" aria-labelledby="t25">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 3</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t25"><span class="tit__num">25.</span> Variables, tipos y echo</h2>
+      <p class="tit__sub">Guardar un dato, unir textos y comparar</p>
+    </div>
+
+    <div class="par">
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">variables.php</span></figcaption>
+        <pre tabindex="0" aria-label="Variables y tipos de datos, comentados"><code><span class="c-etq">&lt;?php</span>
+<span class="c-com">// Una variable empieza con $ y guarda un dato</span>
+<span class="c-atr">$curso</span>    = <span class="c-str">'4-1'</span>;      <span class="c-com">// string: texto, entre comillas</span>
+<span class="c-atr">$alumnos</span>  = <span class="c-num">28</span>;         <span class="c-com">// int: número entero</span>
+<span class="c-atr">$promedio</span> = <span class="c-num">7.5</span>;        <span class="c-com">// float: número con decimales</span>
+<span class="c-atr">$activo</span>   = <span class="c-num">true</span>;       <span class="c-com">// bool: verdadero o falso</span>
+<span class="c-atr">$tutor</span>    = <span class="c-num">null</span>;       <span class="c-com">// null: no hay dato</span>
+
+<span class="c-com">// El punto (.) une textos: se llama concatenar</span>
+<span class="c-fun">echo</span> <span class="c-str">'Curso '</span> . <span class="c-atr">$curso</span> . <span class="c-str">': '</span> . <span class="c-atr">$alumnos</span> . <span class="c-str">' alumnos'</span>;
+<span class="c-com">// → Curso 4-1: 28 alumnos</span>
+
+<span class="c-com">// Con comillas dobles, PHP reemplaza la variable por su valor</span>
+<span class="c-fun">echo</span> <span class="c-str">"Curso </span><span class="c-atr">$curso</span><span class="c-str">"</span>;    <span class="c-com">// → Curso 4-1</span>
+<span class="c-com">// Con comillas simples, no: sale tal cual</span>
+<span class="c-fun">echo</span> <span class="c-str">'Curso $curso'</span>;    <span class="c-com">// → Curso $curso</span>
+
+<span class="c-com">// var_dump muestra tipo y valor: sirve para revisar</span>
+<span class="c-fun">var_dump</span>(<span class="c-atr">$promedio</span>);    <span class="c-com">// → float(7.5)</span></code></pre>
+      </figure>
+      <div class="verif">
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Los tipos que vamos a usar</caption>
+            <thead><tr><th scope="col">Tipo</th><th scope="col">En el portal</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>string</code></th><td>nombre, curso <code>'4-1'</code>, DNI</td></tr>
+              <tr><th scope="row"><code>int</code></th><td>año, número de constancia</td></tr>
+              <tr><th scope="row"><code>float</code></th><td>un promedio</td></tr>
+              <tr><th scope="row"><code>bool</code></th><td>¿el DNI es válido?</td></tr>
+              <tr><th scope="row"><code>null</code></th><td>un dato que no vino</td></tr>
+              <tr><th scope="row"><code>array</code></th><td>novedades, horarios (lámina 26)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="nota">
+          <h3>Sin declarar el tipo</h3>
+          <p>PHP se da cuenta del tipo por el valor: <code>28</code> es int, <code>'28'</code> es string. Las variables distinguen mayúsculas: <code>$curso</code> y <code>$Curso</code> son dos distintas.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabla-scroll">
+      <table class="tabla">
+        <caption>Comparar: <code>==</code> mira el valor, <code>===</code> mira valor y tipo</caption>
+        <thead><tr><th scope="col">Expresión</th><th scope="col">Da</th><th scope="col">Por qué</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>'8' == 8</code></th><td><code>true</code></td><td>convierte el texto en número y compara</td></tr>
+          <tr class="clave"><th scope="row"><code>'8' === 8</code></th><td><code>false</code></td><td>string no es int: tipos distintos</td></tr>
+          <tr><th scope="row"><code>'4-1' === '4-1'</code></th><td><code>true</code></td><td>mismo valor, mismo tipo</td></tr>
+          <tr><th scope="row"><code>null == false</code></th><td><code>true</code></td><td>los dos cuentan como “vacío”</td></tr>
+          <tr><th scope="row"><code>0 == ''</code></th><td><code>false</code></td><td>en PHP 8; en PHP 7 daba <code>true</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure class="sim-marco quiz d3-sim" data-quiz="variables" aria-labelledby="qz-variables">
+      <div class="sim-marco__cab">
+        <span class="sim-etq sim-etq--red">Simulador</span>
+        <h3 id="qz-variables">¿Qué imprime?</h3>
+      </div>
+      <div class="quiz__juego d3-viva">
+        <p class="quiz__cuenta" aria-live="polite"></p>
+        <pre class="quiz__cod"><code></code></pre>
+        <p class="quiz__preg"></p>
+        <div class="sim-controles quiz__ops" role="group" aria-label="Opciones"></div>
+        <p class="quiz__res" aria-live="polite" hidden></p>
+        <div class="sim-controles"><button class="boton boton--acento" type="button" data-quiz-sig hidden>Siguiente ▶</button></div>
+      </div>
+      <ol class="quiz__fijo d3-fija"><li><pre class="quiz__cod"><code><span class="c-atr">$curso</span> = <span class="c-str">'4-1'</span>;
+<span class="c-fun">echo</span> <span class="c-str">'Curso $curso'</span>;</code></pre><p><strong>Imprime:</strong> Curso $curso · Con comillas simples PHP no reemplaza variables: imprime el texto tal cual.</p></li><li><pre class="quiz__cod"><code><span class="c-atr">$curso</span> = <span class="c-str">'4-1'</span>;
+<span class="c-fun">echo</span> <span class="c-str">"Curso </span><span class="c-atr">$curso</span><span class="c-str">"</span>;</code></pre><p><strong>Imprime:</strong> Curso 4-1 · Con comillas dobles, $curso se reemplaza por su valor (se llama interpolación).</p></li><li><pre class="quiz__cod"><code><span class="c-atr">$a</span> = <span class="c-str">'8'</span>;
+<span class="c-atr">$b</span> = <span class="c-num">8</span>;
+<span class="c-fun">var_dump</span>(<span class="c-atr">$a</span> == <span class="c-atr">$b</span>);</code></pre><p><strong>Imprime:</strong> bool(true) · == compara solo el valor: convierte '8' en número y da igual.</p></li><li><pre class="quiz__cod"><code><span class="c-fun">var_dump</span>(<span class="c-str">'8'</span> === <span class="c-num">8</span>);</code></pre><p><strong>Imprime:</strong> bool(false) · === compara valor y tipo: un string nunca es idéntico a un int.</p></li><li><pre class="quiz__cod"><code><span class="c-fun">echo</span> <span class="c-str">'Total: '</span> . <span class="c-num">3</span> + <span class="c-num">2</span>;</code></pre><p><strong>Imprime:</strong> Total: 5 · En PHP 8 la suma va antes que el punto: 3 + 2 = 5 y después concatena. En PHP 7 daba 2 con un aviso: por eso conviene usar paréntesis.</p></li><li><pre class="quiz__cod"><code><span class="c-atr">$n</span> = <span class="c-num">10</span>;
+<span class="c-atr">$n</span>++;
+<span class="c-fun">echo</span> <span class="c-atr">$n</span> % <span class="c-num">3</span>;</code></pre><p><strong>Imprime:</strong> 2 · $n++ suma 1 (queda 11) y % da el resto: 11 entre 3 da 3 y sobra 2.</p></li></ol>
+    </figure>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“En PHP las variables empiezan con $ y el tipo lo toma del valor. Para comparar uso === casi siempre, porque compara valor y tipo, y así evito sorpresas de conversiones automáticas.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> <code>.</code> une textos · comillas dobles reemplazan variables, simples no · <code>===</code> es la comparación segura.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">25</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 26 =================== -->
+  <article class="lamina" id="pag-26" aria-labelledby="t26">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 3</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t26"><span class="tit__num">26.</span> Arrays</h2>
+      <p class="tit__sub">Muchos datos en una sola variable</p>
+    </div>
+
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-caja"/></svg>
+      <p>Un <strong>array</strong> es una lista de pares <strong>clave → valor</strong>. Es la “base de datos” del portal: hasta el Día 4, las novedades, las materias y los horarios viven en arrays dentro de <code class="cod-ruta">datos.php</code>.</p>
+    </div>
+
+    <div class="par">
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">arrays.php</span></figcaption>
+        <pre tabindex="0" aria-label="Los tres tipos de array, comentados"><code><span class="c-etq">&lt;?php</span>
+<span class="c-com">// 1) Indexado: las claves son números que arrancan en 0</span>
+<span class="c-atr">$cursos</span> = [<span class="c-str">'4-1'</span>, <span class="c-str">'4-2'</span>, <span class="c-str">'5-1'</span>];
+<span class="c-fun">echo</span> <span class="c-atr">$cursos</span>[<span class="c-num">0</span>];                  <span class="c-com">// → 4-1</span>
+<span class="c-fun">echo</span> <span class="c-fun">count</span>(<span class="c-atr">$cursos</span>);              <span class="c-com">// → 3 (cuántos elementos tiene)</span>
+
+<span class="c-com">// 2) Asociativo: cada valor tiene una clave con nombre</span>
+<span class="c-atr">$docente</span> = [
+    <span class="c-str">'apellido'</span> =&gt; <span class="c-str">'Gómez'</span>,        <span class="c-com">// clave =&gt; valor</span>
+    <span class="c-str">'nombre'</span>   =&gt; <span class="c-str">'Laura'</span>,
+    <span class="c-str">'materia'</span>  =&gt; <span class="c-str">'Redes I'</span>,
+];
+<span class="c-fun">echo</span> <span class="c-atr">$docente</span>[<span class="c-str">'apellido'</span>];        <span class="c-com">// → Gómez</span>
+
+<span class="c-com">// 3) Array de arrays: fichas dentro de fichas</span>
+<span class="c-atr">$especialidades</span> = [
+    <span class="c-str">'programacion'</span> =&gt; [
+        <span class="c-str">'nombre'</span>   =&gt; <span class="c-str">'Técnico en Programación'</span>,
+        <span class="c-str">'materias'</span> =&gt; [
+            <span class="c-num">4</span> =&gt; [<span class="c-str">'Programación I'</span>, <span class="c-str">'Redes I'</span>, <span class="c-str">'Hardware I'</span>],
+            <span class="c-num">5</span> =&gt; [<span class="c-str">'Programación II'</span>, <span class="c-str">'Base de Datos'</span>, <span class="c-str">'Redes II'</span>],
+        ],
+    ],
+];
+<span class="c-com">// se entra de afuera hacia adentro, una clave por vez</span>
+<span class="c-fun">echo</span> <span class="c-atr">$especialidades</span>[<span class="c-str">'programacion'</span>][<span class="c-str">'materias'</span>][<span class="c-num">5</span>][<span class="c-num">1</span>];  <span class="c-com">// → Base de Datos</span></code></pre>
+      </figure>
+      <div class="verif">
+        <div class="tabla-scroll">
+          <table class="tabla tabla--array">
+            <caption>Indexado: <code>$cursos</code></caption>
+            <thead><tr><th scope="col">clave</th><th scope="col">valor</th></tr></thead>
+            <tbody><tr><td>0</td><td>'4-1'</td></tr><tr><td>1</td><td>'4-2'</td></tr><tr><td>2</td><td>'5-1'</td></tr></tbody>
+          </table>
+        </div>
+        <div class="tabla-scroll">
+          <table class="tabla tabla--array">
+            <caption>Asociativo: <code>$docente</code></caption>
+            <thead><tr><th scope="col">clave</th><th scope="col">valor</th></tr></thead>
+            <tbody><tr><td>'apellido'</td><td>'Gómez'</td></tr><tr><td>'nombre'</td><td>'Laura'</td></tr><tr><td>'materia'</td><td>'Redes I'</td></tr></tbody>
+          </table>
+        </div>
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Funciones de arrays</caption>
+            <tbody>
+              <tr><th scope="row"><code>count($a)</code></th><td>cuántos elementos tiene</td></tr>
+              <tr><th scope="row"><code>isset($a['x'])</code></th><td>¿existe la clave y no es null?</td></tr>
+              <tr><th scope="row"><code>array_key_exists('x', $a)</code></th><td>¿existe la clave?</td></tr>
+              <tr><th scope="row"><code>in_array('4-1', $a)</code></th><td>¿está ese valor?</td></tr>
+              <tr><th scope="row"><code>print_r($a)</code></th><td>mostrar el array entero (para revisar)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <figure class="sim-marco arrays d3-sim" data-arrays aria-labelledby="arr-t">
+      <div class="sim-marco__cab">
+        <span class="sim-etq sim-etq--red">Simulador</span>
+        <h3 id="arr-t">Explorador de <code>$especialidades</code></h3>
+      </div>
+      <p class="sim-sinjs-visible d3-viva">Tocá cualquier clave: arma la ruta para llegar y muestra qué imprimiría <code>echo</code>.</p>
+      <div class="arrays__grid">
+        <div class="arbol"><p class="arbol__raiz"><code>$especialidades</code></p><ul><li><button type="button" data-ruta="[&quot;programacion&quot;]"><span class="arbol__k">'programacion'</span> <span class="arbol__t">=&gt; array</span></button><ul><li><button type="button" data-ruta="[&quot;programacion&quot;, &quot;nombre&quot;]"><span class="arbol__k">'nombre'</span> <span class="arbol__t">=&gt;</span> <span class="arbol__v">'Técnico en Programación'</span></button></li><li><button type="button" data-ruta="[&quot;programacion&quot;, &quot;ciclo&quot;]"><span class="arbol__k">'ciclo'</span> <span class="arbol__t">=&gt;</span> <span class="arbol__v">'4° a 7° año'</span></button></li><li><button type="button" data-ruta="[&quot;programacion&quot;, &quot;materias&quot;]"><span class="arbol__k">'materias'</span> <span class="arbol__t">=&gt; array</span></button><ul><li><button type="button" data-ruta="[&quot;programacion&quot;, &quot;materias&quot;, 4]"><span class="arbol__k">4</span> <span class="arbol__t">=&gt; array</span></button><ul><li><button type="button" data-ruta="[&quot;programacion&quot;, &quot;materias&quot;, 4, 0]"><span class="arbol__k">0</span> <span class="arbol__t">=&gt;</span> <span class="arbol__v">'Programación I'</span></button></li><li><button type="button" data-ruta="[&quot;programacion&quot;, &quot;materias&quot;, 4, 1]"><span class="arbol__k">1</span> <span class="arbol__t">=&gt;</span> <span class="arbol__v">'Redes I'</span></button></li><li><button type="button" data-ruta="[&quot;programacion&quot;, &quot;materias&quot;, 4, 2]"><span class="arbol__k">2</span> <span class="arbol__t">=&gt;</span> <span class="arbol__v">'Hardware I'</span></button></li></ul></li><li><button type="button" data-ruta="[&quot;programacion&quot;, &quot;materias&quot;, 5]"><span class="arbol__k">5</span> <span class="arbol__t">=&gt; array</span></button><ul><li><button type="button" data-ruta="[&quot;programacion&quot;, &quot;materias&quot;, 5, 0]"><span class="arbol__k">0</span> <span class="arbol__t">=&gt;</span> <span class="arbol__v">'Programación II'</span></button></li><li><button type="button" data-ruta="[&quot;programacion&quot;, &quot;materias&quot;, 5, 1]"><span class="arbol__k">1</span> <span class="arbol__t">=&gt;</span> <span class="arbol__v">'Base de Datos'</span></button></li><li><button type="button" data-ruta="[&quot;programacion&quot;, &quot;materias&quot;, 5, 2]"><span class="arbol__k">2</span> <span class="arbol__t">=&gt;</span> <span class="arbol__v">'Redes II'</span></button></li></ul></li></ul></li></ul></li></ul></div>
+        <div class="arrays__res d3-viva">
+          <pre class="arrays__ruta" aria-live="polite"></pre>
+          <pre class="arrays__salida"></pre>
+          <p class="arrays__exp"></p>
+        </div>
+      </div>
+      <div class="sim-controles no-imprimir">
+        <button class="boton boton--claro" type="button" data-arrays-falta>Probar una clave que no existe</button>
+      </div>
+      <div class="d3-fija tabla-scroll">
+        <table class="tabla">
+          <caption>Lo que da cada ruta</caption>
+          <thead><tr><th scope="col">echo …</th><th scope="col">Imprime</th></tr></thead>
+          <tbody>
+            <tr><td><code>$especialidades['programacion']['nombre']</code></td><td>Técnico en Programación</td></tr>
+            <tr><td><code>$especialidades['programacion']['materias'][5][1]</code></td><td>Base de Datos</td></tr>
+            <tr><td><code>$especialidades['programacion']['materias'][4]</code></td><td><code>Array</code> y <code>Warning: Array to string conversion</code> (un array no se imprime con echo: <code>print_r</code>)</td></tr>
+            <tr><td><code>$especialidades['programacion']['materias'][8]</code></td><td><code>Warning: Undefined array key 8</code> (con <code>?? 'No hay'</code> no hay Warning)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Un array guarda pares clave-valor. Uso arrays indexados para listas y asociativos para fichas con campos con nombre. Un array de arrays es como una tabla: cada elemento es una fila. Es justo la forma en que después me van a llegar los resultados de MySQL.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> los índices arrancan en 0 · se entra de afuera hacia adentro, una clave por vez · si la clave puede faltar: <code>??</code>.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">26</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 27 =================== -->
+  <article class="lamina" id="pag-27" aria-labelledby="t27">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 3</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t27"><span class="tit__num">27.</span> if, for y foreach</h2>
+      <p class="tit__sub">Decidir y repetir</p>
+    </div>
+
+    <div class="par">
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">control.php</span></figcaption>
+        <pre tabindex="0" aria-label="if, for y foreach, comentados"><code><span class="c-etq">&lt;?php</span>
+<span class="c-atr">$nota</span> = <span class="c-num">7</span>;
+
+<span class="c-com">// if / elseif / else: elige un camino según la condición</span>
+<span class="c-fun">if</span> (<span class="c-atr">$nota</span> &gt;= <span class="c-num">7</span>) {
+    <span class="c-fun">echo</span> <span class="c-str">'Aprobado'</span>;
+} <span class="c-fun">elseif</span> (<span class="c-atr">$nota</span> &gt;= <span class="c-num">4</span>) {
+    <span class="c-fun">echo</span> <span class="c-str">'Recuperatorio'</span>;
+} <span class="c-fun">else</span> {
+    <span class="c-fun">echo</span> <span class="c-str">'Desaprobado'</span>;
+}
+
+<span class="c-com">// for: repetir una cantidad conocida de veces</span>
+<span class="c-com">// (arranca en 4; sigue mientras sea &lt;= 7; suma 1 por vuelta)</span>
+<span class="c-fun">for</span> (<span class="c-atr">$anio</span> = <span class="c-num">4</span>; <span class="c-atr">$anio</span> &lt;= <span class="c-num">7</span>; <span class="c-atr">$anio</span>++) {
+    <span class="c-com">// las llaves marcan dónde termina el nombre de la variable</span>
+    <span class="c-fun">echo</span> <span class="c-str">"&lt;li&gt;</span><span class="c-atr">{$anio}</span><span class="c-str">° año&lt;/li&gt;"</span>;
+}
+
+<span class="c-com">// foreach: recorrer TODOS los elementos de un array</span>
+<span class="c-fun">foreach</span> (<span class="c-atr">$cursos</span> <span class="c-fun">as</span> <span class="c-atr">$curso</span>) {
+    <span class="c-fun">echo</span> <span class="c-str">"&lt;li&gt;</span><span class="c-atr">$curso</span><span class="c-str">&lt;/li&gt;"</span>;
+}
+<span class="c-com">// con clave y valor</span>
+<span class="c-fun">foreach</span> (<span class="c-atr">$docente</span> <span class="c-fun">as</span> <span class="c-atr">$clave</span> =&gt; <span class="c-atr">$valor</span>) {
+    <span class="c-fun">echo</span> <span class="c-str">"&lt;li&gt;</span><span class="c-atr">$clave</span><span class="c-str">: </span><span class="c-atr">$valor</span><span class="c-str">&lt;/li&gt;"</span>;
+}</code></pre>
+      </figure>
+      <div class="verif">
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Operadores para las condiciones</caption>
+            <tbody>
+              <tr><th scope="row"><code>===</code> · <code>!==</code></th><td>igual · distinto (valor y tipo)</td></tr>
+              <tr><th scope="row"><code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code></th><td>menor, mayor…</td></tr>
+              <tr><th scope="row"><code>&amp;&amp;</code></th><td>y: las dos tienen que cumplirse</td></tr>
+              <tr><th scope="row"><code>||</code></th><td>o: alcanza con una</td></tr>
+              <tr><th scope="row"><code>!</code></th><td>no: da vuelta la condición</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="nota">
+          <h3>¿for o foreach?</h3>
+          <p><strong>for</strong> cuando sabés cuántas vueltas: de 4° a 7°. <strong>foreach</strong> cuando recorrés un array: no hay que contar ni saber cuántos elementos tiene.</p>
+          <p>Las llaves de <code>{$anio}°</code> no son decoración: sin ellas, PHP toma el <code>°</code> como parte del nombre y busca una variable que no existe.</p>
+        </div>
+        <figure class="codigo">
+        <figcaption><span class="codigo__archivo">en una página</span></figcaption>
+        <pre tabindex="0" aria-label="foreach con la sintaxis para plantillas"><code><span class="c-com">&lt;!-- Lo mismo, con la sintaxis para mezclar con HTML --&gt;</span>
+<span class="c-etq">&lt;ul</span><span class="c-etq">&gt;</span>
+<span class="c-etq">&lt;?php</span> <span class="c-fun">foreach</span> (<span class="c-atr">$novedades</span> <span class="c-fun">as</span> <span class="c-atr">$n</span>): <span class="c-etq">?&gt;</span>
+    <span class="c-etq">&lt;li</span><span class="c-etq">&gt;</span><span class="c-etq">&lt;?=</span> <span class="c-fun">e</span>(<span class="c-atr">$n</span>[<span class="c-str">'titulo'</span>]) <span class="c-etq">?&gt;</span><span class="c-etq">&lt;/li</span><span class="c-etq">&gt;</span>
+<span class="c-etq">&lt;?php</span> <span class="c-fun">endforeach</span>; <span class="c-etq">?&gt;</span>
+<span class="c-etq">&lt;/ul</span><span class="c-etq">&gt;</span></code></pre>
+      </figure>
+      </div>
+    </div>
+
+    <figure class="sim-marco paso d3-sim" data-paso="foreach" aria-labelledby="paso2-t">
+      <div class="sim-marco__cab">
+        <span class="sim-etq">Simulador</span>
+        <h3 id="paso2-t">foreach, vuelta por vuelta</h3>
+      </div>
+      <div class="paso__grid">
+        <ol class="lineas" tabindex="0" aria-label="Código, con número de línea"><li data-l="1"><code><span class="c-etq">&lt;?php</span></code></li><li data-l="2"><code><span class="c-atr">$novedades</span> = [</code></li><li data-l="3"><code>    [<span class="c-str">'fecha'</span> =&gt; <span class="c-str">'20/11'</span>, <span class="c-str">'titulo'</span> =&gt; <span class="c-str">'Inscripción 2027'</span>],</code></li><li data-l="4"><code>    [<span class="c-str">'fecha'</span> =&gt; <span class="c-str">'27/11'</span>, <span class="c-str">'titulo'</span> =&gt; <span class="c-str">'Muestra de proyectos'</span>],</code></li><li data-l="5"><code>];</code></li><li data-l="6"><code><span class="c-fun">echo</span> <span class="c-str">'&lt;ul&gt;'</span>;</code></li><li data-l="7"><code><span class="c-fun">foreach</span> (<span class="c-atr">$novedades</span> <span class="c-fun">as</span> <span class="c-atr">$n</span>) {</code></li><li data-l="8"><code>    <span class="c-com">// $n es una novedad por vez</span></code></li><li data-l="9"><code>    <span class="c-fun">echo</span> <span class="c-str">'&lt;li&gt;'</span> . <span class="c-atr">$n</span>[<span class="c-str">'fecha'</span>] . <span class="c-str">' · '</span> . <span class="c-atr">$n</span>[<span class="c-str">'titulo'</span>] . <span class="c-str">'&lt;/li&gt;'</span>;</code></li><li data-l="10"><code>}</code></li><li data-l="11"><code><span class="c-fun">echo</span> <span class="c-str">'&lt;/ul&gt;'</span>;</code></li><li data-l="12"><code><span class="c-fun">echo</span> <span class="c-str">'&lt;p&gt;Total: '</span> . <span class="c-fun">count</span>(<span class="c-atr">$novedades</span>) . <span class="c-str">'&lt;/p&gt;'</span>;</code></li></ol>
+        <div class="paso__estado d3-viva">
+          <div class="paso__caja"><b>Memoria del servidor</b><div class="paso__vars"></div></div>
+          <div class="paso__caja paso__caja--nav"><b>Lo que recibe el navegador</b><pre class="paso__salida"></pre></div>
+        </div>
+      </div>
+      <p class="paso__exp d3-viva" aria-live="polite"></p>
+      <div class="sim-controles no-imprimir">
+        <button class="boton boton--claro" type="button" data-paso-ant>◀ Anterior</button>
+        <button class="boton boton--acento" type="button" data-paso-sig>Siguiente ▶</button>
+        <button class="boton boton--claro" type="button" data-paso-reset>↺ Empezar</button>
+      </div>
+      <div class="d3-fija paso__fijo"><ol class="puntos puntos--red"><li><span><strong>Línea 2, 3, 4, 5.</strong> Un array con 2 novedades. Cada una es un array asociativo con fecha y título.</span></li><li><span><strong>Línea 6.</strong> Abre la lista.</span></li><li><span><strong>Línea 7.</strong> Vuelta 1: foreach copia la primera novedad en $n.</span></li><li><span><strong>Línea 9.</strong> Arma el &lt;li&gt; con $n['fecha'] y $n['titulo'].</span></li><li><span><strong>Línea 10.</strong> Fin de la vuelta. ¿Quedan elementos? Sí: vuelve a la línea 7.</span></li><li><span><strong>Línea 7.</strong> Vuelta 2: ahora $n es la segunda novedad.</span></li><li><span><strong>Línea 9.</strong> Mismo echo, otros datos: el código se escribe una vez y sirve para todas.</span></li><li><span><strong>Línea 10.</strong> ¿Quedan elementos? No: sale del foreach.</span></li><li><span><strong>Línea 11.</strong> Cierra la lista.</span></li><li><span><strong>Línea 12.</strong> count() cuenta los elementos. Si mañana se suma una novedad al array, la página crece sola.</span></li></ol><div class="paso__caja paso__caja--nav"><b>Lo que recibe el navegador</b><pre class="paso__salida">&lt;ul&gt;
+  &lt;li&gt;20/11 · Inscripción 2027&lt;/li&gt;
+  &lt;li&gt;27/11 · Muestra de proyectos&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Total: 2&lt;/p&gt;</pre></div></div>
+    </figure>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Con foreach recorro un array sin saber cuántos elementos tiene: en cada vuelta tengo un elemento en una variable y armo con él un pedazo de HTML. Así la página de novedades crece sola cuando se agrega un dato.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> <code>if</code> decide · <code>for</code> cuenta vueltas · <code>foreach</code> recorre un array. El código se escribe una vez; los datos cambian en cada vuelta.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">27</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 28 =================== -->
+  <article class="lamina" id="pag-28" aria-labelledby="t28">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 3</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t28"><span class="tit__num">28.</span> Funciones y switch</h2>
+      <p class="tit__sub">Reusar código y elegir entre varias opciones</p>
+    </div>
+
+    <div class="par">
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">funciones.php</span></figcaption>
+        <pre tabindex="0" aria-label="Las funciones limpiar y validar_dni, comentadas"><code><span class="c-etq">&lt;?php</span>
+<span class="c-com">// function nombre(parámetro): tipo de lo que devuelve</span>
+<span class="c-fun">function</span> <span class="c-fun">limpiar</span>(<span class="c-num">mixed</span> <span class="c-atr">$valor</span>): <span class="c-num">string</span>
+{
+    <span class="c-com">// si no es texto (alguien mandó algo raro), devuelve vacío</span>
+    <span class="c-fun">if</span> (!<span class="c-fun">is_string</span>(<span class="c-atr">$valor</span>)) {
+        <span class="c-fun">return</span> <span class="c-str">''</span>;
+    }
+    <span class="c-com">// trim saca los espacios del principio y del final</span>
+    <span class="c-fun">return</span> <span class="c-fun">trim</span>(<span class="c-atr">$valor</span>);
+}
+
+<span class="c-fun">function</span> <span class="c-fun">validar_dni</span>(<span class="c-num">string</span> <span class="c-atr">$dni</span>): <span class="c-num">bool</span>
+{
+    <span class="c-com">// 7 u 8 dígitos y nada más: ^ inicio, \d dígito, $ fin</span>
+    <span class="c-fun">return</span> <span class="c-fun">preg_match</span>(<span class="c-str">'/^\d{7,8}$/'</span>, <span class="c-atr">$dni</span>) === <span class="c-num">1</span>;
+}
+
+<span class="c-com">// Se usan así:</span>
+<span class="c-atr">$dni</span> = <span class="c-fun">limpiar</span>(<span class="c-str">'  28456123 '</span>);    <span class="c-com">// → '28456123'</span>
+<span class="c-fun">if</span> (<span class="c-fun">validar_dni</span>(<span class="c-atr">$dni</span>)) {
+    <span class="c-fun">echo</span> <span class="c-str">'DNI válido'</span>;
+}</code></pre>
+      </figure>
+      <div class="verif">
+        <div class="nota">
+          <h3>Las partes de una función</h3>
+          <ul class="vinetas">
+            <li><strong>Nombre</strong>: qué hace (<code>validar_dni</code>).</li>
+            <li><strong>Parámetros</strong>: lo que recibe, con su tipo (<code>string $dni</code>).</li>
+            <li><strong>return</strong>: lo que devuelve, con su tipo (<code>: bool</code>).</li>
+          </ul>
+          <p>Se escribe <strong>una vez</strong> en <code class="cod-ruta">funciones.php</code> y la usan todas las páginas. Si mañana cambia la regla del DNI, se corrige en un solo lugar.</p>
+        </div>
+        <div class="aviso">
+          <span class="aviso__ico" aria-hidden="true">!</span>
+          <div><h3>Lo de afuera no se ve adentro</h3><p>Una función no ve las variables del resto del archivo: lo que necesita, se lo pasás como parámetro. Es una protección: nada la cambia “de costado”.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <figure class="sim-marco sw d3-sim" data-switch aria-labelledby="sw-t">
+      <div class="sim-marco__cab">
+        <span class="sim-etq sim-etq--red">Simulador</span>
+        <h3 id="sw-t">switch: el tipo de constancia</h3>
+      </div>
+      <div class="sim-controles no-imprimir">
+        <label class="d3-etq">$tipo
+          <select data-sw-tipo>
+            <option value="servicio">'servicio'</option>
+            <option value="horario" selected>'horario'</option>
+            <option value="jornada">'jornada'</option>
+            <option value="licencia">'licencia' (no existe)</option>
+          </select>
+        </label>
+        <div class="selector" role="group" aria-label="Con o sin break">
+          <button type="button" data-sw-break="1" aria-pressed="true">con break</button>
+          <button type="button" data-sw-break="0" aria-pressed="false">sin break</button>
+        </div>
+      </div>
+      <div class="paso__grid">
+        <ol class="lineas" tabindex="0" aria-label="Código, con número de línea"><li data-l="1"><code><span class="c-etq">&lt;?php</span></code></li><li data-l="2"><code><span class="c-atr">$tipo</span> = <span class="c-str" data-sw-valor>'horario'</span>;      <span class="c-com">// lo que llegó del formulario</span></code></li><li data-l="3"><code><span class="c-fun">switch</span> (<span class="c-atr">$tipo</span>) {</code></li><li data-l="4"><code>    <span class="c-fun">case</span> <span class="c-str">'servicio'</span>:</code></li><li data-l="5"><code>        <span class="c-atr">$titulo</span> = <span class="c-str">'Constancia de servicio'</span>;</code></li><li data-l="6"><code>        <span class="c-fun">break</span>;</code></li><li data-l="7"><code>    <span class="c-fun">case</span> <span class="c-str">'horario'</span>:</code></li><li data-l="8"><code>        <span class="c-atr">$titulo</span> = <span class="c-str">'Constancia de horario'</span>;</code></li><li data-l="9"><code>        <span class="c-fun">break</span>;</code></li><li data-l="10"><code>    <span class="c-fun">case</span> <span class="c-str">'jornada'</span>:</code></li><li data-l="11"><code>        <span class="c-atr">$titulo</span> = <span class="c-str">'Constancia de asistencia a jornada'</span>;</code></li><li data-l="12"><code>        <span class="c-fun">break</span>;</code></li><li data-l="13"><code>    <span class="c-fun">default</span>:</code></li><li data-l="14"><code>        <span class="c-atr">$titulo</span> = <span class="c-str">'Tipo no válido'</span>;</code></li><li data-l="15"><code>}</code></li><li data-l="16"><code><span class="c-fun">echo</span> <span class="c-atr">$titulo</span>;</code></li></ol>
+        <div class="paso__estado d3-viva">
+          <div class="paso__caja"><b>Recorrido</b><p class="sw__traza" aria-live="polite"></p></div>
+          <div class="paso__caja paso__caja--nav"><b>Lo que imprime</b><pre class="paso__salida sw__salida"></pre></div>
+        </div>
+      </div>
+      <p class="paso__exp sw__exp d3-viva"></p>
+      <div class="d3-fija tabla-scroll">
+        <table class="tabla">
+          <caption>Qué pasa con cada valor</caption>
+          <thead><tr><th scope="col">$tipo</th><th scope="col">Con break</th><th scope="col">Sin break</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">'servicio'</th><td>Constancia de servicio</td><td>Tipo no válido (sigue de largo hasta el final)</td></tr>
+            <tr><th scope="row">'horario'</th><td>Constancia de horario</td><td>Tipo no válido</td></tr>
+            <tr><th scope="row">'jornada'</th><td>Constancia de asistencia a jornada</td><td>Tipo no válido</td></tr>
+            <tr><th scope="row">'licencia'</th><td>Tipo no válido (default)</td><td>Tipo no válido</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+
+    <div class="par par--igual">
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">PHP 8 · match</span></figcaption>
+        <pre tabindex="0" aria-label="La alternativa con match"><code><span class="c-etq">&lt;?php</span>
+<span class="c-com">// PHP 8: match compara con ===, devuelve un valor y no lleva break</span>
+<span class="c-atr">$titulo</span> = <span class="c-fun">match</span> (<span class="c-atr">$tipo</span>) {
+    <span class="c-str">'servicio'</span> =&gt; <span class="c-str">'Constancia de servicio'</span>,
+    <span class="c-str">'horario'</span>  =&gt; <span class="c-str">'Constancia de horario'</span>,
+    <span class="c-str">'jornada'</span>  =&gt; <span class="c-str">'Constancia de asistencia a jornada'</span>,
+    <span class="c-fun">default</span>    =&gt; <span class="c-str">'Tipo no válido'</span>,
+};</code></pre>
+      </figure>
+      <div class="nota">
+        <h3>switch o match</h3>
+        <p><strong>switch</strong> compara con <code>==</code> y necesita <code>break</code> en cada caso. <strong>match</strong> (PHP 8) compara con <code>===</code>, devuelve el valor directo y no tiene <code>break</code> que olvidar. En el portal usamos <strong>switch</strong>, que es lo que pide el programa; vale saber que existe match.</p>
+      </div>
+    </div>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Las funciones me evitan repetir código: la validación del DNI está en un solo lugar y la usan todas las páginas. Con switch elijo el texto según el tipo de constancia; cada caso cierra con break, porque si no, la ejecución sigue de largo al caso siguiente.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> función = recibe, procesa, devuelve · <code>switch</code> sin <code>break</code> sigue de largo · <code>default</code> atrapa lo que no esperabas.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">28</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 29 =================== -->
+  <article class="lamina" id="pag-29" aria-labelledby="t29">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 3</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t29"><span class="tit__num">29.</span> Fechas con date()</h2>
+      <p class="tit__sub">El formato, la zona horaria y los meses en castellano</p>
+    </div>
+
+    <div class="par">
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">fecha.php</span></figcaption>
+        <pre tabindex="0" aria-label="Fechas con date y zona horaria, comentado"><code><span class="c-etq">&lt;?php</span>
+<span class="c-com">// PHP NO toma la zona horaria de Linux: hay que decírsela</span>
+<span class="c-fun">date_default_timezone_set</span>(<span class="c-str">'America/Argentina/Ushuaia'</span>);
+
+<span class="c-fun">echo</span> <span class="c-fun">date</span>(<span class="c-str">'d/m/Y'</span>);          <span class="c-com">// → 23/11/2026</span>
+<span class="c-fun">echo</span> <span class="c-fun">date</span>(<span class="c-str">'H:i'</span>);            <span class="c-com">// → 21:15</span>
+<span class="c-fun">echo</span> <span class="c-fun">date</span>(<span class="c-str">'Y-m-d H:i:s'</span>);    <span class="c-com">// → 2026-11-23 21:15:40 (formato de MySQL)</span>
+
+<span class="c-com">// date() da los nombres en inglés: armamos los nuestros</span>
+<span class="c-com">// (la clave arranca en 1 y las siguientes suben solas: 2, 3…)</span>
+<span class="c-atr">$meses</span> = [<span class="c-num">1</span> =&gt; <span class="c-str">'enero'</span>, <span class="c-str">'febrero'</span>, <span class="c-str">'marzo'</span>, <span class="c-str">'abril'</span>, <span class="c-str">'mayo'</span>, <span class="c-str">'junio'</span>,
+          <span class="c-str">'julio'</span>, <span class="c-str">'agosto'</span>, <span class="c-str">'septiembre'</span>, <span class="c-str">'octubre'</span>, <span class="c-str">'noviembre'</span>, <span class="c-str">'diciembre'</span>];
+
+<span class="c-com">// date('n') = mes sin cero (11); (int) lo convierte en número</span>
+<span class="c-fun">echo</span> <span class="c-fun">date</span>(<span class="c-str">'j'</span>) . <span class="c-str">' de '</span> . <span class="c-atr">$meses</span>[(<span class="c-num">int</span>) <span class="c-fun">date</span>(<span class="c-str">'n'</span>)] . <span class="c-str">' de '</span> . <span class="c-fun">date</span>(<span class="c-str">'Y'</span>);
+<span class="c-com">// → 23 de noviembre de 2026</span></code></pre>
+      </figure>
+      <div class="verif">
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Las letras de date()</caption>
+            <thead><tr><th scope="col">Letra</th><th scope="col">Da</th><th scope="col">Ejemplo</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>d</code> · <code>j</code></th><td>día con cero · sin cero</td><td>05 · 5</td></tr>
+              <tr><th scope="row"><code>m</code> · <code>n</code></th><td>mes con cero · sin cero</td><td>03 · 3</td></tr>
+              <tr><th scope="row"><code>Y</code> · <code>y</code></th><td>año con 4 · con 2 cifras</td><td>2026 · 26</td></tr>
+              <tr><th scope="row"><code>H</code> · <code>i</code> · <code>s</code></th><td>hora 00–23, minutos, segundos</td><td>21:15:40</td></tr>
+              <tr><th scope="row"><code>N</code></th><td>día de la semana, 1 (lunes) a 7</td><td>1</td></tr>
+              <tr><th scope="row"><code>l</code> · <code>F</code></th><td>día y mes <strong>en inglés</strong></td><td>Monday · November</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="aviso">
+          <span class="aviso__ico" aria-hidden="true">!</span>
+          <div><h3>PHP no mira el reloj de Linux</h3><p>Aunque la VM esté en <code>America/Argentina/Ushuaia</code>, PHP usa <strong>UTC</strong> si nadie le dice otra cosa: la constancia saldría con 3 horas de más, y de noche, <strong>con la fecha del día siguiente</strong>. Se arregla con <code>date_default_timezone_set()</code> al principio de <code class="cod-ruta">funciones.php</code> (o con <code>date.timezone</code> en el <code>php.ini</code>).</p><p><strong>En el laboratorio:</strong> <code>hola.php</code> dio 03:37 y <code>date</code> en bash 00:37. Con la función, <code>practica.php</code> pasó a mostrar la hora de Ushuaia.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <figure class="sim-marco fecha d3-sim" data-fecha aria-labelledby="fe-t">
+      <div class="sim-marco__cab">
+        <span class="sim-etq">Simulador</span>
+        <h3 id="fe-t">Armá tu date()</h3>
+      </div>
+      <div class="fecha__controles d3-viva">
+        <label class="d3-etq">Formato
+          <span class="fecha__entrada"><span aria-hidden="true">date('</span><input type="text" value="d/m/Y H:i" spellcheck="false" autocapitalize="off" autocorrect="off" data-fecha-formato><span aria-hidden="true">')</span></span>
+        </label>
+        <div class="selector" role="group" aria-label="Zona horaria de PHP">
+          <button type="button" data-fecha-zona="0" aria-pressed="true">UTC (sin configurar)</button>
+          <button type="button" data-fecha-zona="-3" aria-pressed="false">America/Argentina/Ushuaia</button>
+        </div>
+      </div>
+      <div class="atajos no-imprimir" aria-label="Formatos de ejemplo">
+        <button type="button" data-fecha-ej="d/m/Y">d/m/Y</button>
+        <button type="button" data-fecha-ej="H:i:s">H:i:s</button>
+        <button type="button" data-fecha-ej="Y-m-d H:i:s">Y-m-d H:i:s</button>
+        <button type="button" data-fecha-ej="l j F Y">l j F Y</button>
+        <button type="button" data-fecha-ej="N w">N w</button>
+      </div>
+      <pre class="fecha__salida d3-viva" aria-live="polite"></pre>
+      <p class="fecha__es d3-viva"></p>
+      <p class="d3-fija sim-sinjs-visible">Con JavaScript, este simulador formatea la hora actual con las mismas letras que <code>date()</code> y muestra la diferencia entre UTC y Ushuaia (3 horas).</p>
+    </figure>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“La fecha de la constancia la pone el servidor con date(), así nadie la puede cambiar desde el formulario. Configuro la zona horaria de PHP, porque no toma la del sistema operativo: si no, de noche las constancias saldrían con la fecha del día siguiente.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> <code>date('d/m/Y')</code> para mostrar · <code>date('Y-m-d H:i:s')</code> para MySQL · zona horaria siempre configurada · los meses en castellano, con un array.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">29</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 30 =================== -->
+  <article class="lamina" id="pag-30" aria-labelledby="t30">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 3</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t30"><span class="tit__num">30.</span> Formularios: GET y POST</h2>
+      <p class="tit__sub">Cómo le llegan a PHP los datos que escribe el usuario</p>
+    </div>
+
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-form"/></svg>
+      <p>Un <code>&lt;form&gt;</code> manda sus campos al archivo de <code>action</code>, con el método de <code>method</code>. Cada campo viaja con su <strong><code>name</code></strong> como clave. Del otro lado, PHP los encuentra en dos arrays que llena solo: <strong><code>$_GET</code></strong> y <strong><code>$_POST</code></strong> (se llaman <em>superglobales</em>).</p>
+    </div>
+
+    <div class="par par--igual">
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">horarios.php · el formulario</span></figcaption>
+        <pre tabindex="0" aria-label="Formulario con método GET, comentado"><code><span class="c-com">&lt;!-- method="get": los datos viajan en la URL --&gt;</span>
+<span class="c-etq">&lt;form</span> <span class="c-atr">action</span>=<span class="c-str">"horarios.php"</span> <span class="c-atr">method</span>=<span class="c-str">"get"</span><span class="c-etq">&gt;</span>
+    <span class="c-etq">&lt;label</span> <span class="c-atr">for</span>=<span class="c-str">"curso"</span><span class="c-etq">&gt;</span>Curso<span class="c-etq">&lt;/label</span><span class="c-etq">&gt;</span>
+    <span class="c-com">&lt;!-- name="curso" es la clave que lee PHP: $_GET['curso'] --&gt;</span>
+    <span class="c-etq">&lt;select</span> <span class="c-atr">id</span>=<span class="c-str">"curso"</span> <span class="c-atr">name</span>=<span class="c-str">"curso"</span><span class="c-etq">&gt;</span>
+        <span class="c-etq">&lt;option</span> <span class="c-atr">value</span>=<span class="c-str">"4-1"</span><span class="c-etq">&gt;</span>4° 1ª<span class="c-etq">&lt;/option</span><span class="c-etq">&gt;</span>
+        <span class="c-etq">&lt;option</span> <span class="c-atr">value</span>=<span class="c-str">"5-1"</span><span class="c-etq">&gt;</span>5° 1ª<span class="c-etq">&lt;/option</span><span class="c-etq">&gt;</span>
+    <span class="c-etq">&lt;/select</span><span class="c-etq">&gt;</span>
+    <span class="c-etq">&lt;button</span> <span class="c-atr">type</span>=<span class="c-str">"submit"</span><span class="c-etq">&gt;</span>Ver horario<span class="c-etq">&lt;/button</span><span class="c-etq">&gt;</span>
+<span class="c-etq">&lt;/form</span><span class="c-etq">&gt;</span></code></pre>
+      </figure>
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">del lado de PHP</span></figcaption>
+        <pre tabindex="0" aria-label="Leer datos de GET y POST, comentado"><code><span class="c-etq">&lt;?php</span>
+<span class="c-com">// GET: si la clave no vino, ?? usa el valor de la derecha (sin Warning)</span>
+<span class="c-atr">$curso</span> = <span class="c-atr">$_GET</span>[<span class="c-str">'curso'</span>] ?? <span class="c-str">''</span>;
+
+<span class="c-com">// POST: primero, ¿llegó el formulario?</span>
+<span class="c-fun">if</span> (<span class="c-atr">$_SERVER</span>[<span class="c-str">'REQUEST_METHOD'</span>] === <span class="c-str">'POST'</span>) {
+    <span class="c-atr">$nombre</span> = <span class="c-fun">limpiar</span>(<span class="c-atr">$_POST</span>[<span class="c-str">'nombre'</span>] ?? <span class="c-str">''</span>);
+}</code></pre>
+      </figure>
+    </div>
+
+    <div class="tabla-scroll">
+      <table class="tabla">
+        <caption>GET o POST</caption>
+        <thead><tr><th scope="col"></th><th scope="col">GET</th><th scope="col">POST</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Dónde viajan</th><td>en la URL: <code>?curso=4-1</code></td><td>en el cuerpo del pedido</td></tr>
+          <tr><th scope="row">Quedan en</th><td>la barra, el historial y el <code>access.log</code> de Apache</td><td>no se ven en la URL (sí con F12)</td></tr>
+          <tr><th scope="row">Favorito o link</th><td>sí: se puede compartir</td><td>no</td></tr>
+          <tr><th scope="row">Cantidad</th><td>poca (la URL tiene límite)</td><td>mucha, hasta archivos</td></tr>
+          <tr class="clave"><th scope="row">Se usa para</th><td><strong>consultar</strong>: buscar, filtrar, ver un horario</td><td><strong>enviar</strong>: un mensaje, una constancia, un alta</td></tr>
+          <tr><th scope="row">En PHP</th><td><code>$_GET['curso']</code></td><td><code>$_POST['nombre']</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure class="sim-marco form d3-sim" data-form aria-labelledby="fo-t">
+      <div class="sim-marco__cab">
+        <span class="sim-etq sim-etq--red">Simulador</span>
+        <h3 id="fo-t">¿Por dónde viaja el formulario?</h3>
+      </div>
+      <form class="form__demo d3-viva" novalidate autocomplete="off">
+        <div class="selector" role="group" aria-label="Método del formulario">
+          <button type="button" data-form-metodo="get" aria-pressed="false">method="get"</button>
+          <button type="button" data-form-metodo="post" aria-pressed="true">method="post"</button>
+        </div>
+        <label class="d3-etq">name="nombre"<input type="text" name="nombre" value="Ana Pérez"></label>
+        <label class="d3-etq">name="mensaje"<input type="text" name="mensaje" value="Hola, ¿a qué hora abre la secretaría?"></label>
+        <button class="boton boton--acento" type="submit">Enviar ▶</button>
+      </form>
+      <div class="form__res d3-viva" hidden>
+        <div class="navfalso"><span class="navfalso__puntos" aria-hidden="true"></span><span class="navfalso__url" aria-live="polite"></span></div>
+        <div class="g2">
+          <div class="paso__caja"><b>El pedido HTTP</b><pre class="form__pedido"></pre></div>
+          <div class="paso__caja"><b>Lo que ve PHP</b><pre class="form__php"></pre></div>
+        </div>
+        <p class="form__exp"></p>
+      </div>
+      <div class="d3-fija g2">
+        <pre class="form__fijo">GET /portal/contacto.php?nombre=Ana+P%C3%A9rez&amp;mensaje=Hola HTTP/1.1
+Host: 192.168.1.29</pre>
+        <pre class="form__fijo">POST /portal/contacto.php HTTP/1.1
+Host: 192.168.1.29
+Content-Type: application/x-www-form-urlencoded
+
+nombre=Ana+P%C3%A9rez&amp;mensaje=Hola</pre>
+      </div>
+    </figure>
+
+    <div class="aviso">
+      <span class="aviso__ico" aria-hidden="true">!</span>
+      <div><h3>POST no es “seguro”</h3><p>POST esconde los datos de la URL, pero <strong>no los cifra</strong>: sin HTTPS viajan igual de legibles por la red. Lo que cifra es <strong>HTTPS</strong> (TLS). Y los dos se pueden falsificar: por eso se valida en el servidor (lámina 31).</p></div>
+    </div>
+
+    <figure class="terminal terminal--ancha">
+      <figcaption><span class="terminal__titulo">gestion-srv · los datos de GET quedan en el log de Apache</span></figcaption>
+      <pre tabindex="0" aria-label="Una línea del access.log con el curso en el Referer"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/portal$ </span>sudo grep "curso=" /var/log/apache2/access.log | tail -n 3</span>
+192.168.1.25 - - [23/Nov/2026:02:10:54 -0300] "GET /portal/index.php HTTP/1.1" 200 1544 <span class="t-mal">"http://192.168.1.29/portal/horarios.php?curso=7-1"</span> "Mozilla/5.0 (Windows NT 10.0; Win64; x64) … Chrome/157.0.0.0 Safari/537.36"
+192.168.1.25 - - [23/Nov/2026:02:13:20 -0300] "GET /portal/contacto.php HTTP/1.1" 200 1465 <span class="t-mal">"http://192.168.1.29/portal/horarios.php?curso=%3Cb%3Ehola%3C/b%3E"</span> "Mozilla/5.0 …"</code></pre>
+      <p class="terminal__nota">Lo marcado en rojo es el <strong>Referer</strong>: al pasar a otra página, el navegador avisa de dónde venía, <strong>con la URL completa</strong>. Un dato en la URL queda en el historial, en el <code>access.log</code> y viaja a la página siguiente. Los de POST no aparecen.</p>
+    </figure>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“GET manda los datos en la URL y lo uso para consultar, como ver el horario de un curso: se puede guardar el link. POST los manda en el cuerpo y lo uso para enviar datos, como un mensaje o una constancia. Ninguno cifra: eso lo hace HTTPS.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> el <code>name</code> del campo es la clave del array · GET consulta, POST envía · <code>?? ''</code> por si el dato no vino.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">30</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 31 =================== -->
+  <article class="lamina" id="pag-31" aria-labelledby="t31">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 3</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t31"><span class="tit__num">31.</span> Validar y escapar</h2>
+      <p class="tit__sub">No confiar en lo que llega, no mostrarlo crudo</p>
+    </div>
+
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-escudo"/></svg>
+      <p>La regla de oro: <strong>validar la entrada, escapar la salida</strong>. Todo lo que llega en <code>$_GET</code> o <code>$_POST</code> lo pudo haber escrito cualquiera, con cualquier herramienta. PHP revisa que tenga sentido antes de usarlo, y lo pasa por <code>htmlspecialchars</code> antes de mostrarlo.</p>
+    </div>
+
+    <div class="par">
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">contacto.php · validación</span></figcaption>
+        <pre tabindex="0" aria-label="Validación del formulario de contacto, comentada"><code><span class="c-etq">&lt;?php</span>
+<span class="c-atr">$errores</span> = [];                          <span class="c-com">// acá se juntan los problemas</span>
+
+<span class="c-atr">$nombre</span>  = <span class="c-fun">limpiar</span>(<span class="c-atr">$_POST</span>[<span class="c-str">'nombre'</span>] ?? <span class="c-str">''</span>);
+<span class="c-atr">$email</span>   = <span class="c-fun">limpiar</span>(<span class="c-atr">$_POST</span>[<span class="c-str">'email'</span>] ?? <span class="c-str">''</span>);
+<span class="c-atr">$mensaje</span> = <span class="c-fun">limpiar</span>(<span class="c-atr">$_POST</span>[<span class="c-str">'mensaje'</span>] ?? <span class="c-str">''</span>);
+
+<span class="c-fun">if</span> (<span class="c-atr">$nombre</span> === <span class="c-str">''</span>) {
+    <span class="c-atr">$errores</span>[<span class="c-str">'nombre'</span>] = <span class="c-str">'Escribí tu nombre.'</span>;
+}
+<span class="c-com">// filter_var revisa que tenga forma de email</span>
+<span class="c-fun">if</span> (<span class="c-fun">filter_var</span>(<span class="c-atr">$email</span>, <span class="c-num">FILTER_VALIDATE_EMAIL</span>) === <span class="c-num">false</span>) {
+    <span class="c-atr">$errores</span>[<span class="c-str">'email'</span>] = <span class="c-str">'El email no es válido.'</span>;
+}
+<span class="c-com">// mb_strlen cuenta letras (una ñ cuenta 1, no 2)</span>
+<span class="c-fun">if</span> (<span class="c-fun">mb_strlen</span>(<span class="c-atr">$mensaje</span>) &lt; <span class="c-num">10</span>) {
+    <span class="c-atr">$errores</span>[<span class="c-str">'mensaje'</span>] = <span class="c-str">'El mensaje es muy corto.'</span>;
+}
+
+<span class="c-com">// Lista blanca: en Horarios solo valen los cursos que existen</span>
+<span class="c-fun">if</span> (!<span class="c-fun">array_key_exists</span>(<span class="c-atr">$curso</span>, <span class="c-atr">$horarios</span>)) {
+    <span class="c-atr">$curso</span> = <span class="c-str">''</span>;                        <span class="c-com">// inventado o vacío: no se usa</span>
+}
+
+<span class="c-fun">if</span> (<span class="c-fun">count</span>(<span class="c-atr">$errores</span>) === <span class="c-num">0</span>) {
+    <span class="c-com">// todo bien: se muestra "mensaje recibido"</span>
+}</code></pre>
+      </figure>
+      <div class="verif">
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>¿Por qué en el servidor?</caption>
+            <thead><tr><th scope="col">En el navegador (HTML, JS)</th><th scope="col">En el servidor (PHP)</th></tr></thead>
+            <tbody>
+              <tr><td><code>required</code>, <code>type="email"</code></td><td><code>filter_var</code>, <code>preg_match</code></td></tr>
+              <tr><td>avisa al instante: <strong>comodidad</strong></td><td>no se puede saltear: <strong>seguridad</strong></td></tr>
+              <tr class="clave"><td>se apaga con F12 o con <code>curl</code></td><td><strong>siempre obligatoria</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="terminal">
+          <figcaption><span class="terminal__titulo">gestion-srv · saltear el formulario con curl</span></figcaption>
+          <pre tabindex="0" aria-label="curl enviando datos inválidos por POST y los errores que devolvió PHP"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/portal$ </span>curl -s -d "nombre=&amp;email=no-es-mail&amp;asunto=hackeo&amp;mensaje=hola" http://localhost/portal/contacto.php | grep campo__error</span>
+&lt;p class="campo__error"&gt;<span class="t-ok">Escribí tu nombre.</span>&lt;/p&gt;
+&lt;p class="campo__error"&gt;<span class="t-ok">El email no es válido.</span>&lt;/p&gt;
+&lt;p class="campo__error"&gt;<span class="t-ok">Elegí un asunto de la lista.</span>&lt;/p&gt;
+&lt;p class="campo__error"&gt;<span class="t-ok">El mensaje es muy corto (mínimo 10 letras).</span>&lt;/p&gt;</code></pre>
+          <p class="terminal__nota"><code>-d</code> manda los datos por POST sin navegador: el <code>required</code> del HTML ni se entera. Igual salen los 4 errores, porque <strong>PHP valida</strong>.</p>
+        </figure>
+      </div>
+    </div>
+
+    <div class="par par--igual">
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">mostrar lo que escribió el usuario</span></figcaption>
+        <pre tabindex="0" aria-label="Mostrar un dato con y sin htmlspecialchars"><code><span class="c-com">&lt;!-- MAL: lo que escribió el usuario va directo al HTML --&gt;</span>
+<span class="c-etq">&lt;p</span><span class="c-etq">&gt;</span>Gracias, <span class="c-etq">&lt;?=</span> <span class="c-atr">$nombre</span> <span class="c-etq">?&gt;</span><span class="c-etq">&lt;/p</span><span class="c-etq">&gt;</span>
+
+<span class="c-com">&lt;!-- BIEN: htmlspecialchars convierte &lt; &gt; &amp; " ' en texto --&gt;</span>
+<span class="c-etq">&lt;p</span><span class="c-etq">&gt;</span>Gracias, <span class="c-etq">&lt;?=</span> <span class="c-fun">htmlspecialchars</span>(<span class="c-atr">$nombre</span>, <span class="c-num">ENT_QUOTES</span>, <span class="c-str">'UTF-8'</span>) <span class="c-etq">?&gt;</span><span class="c-etq">&lt;/p</span><span class="c-etq">&gt;</span>
+
+<span class="c-com">&lt;!-- En el portal usamos e(), que hace exactamente eso --&gt;</span>
+<span class="c-etq">&lt;p</span><span class="c-etq">&gt;</span>Gracias, <span class="c-etq">&lt;?=</span> <span class="c-fun">e</span>(<span class="c-atr">$nombre</span>) <span class="c-etq">?&gt;</span><span class="c-etq">&lt;/p</span><span class="c-etq">&gt;</span></code></pre>
+      </figure>
+      <div class="verif">
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Lo que cambia htmlspecialchars</caption>
+            <thead><tr><th scope="col">Carácter</th><th scope="col">Sale como</th></tr></thead>
+            <tbody>
+              <tr><td><code>&lt;</code> · <code>&gt;</code></td><td><code>&amp;lt;</code> · <code>&amp;gt;</code></td></tr>
+              <tr><td><code>&amp;</code></td><td><code>&amp;amp;</code></td></tr>
+              <tr><td><code>"</code> · <code>'</code></td><td><code>&amp;quot;</code> · <code>&amp;#039;</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="codigo">
+        <figcaption><span class="codigo__archivo">funciones.php · e()</span></figcaption>
+        <pre tabindex="0" aria-label="La función e, que envuelve a htmlspecialchars"><code><span class="c-etq">&lt;?php</span>
+<span class="c-com">// e() = "escapar": todo lo que se muestra pasa por acá</span>
+<span class="c-fun">function</span> <span class="c-fun">e</span>(<span class="c-num">string</span> <span class="c-atr">$texto</span>): <span class="c-num">string</span>
+{
+    <span class="c-fun">return</span> <span class="c-fun">htmlspecialchars</span>(<span class="c-atr">$texto</span>, <span class="c-num">ENT_QUOTES</span>, <span class="c-str">'UTF-8'</span>);
+}</code></pre>
+      </figure>
+      </div>
+    </div>
+
+    <figure class="sim-marco escape d3-sim" data-escape aria-labelledby="es-t">
+      <div class="sim-marco__cab">
+        <span class="sim-etq">Simulador</span>
+        <h3 id="es-t">Con y sin htmlspecialchars</h3>
+      </div>
+      <label class="d3-etq d3-viva">Lo que escribió el usuario en “nombre”<input type="text" value="&lt;b&gt;Ana&lt;/b&gt;" spellcheck="false" data-escape-entrada></label>
+      <div class="atajos no-imprimir" aria-label="Ejemplos">
+        <button type="button" data-escape-ej="Ana Pérez">Ana Pérez</button>
+        <button type="button" data-escape-ej="&lt;b&gt;Ana&lt;/b&gt;">&lt;b&gt;</button>
+        <button type="button" data-escape-ej="&lt;script&gt;alert('hola')&lt;/script&gt;">&lt;script&gt;</button>
+        <button type="button" data-escape-ej="&lt;img src=x onerror=&quot;alert(1)&quot;&gt;">&lt;img onerror&gt;</button>
+        <button type="button" data-escape-ej="Tom &amp; Jerry &quot;los mejores&quot;">&amp; y comillas</button>
+      </div>
+      <div class="g2 d3-viva">
+        <div class="escape__lado escape__lado--mal">
+          <b>Sin htmlspecialchars</b>
+          <pre class="escape__html" data-escape-crudo></pre>
+          <div class="escape__vista" data-escape-vista-mal></div>
+        </div>
+        <div class="escape__lado escape__lado--ok">
+          <b>Con htmlspecialchars</b>
+          <pre class="escape__html" data-escape-limpio></pre>
+          <div class="escape__vista" data-escape-vista-ok></div>
+        </div>
+      </div>
+      <div class="d3-fija tabla-scroll">
+        <table class="tabla">
+          <caption>Si el usuario escribe <code>&lt;script&gt;alert('hola')&lt;/script&gt;</code></caption>
+          <tbody>
+            <tr><th scope="row">Sin escapar</th><td>PHP manda la etiqueta tal cual y el navegador <strong>ejecuta el script</strong>: eso es <strong>XSS</strong>.</td></tr>
+            <tr class="clave"><th scope="row">Con <code>e()</code></th><td>Manda <code>&amp;lt;script&amp;gt;…</code>: el navegador lo <strong>muestra como texto</strong>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Valido en el servidor porque la validación del navegador se saltea con F12 o con curl: la del cliente es comodidad, la del servidor es seguridad. Y todo lo que muestro pasa por htmlspecialchars, que convierte los signos de HTML en texto: así, si alguien escribe un script, se ve en pantalla pero no se ejecuta. Eso previene el XSS.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> validar la entrada (qué acepto), escapar la salida (cómo lo muestro). Las dos, siempre, en el servidor.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">31</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 32 =================== -->
+  <article class="lamina" id="pag-32" aria-labelledby="t32">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 3</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t32"><span class="tit__num">32.</span> Armar el portal con include</h2>
+      <p class="tit__sub">Las piezas que se repiten, en un solo archivo</p>
+    </div>
+
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-piezas"/></svg>
+      <p>Las cinco páginas del portal comparten la cabecera, el menú y el pie. En vez de copiarlos cinco veces, viven en <code class="cod-ruta">includes/</code> y cada página los trae con <strong><code>require</code></strong>. Cambiar el menú es tocar <strong>un archivo</strong>.</p>
+    </div>
+
+    <div class="aviso aviso--ok">
+      <span class="aviso__ico" aria-hidden="true">✓</span>
+      <div><h3>El código completo del portal</h3><p>Las cinco páginas, comentadas línea por línea, con instalación, pruebas y un GIF de cada sección: <a href="https://github.com/Prof-NkoCussi/portal-escolar-php">github.com/Prof-NkoCussi/portal-escolar-php</a></p></div>
+    </div>
+
+    <div class="par par--igual">
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">index.php · esqueleto</span></figcaption>
+        <pre tabindex="0" aria-label="Esqueleto de una página del portal, comentado"><code><span class="c-etq">&lt;?php</span>
+<span class="c-com">// require trae otro archivo; si no lo encuentra, corta con error</span>
+<span class="c-com">// __DIR__ = la carpeta de este archivo (así la ruta nunca falla)</span>
+<span class="c-fun">require</span> __DIR__ . <span class="c-str">'/funciones.php'</span>;
+<span class="c-fun">require</span> __DIR__ . <span class="c-str">'/datos.php'</span>;
+
+<span class="c-atr">$titulo</span> = <span class="c-str">'Inicio'</span>;             <span class="c-com">// lo usa header.php en el &lt;title&gt;</span>
+<span class="c-fun">require</span> __DIR__ . <span class="c-str">'/includes/header.php'</span>;
+<span class="c-etq">?&gt;</span>
+<span class="c-etq">&lt;main</span><span class="c-etq">&gt;</span>
+    <span class="c-etq">&lt;h1</span><span class="c-etq">&gt;</span>Novedades<span class="c-etq">&lt;/h1</span><span class="c-etq">&gt;</span>
+    <span class="c-com">&lt;!-- acá va lo propio de esta página --&gt;</span>
+<span class="c-etq">&lt;/main</span><span class="c-etq">&gt;</span>
+<span class="c-etq">&lt;?php</span> <span class="c-fun">require</span> __DIR__ . <span class="c-str">'/includes/footer.php'</span>; <span class="c-etq">?&gt;</span></code></pre>
+      </figure>
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">includes/header.php</span></figcaption>
+        <pre tabindex="0" aria-label="La cabecera común, comentada"><code><span class="c-etq">&lt;!DOCTYPE</span> <span class="c-atr">html</span><span class="c-etq">&gt;</span>
+<span class="c-etq">&lt;html</span> <span class="c-atr">lang</span>=<span class="c-str">"es-AR"</span><span class="c-etq">&gt;</span>
+<span class="c-etq">&lt;head</span><span class="c-etq">&gt;</span>
+    <span class="c-etq">&lt;meta</span> <span class="c-atr">charset</span>=<span class="c-str">"utf-8"</span><span class="c-etq">&gt;</span>
+    <span class="c-etq">&lt;meta</span> <span class="c-atr">name</span>=<span class="c-str">"viewport"</span> <span class="c-atr">content</span>=<span class="c-str">"width=device-width, initial-scale=1"</span><span class="c-etq">&gt;</span>
+    <span class="c-com">&lt;!-- $titulo lo definió la página que hizo el require --&gt;</span>
+    <span class="c-etq">&lt;title</span><span class="c-etq">&gt;</span><span class="c-etq">&lt;?=</span> <span class="c-fun">e</span>(<span class="c-atr">$titulo</span>) <span class="c-etq">?&gt;</span> · Portal C.T.P.<span class="c-etq">&lt;/title</span><span class="c-etq">&gt;</span>
+    <span class="c-etq">&lt;link</span> <span class="c-atr">rel</span>=<span class="c-str">"stylesheet"</span> <span class="c-atr">href</span>=<span class="c-str">"css/styles.css"</span><span class="c-etq">&gt;</span>
+<span class="c-etq">&lt;/head</span><span class="c-etq">&gt;</span>
+<span class="c-etq">&lt;body</span><span class="c-etq">&gt;</span>
+<span class="c-etq">&lt;nav</span><span class="c-etq">&gt;</span>
+    <span class="c-etq">&lt;a</span> <span class="c-atr">href</span>=<span class="c-str">"index.php"</span><span class="c-etq">&gt;</span>Inicio<span class="c-etq">&lt;/a</span><span class="c-etq">&gt;</span>
+    <span class="c-etq">&lt;a</span> <span class="c-atr">href</span>=<span class="c-str">"especialidades.php"</span><span class="c-etq">&gt;</span>Especialidades<span class="c-etq">&lt;/a</span><span class="c-etq">&gt;</span>
+    <span class="c-com">&lt;!-- … el resto del menú … --&gt;</span>
+<span class="c-etq">&lt;/nav</span><span class="c-etq">&gt;</span></code></pre>
+      </figure>
+    </div>
+
+    <div class="par">
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">/var/www/html/portal</span></figcaption>
+        <pre tabindex="0" aria-label="Estructura de carpetas del portal"><code>portal/
+├── index.php            Inicio · foreach
+├── especialidades.php   array de arrays
+├── horarios.php         formulario GET
+├── contacto.php         formulario POST + validación
+├── constancias.php      POST + switch + date()
+├── datos.php            arrays con datos de ejemplo
+├── funciones.php        e(), limpiar(), validar_dni(), siguiente_numero()…
+├── includes/
+│   ├── header.php       &lt;head&gt; y menú
+│   └── footer.php       pie y &lt;/html&gt;
+├── css/styles.css        estilos (mobile first + impresión)
+├── js/imprimir.js       el único JavaScript
+└── almacen/
+    └── contador.txt     número correlativo (lo escribe Apache)</code></pre>
+      </figure>
+      <div class="verif">
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Si el archivo no está…</caption>
+            <tbody>
+              <tr><th scope="row"><code>include</code></th><td>avisa (Warning) y <strong>sigue</strong></td></tr>
+              <tr class="clave"><th scope="row"><code>require</code></th><td>error fatal y <strong>corta</strong>: sin funciones ni datos, la página no sirve</td></tr>
+              <tr><th scope="row"><code>require_once</code></th><td>como require, pero si ya se cargó no lo repite</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabla-scroll">
+      <table class="tabla">
+        <caption>El mapa del portal: qué usa cada página</caption>
+        <thead><tr><th scope="col">Página</th><th scope="col">URL</th><th scope="col">Lo que practica</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Inicio</th><td><code>index.php</code></td><td>array de novedades + <code>foreach</code></td></tr>
+          <tr><th scope="row">Especialidades</th><td><code>especialidades.php</code></td><td>array de arrays, <code>foreach</code> dentro de <code>foreach</code></td></tr>
+          <tr><th scope="row">Horarios</th><td><code>horarios.php?curso=4-1</code></td><td>formulario GET, lista blanca</td></tr>
+          <tr><th scope="row">Contacto</th><td><code>contacto.php</code></td><td>formulario POST, validación, <code>e()</code></td></tr>
+          <tr class="clave"><th scope="row">Secretaría → Constancias</th><td><code>constancias.php</code></td><td>POST, <code>switch</code>, <code>date()</code>, número correlativo, impresión</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Separé el portal en piezas: la cabecera y el pie en includes, las funciones en un archivo y los datos en otro. Uso require con __DIR__ para que la ruta siempre sea correcta. Así cada página tiene solo lo suyo y un cambio se hace en un solo lugar.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> lo que se repite va en un archivo aparte · <code>require</code> para lo imprescindible · cada página: <em>funciones → datos → header → contenido → footer</em>.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">32</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 33 =================== -->
+  <article class="lamina" id="pag-33" aria-labelledby="t33">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 3</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t33"><span class="tit__num">33.</span> Secretaría: constancias docentes</h2>
+      <p class="tit__sub">Todo lo del día, junto, en una página</p>
+    </div>
+
+    <ol class="puntos">
+      <li><span>La secretaría completa el formulario (<strong>POST</strong>): apellido, nombre, DNI, tipo de constancia y “para ser presentada ante…”.</span></li>
+      <li><span>PHP <strong>valida</strong>: campos obligatorios, DNI con <code>validar_dni()</code> y tipo en la lista blanca.</span></li>
+      <li><span>Un <strong><code>switch</code></strong> elige el título y el texto según el tipo.</span></li>
+      <li><span><code>siguiente_numero()</code> da el <strong>número correlativo</strong> y <code>date()</code> + <code>$meses</code>, la fecha en castellano.</span></li>
+      <li><span>Se muestra lista para <strong>imprimir</strong>: botón con <code>window.print()</code>, <code>@media print</code> y marca de agua.</span></li>
+    </ol>
+
+    <div class="par">
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">funciones.php · número correlativo</span></figcaption>
+        <pre tabindex="0" aria-label="Número correlativo guardado en un archivo, comentado"><code><span class="c-etq">&lt;?php</span>
+<span class="c-com">// siguiente_numero(): da el próximo número de constancia y lo deja guardado</span>
+<span class="c-com">// Devuelve 0 si no pudo guardar (por ejemplo, Apache sin permiso en almacen/)</span>
+<span class="c-fun">function</span> <span class="c-fun">siguiente_numero</span>(<span class="c-num">string</span> <span class="c-atr">$archivo</span>): <span class="c-num">int</span>
+{
+    <span class="c-com">// si el archivo existe, se lee el último número; si no, se arranca de 0</span>
+    <span class="c-atr">$ultimo</span> = <span class="c-fun">is_file</span>(<span class="c-atr">$archivo</span>) ? (<span class="c-num">int</span>) <span class="c-fun">file_get_contents</span>(<span class="c-atr">$archivo</span>) : <span class="c-num">0</span>;
+    <span class="c-atr">$nuevo</span> = <span class="c-atr">$ultimo</span> + <span class="c-num">1</span>;
+    <span class="c-com">// LOCK_EX: nadie más escribe el archivo mientras guardamos</span>
+    <span class="c-fun">if</span> (<span class="c-fun">file_put_contents</span>(<span class="c-atr">$archivo</span>, (<span class="c-num">string</span>) <span class="c-atr">$nuevo</span>, <span class="c-num">LOCK_EX</span>) === <span class="c-num">false</span>) {
+        <span class="c-fun">return</span> <span class="c-num">0</span>;
+    }
+    <span class="c-fun">return</span> <span class="c-atr">$nuevo</span>;
+}
+
+<span class="c-com">// en constancias.php, solo si el formulario no tuvo errores:</span>
+<span class="c-atr">$n</span> = <span class="c-fun">siguiente_numero</span>(__DIR__ . <span class="c-str">'/almacen/contador.txt'</span>);
+<span class="c-com">// str_pad completa con ceros a la izquierda: 7 → 0007</span>
+<span class="c-atr">$numero</span> = <span class="c-fun">str_pad</span>((<span class="c-num">string</span>) <span class="c-atr">$n</span>, <span class="c-num">4</span>, <span class="c-str">'0'</span>, <span class="c-num">STR_PAD_LEFT</span>) . <span class="c-str">'/'</span> . <span class="c-fun">date</span>(<span class="c-str">'Y'</span>);
+<span class="c-com">// → 0007/2026</span></code></pre>
+      </figure>
+      <div class="verif">
+        <figure class="terminal">
+          <figcaption><span class="terminal__titulo">gestion-srv · quién creó el contador</span></figcaption>
+          <pre tabindex="0" aria-label="ls de la carpeta almacen"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/portal$ </span>ls -l almacen/</span>
+total 4
+-rw-r--r-- 1 <span class="t-ok">www-data www-data</span> 1 Nov 23 02:30 contador.txt</code></pre>
+          <p class="terminal__nota">Lo creó <strong>Apache</strong> (<code>www-data</code>), gracias al 775 de <code>almacen/</code>. Si falla, el log dice <code>Failed to open stream: Permission denied</code> y la página avisa.</p>
+        </figure>
+        <div class="nota">
+          <h3>Carpeta o archivo</h3>
+          <p>Escribir en la <strong>carpeta</strong> sirve para <strong>crear, borrar o renombrar</strong> archivos. Para cambiar el <strong>contenido</strong> de uno que ya existe, cuenta el permiso <strong>del archivo</strong>. Por eso, con <code>contador.txt</code> ya creado, poner <code>almacen/</code> en 755 no frena la numeración.</p>
+        </div>
+        <div class="nota">
+          <h3>Honestidad técnica</h3>
+          <p>Si dos personas generan una constancia en el mismo instante, podrían leer el mismo número. Para un portal de práctica alcanza; en un sistema real el correlativo lo da la base de datos con <code>AUTO_INCREMENT</code> (Día 4).</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="par">
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">css/styles.css · impresión</span></figcaption>
+        <pre tabindex="0" aria-label="CSS de la marca de agua y de la impresión, comentado"><code><span class="c-com">/* La marca de agua, en pantalla y en papel */</span>
+.constancia { <span class="c-atr">position</span>: relative; }
+.constancia::before {
+    <span class="c-atr">content</span>: <span class="c-str">"MODELO · SIN VALIDEZ OFICIAL"</span>;
+    <span class="c-atr">position</span>: absolute;
+    <span class="c-atr">inset</span>: <span class="c-num">0</span>;                        <span class="c-com">/* ocupa toda la hoja */</span>
+    <span class="c-atr">display</span>: grid;
+    <span class="c-atr">place-items</span>: center;             <span class="c-com">/* texto al centro */</span>
+    <span class="c-atr">font-size</span>: <span class="c-num">2.2rem</span>;
+    <span class="c-atr">font-weight</span>: <span class="c-num">800</span>;
+    <span class="c-atr">color</span>: rgba(<span class="c-num">185</span>, <span class="c-num">28</span>, <span class="c-num">28</span>, <span class="c-num">.16</span>);   <span class="c-com">/* rojo casi transparente */</span>
+    <span class="c-atr">transform</span>: rotate(<span class="c-num">-30deg</span>);       <span class="c-com">/* en diagonal */</span>
+    <span class="c-atr">pointer-events</span>: none;            <span class="c-com">/* no tapa los clics */</span>
+}
+
+<span class="c-com">/* Solo al imprimir: fuera menú, pie y botones */</span>
+<span class="c-fun">@media</span> print {
+    nav, footer, .no-imprimir { <span class="c-atr">display</span>: none; }
+    body { <span class="c-atr">background</span>: #fff; }
+}</code></pre>
+      </figure>
+      <div class="verif">
+        <div class="const-muestra" role="img" aria-label="Ejemplo de constancia con la marca de agua MODELO, SIN VALIDEZ OFICIAL">
+          <p class="const-muestra__num">Constancia N.º 0007/2026</p>
+          <p class="const-muestra__tit">Constancia de servicio</p>
+          <p>Se deja constancia de que <b>GÓMEZ, Laura</b>, DNI 28.456.123, presta servicios como docente en este establecimiento.</p>
+          <p>A pedido de la persona interesada y para ser presentada ante <b>quien corresponda</b>, se extiende la presente en Ushuaia, a los 23 días del mes de noviembre de 2026.</p>
+        </div>
+        <figure class="codigo">
+        <figcaption><span class="codigo__archivo">js/imprimir.js</span></figcaption>
+        <pre tabindex="0" aria-label="El botón imprimir, comentado"><code><span class="c-com">// js/imprimir.js — el único JavaScript del portal</span>
+<span class="c-com">// Busca el botón que tiene el atributo data-imprimir</span>
+<span class="c-fun">const</span> boton = <span class="c-fun">document</span>.<span class="c-fun">querySelector</span>(<span class="c-str">'[data-imprimir]'</span>);
+<span class="c-com">// Si está en esta página, al hacer clic abre el diálogo de impresión del navegador</span>
+<span class="c-fun">if</span> (boton) {
+    boton.<span class="c-fun">addEventListener</span>(<span class="c-str">'click'</span>, () =&gt; <span class="c-fun">window</span>.<span class="c-fun">print</span>());
+}</code></pre>
+      </figure>
+      </div>
+    </div>
+
+    <div class="aviso">
+      <span class="aviso__ico" aria-hidden="true">!</span>
+      <div><h3>Por qué “MODELO · SIN VALIDEZ OFICIAL”</h3><p>Un generador de documentos con aspecto oficial se puede usar para falsificar. Por eso el modelo sale <strong>sin firma, sin sello y con marca de agua</strong>, y solo con datos ficticios. Pensar en el mal uso también es parte del diseño.</p></div>
+    </div>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“La constancia junta todo lo del día: un formulario POST validado en el servidor, un switch por tipo, la fecha y el número correlativo que pone PHP, y una vista con @media print. La marca de agua y la falta de firma son a propósito: un documento oficial no lo puede emitir cualquiera.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> lo que importa (fecha, número, texto) lo decide el servidor, no el formulario. El navegador solo pide e imprime.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">33</span></footer>
+  </article>
+
+  <!-- =================== PARA PROFUNDIZAR =================== -->
+  <article class="lamina" id="profundizar" aria-labelledby="tpf">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 3</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="tpf">Para profundizar</h2>
+      <p class="tit__sub">Lo que te pueden preguntar en la defensa y lo que pasó en el laboratorio</p>
+    </div>
+
+    <div class="g2">
+      <section class="panel" aria-labelledby="pf1">
+        <h3 class="subtitulo" id="pf1">Preguntas que suelen aparecer</h3>
+        <ul class="vinetas">
+          <li><strong>¿PHP es compilado o interpretado?</strong> Interpretado. En la práctica, <em>OPcache</em> guarda en memoria el código ya traducido, para no repetir el trabajo en cada pedido.</li>
+          <li><strong>¿Qué es una superglobal?</strong> Un array que PHP llena solo y se ve en todo el código: <code>$_GET</code>, <code>$_POST</code>, <code>$_SERVER</code> y, el Día 5, <code>$_SESSION</code>.</li>
+          <li><strong>¿== o ===?</strong> <code>===</code> casi siempre: compara valor y tipo.</li>
+          <li><strong>¿Por qué no cierro con <code>?&gt;</code>?</strong> En un archivo solo PHP, un espacio después del cierre se manda al navegador y puede romper una redirección o una descarga.</li>
+        </ul>
+      </section>
+      <section class="panel" aria-labelledby="pf2">
+        <h3 class="subtitulo subtitulo--red" id="pf2">Errores típicos y qué significan</h3>
+        <ul class="vinetas">
+          <li><code>Parse error: syntax error, unexpected …</code> → falta un <code>;</code>, una comilla o una llave. Mirá la línea que dice <strong>y la anterior</strong>.</li>
+          <li><code>Warning: Undefined variable $x</code> → se usa antes de crearla (o está fuera de la función).</li>
+          <li><code>Warning: Undefined array key "curso"</code> → el dato no vino: <code>?? ''</code>.</li>
+          <li><code>Call to undefined function …</code> → falta el <code>require</code> o la extensión de PHP.</li>
+          <li><strong>Pantalla en blanco o error 500</strong> → en el servidor los errores no se muestran (<code>display_errors = Off</code>): están en <code class="cod-ruta">/var/log/apache2/error.log</code>. Se miran con <code>sudo tail -f</code>.</li>
+        </ul>
+      </section>
+      <section class="panel" aria-labelledby="pf3">
+        <h3 class="subtitulo" id="pf3">Lo que apareció y cómo se resolvió</h3>
+        <p><strong>Al renombrar la base y el usuario:</strong></p>
+        <ul class="vinetas">
+          <li><code>ERROR 1045 (28000): Access denied</code> → MySQL da <strong>el mismo mensaje</strong> si el usuario no existe o si la contraseña está mal, a propósito: no le dice a un atacante qué acertó. Se diagnostica como root con <code>SELECT user, host FROM mysql.user;</code>.</li>
+          <li><code>ERROR 1819</code> → el componente <code>validate_password</code> (política MEDIUM) rechazó la contraseña: faltaba un símbolo.</li>
+          <li>Prompt <code>-&gt;</code> → un comando de bash pegado en <code>mysql&gt;</code>, o un <code>;</code> olvidado (al juntarse dos sentencias: <code>ERROR 1064</code>). Se sale con <code>\c</code> <strong>escrito solo</strong>: pegado con un comentario detrás, vuelve a quedar en <code>-&gt;</code>.</li>
+          <li>El prompt seguía con el hostname viejo → bash lo lee al conectarse: <code>exit</code> y volver a entrar por SSH.</li>
+        </ul>
+        <p><strong>En la práctica del portal:</strong></p>
+        <ul class="vinetas">
+          <li><strong>PHP en UTC:</strong> <code>hola.php</code> dio 03:37 y Linux 00:37 → <code>date_default_timezone_set()</code> en <code class="cod-ruta">funciones.php</code>.</li>
+          <li><code>Could not open input file: practica.php</code> → VS Code lo había guardado como <code>portal.php</code>: <code>ls -la</code> y <code>mv</code>.</li>
+          <li><strong>switch sin break:</strong> con <code>'servicio'</code> imprimió “jornada”, igual que sin el cambio. Se confirmó con <code>grep -n</code>. Una prueba que no distingue entre “anda” y “no anda” no prueba nada.</li>
+          <li><code>Parse error: unexpected token ","</code> → se había perdido la línea <code>$novedades = [</code>. La línea del error es donde PHP se dio cuenta, no siempre donde está la falla.</li>
+          <li>“Profesionalizador” y “7.º” en pantalla → el <strong>traductor del navegador</strong>. <code>curl</code> mostraba el texto bien: el problema era del cliente.</li>
+          <li>El CSS pasó a llamarse <code>styles.css</code> y le faltaba el bloque de Especialidades → se comparó la VM con GitHub con <code>curl</code> + <code>diff</code>; el resto eran líneas en blanco (<code>diff -w -B</code>).</li>
+          <li>El <code>?curso=</code> apareció en el <strong>Referer</strong> del <code>access.log</code> (lámina 30).</li>
+          <li><code>contador.txt</code> es de <code>www-data</code> y con la carpeta en 755 se seguía escribiendo: carpeta y archivo tienen permisos distintos (lámina 33).</li>
+        </ul>
+      </section>
+      <section class="panel" aria-labelledby="pf4">
+        <h3 class="subtitulo subtitulo--red" id="pf4">En el servidor y en XAMPP</h3>
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <caption class="sr-only">Diferencias entre el servidor Ubuntu y XAMPP en Windows</caption>
+            <thead><tr><th scope="col"></th><th scope="col">gestion-srv</th><th scope="col">XAMPP</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Carpeta web</th><td><code class="cod-ruta">/var/www/html</code></td><td><code class="cod-ruta">C:\xampp\htdocs</code></td></tr>
+              <tr><th scope="row">php.ini</th><td><code class="cod-ruta">/etc/php/8.5/apache2/</code> (la terminal usa el de <code class="cod-ruta">cli/</code>)</td><td><code class="cod-ruta">C:\xampp\php\</code></td></tr>
+              <tr><th scope="row">Errores</th><td>en el log</td><td>en pantalla</td></tr>
+              <tr><th scope="row">Mayúsculas</th><td><code>Index.php</code> ≠ <code>index.php</code></td><td>da igual</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Lo de las mayúsculas explica el clásico “en mi XAMPP anda y en el servidor no”.</p>
+      </section>
+    </div>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">Día 3</span></footer>
+  </article>
+
+  <!-- =================== DESAFÍO =================== -->
+  <article class="lamina no-imprimir" id="repaso" aria-labelledby="trep">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 3</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="trep">Desafío: ¿qué imprime?</h2>
+      <p class="tit__sub">Nueve fragmentos con todo lo del día</p>
+    </div>
+    <p class="texto">Leé el código, decidí qué sale y recién después tocá la opción. Si te equivocás, leé la explicación antes de seguir: cada error de acá es uno que no vas a cometer en el servidor.</p>
+    <figure class="sim-marco quiz d3-sim" data-quiz="repaso" aria-labelledby="qz-repaso">
+      <div class="sim-marco__cab">
+        <span class="sim-etq sim-etq--red">Simulador</span>
+        <h3 id="qz-repaso">¿Qué imprime?</h3>
+      </div>
+      <div class="quiz__juego d3-viva">
+        <p class="quiz__cuenta" aria-live="polite"></p>
+        <pre class="quiz__cod"><code></code></pre>
+        <p class="quiz__preg"></p>
+        <div class="sim-controles quiz__ops" role="group" aria-label="Opciones"></div>
+        <p class="quiz__res" aria-live="polite" hidden></p>
+        <div class="sim-controles"><button class="boton boton--acento" type="button" data-quiz-sig hidden>Siguiente ▶</button></div>
+      </div>
+      <ol class="quiz__fijo d3-fija"><li><pre class="quiz__cod"><code><span class="c-atr">$cursos</span> = [<span class="c-str">'4-1'</span>, <span class="c-str">'4-2'</span>, <span class="c-str">'5-1'</span>];
+<span class="c-fun">echo</span> <span class="c-atr">$cursos</span>[<span class="c-num">1</span>];</code></pre><p><strong>Imprime:</strong> 4-2 · Los índices arrancan en 0: [1] es el segundo.</p></li><li><pre class="quiz__cod"><code><span class="c-atr">$cursos</span> = [<span class="c-str">'4-1'</span>, <span class="c-str">'4-2'</span>, <span class="c-str">'5-1'</span>];
+<span class="c-fun">echo</span> <span class="c-fun">count</span>(<span class="c-atr">$cursos</span>);</code></pre><p><strong>Imprime:</strong> 3 · count() devuelve cuántos elementos tiene el array.</p></li><li><pre class="quiz__cod"><code><span class="c-fun">foreach</span> ([<span class="c-str">'a'</span>, <span class="c-str">'b'</span>, <span class="c-str">'c'</span>] <span class="c-fun">as</span> <span class="c-atr">$i</span> =&gt; <span class="c-atr">$letra</span>) {
+    <span class="c-fun">echo</span> <span class="c-atr">$i</span> . <span class="c-atr">$letra</span> . <span class="c-str">' '</span>;
+}</code></pre><p><strong>Imprime:</strong> 0a 1b 2c · Con clave =&gt; valor, $i toma las claves 0, 1 y 2.</p></li><li><pre class="quiz__cod"><code><span class="c-fun">for</span> (<span class="c-atr">$i</span> = <span class="c-num">1</span>; <span class="c-atr">$i</span> &lt;= <span class="c-num">3</span>; <span class="c-atr">$i</span>++) {
+    <span class="c-fun">echo</span> <span class="c-atr">$i</span>;
+}</code></pre><p><strong>Imprime:</strong> 123 · Arranca en 1 y sigue mientras $i &lt;= 3: tres vueltas.</p></li><li><pre class="quiz__cod"><code><span class="c-atr">$t</span> = <span class="c-str">'horario'</span>;
+<span class="c-fun">switch</span> (<span class="c-atr">$t</span>) {
+    <span class="c-fun">case</span> <span class="c-str">'horario'</span>:
+        <span class="c-fun">echo</span> <span class="c-str">'H'</span>;
+    <span class="c-fun">case</span> <span class="c-str">'jornada'</span>:
+        <span class="c-fun">echo</span> <span class="c-str">'J'</span>;
+        <span class="c-fun">break</span>;
+    <span class="c-fun">default</span>:
+        <span class="c-fun">echo</span> <span class="c-str">'D'</span>;
+}</code></pre><p><strong>Imprime:</strong> HJ · Sin break, después de 'horario' sigue de largo hasta el próximo break.</p></li><li><pre class="quiz__cod"><code><span class="c-com">// la URL es horarios.php, sin ?curso=</span>
+<span class="c-atr">$curso</span> = <span class="c-atr">$_GET</span>[<span class="c-str">'curso'</span>] ?? <span class="c-str">'ninguno'</span>;
+<span class="c-fun">echo</span> <span class="c-atr">$curso</span>;</code></pre><p><strong>Imprime:</strong> ninguno · ?? usa el valor de la derecha cuando la clave no existe, sin Warning.</p></li><li><pre class="quiz__cod"><code><span class="c-fun">echo</span> <span class="c-fun">htmlspecialchars</span>(<span class="c-str">'&lt;b&gt;Hola&lt;/b&gt;'</span>);</code></pre><p><strong>¿Qué se ve en el navegador?</strong> &lt;b&gt;Hola&lt;/b&gt;, como texto · PHP manda &amp;lt;b&amp;gt;Hola&amp;lt;/b&amp;gt;: el navegador lo muestra como texto y no lo interpreta.</p></li><li><pre class="quiz__cod"><code><span class="c-com">// hoy es lunes 23/11/2026</span>
+<span class="c-fun">echo</span> <span class="c-fun">date</span>(<span class="c-str">'N'</span>);</code></pre><p><strong>Imprime:</strong> 1 · N es el día de la semana: 1 (lunes) a 7 (domingo). w cuenta distinto: 0 es domingo.</p></li><li><pre class="quiz__cod"><code><span class="c-atr">$escuela</span> = <span class="c-str">'C.T.P.'</span>;
+<span class="c-fun">function</span> <span class="c-fun">saludo</span>() {
+    <span class="c-fun">return</span> <span class="c-str">'Hola '</span> . <span class="c-atr">$escuela</span>;
+}
+<span class="c-fun">echo</span> <span class="c-fun">saludo</span>();</code></pre><p><strong>Imprime:</strong> Hola (con Warning: Undefined variable $escuela) · Las variables de afuera no se ven dentro de una función: hay que pasarlas como parámetro.</p></li></ol>
+    </figure>
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">Día 3</span></footer>
+  </article>
+
+  <!-- =================== AUTOEVALUACIÓN =================== -->
+  <article class="lamina" id="preguntas" aria-labelledby="tpr">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 3</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="tpr">Preguntas de repaso</h2>
+      <p class="tit__sub">Cinco preguntas para repasar el día: respondé en voz alta y después compará</p>
+    </div>
+    <p class="texto no-imprimir">Apretá el botón, respondé en voz alta y, al terminar (o a los 60 segundos), abrí la respuesta modelo. No hace falta decirla igual: fijate si nombraste las mismas ideas.</p>
+
+    <ol class="preguntas">
+      <li class="pregunta">
+        <h3 class="pregunta__h">¿Qué diferencia hay entre GET y POST? ¿Dónde se usó cada uno en el portal?</h3>
+        <div class="pregunta__acc no-imprimir"></div>
+        <details>
+          <summary>Ver respuesta modelo</summary>
+          <div>
+            <p class="respuesta">“Con GET los datos viajan en la URL, como en <code>horarios.php?curso=4-1</code>: se ven, quedan en el historial y se pueden guardar como enlace. Sirve para pedir o mostrar algo. Con POST viajan en el cuerpo del pedido y no aparecen en la URL: se usa para enviar datos, sobre todo si cambian algo en el servidor o son largos. En el portal, los horarios por curso van por GET, y el formulario de contacto y las constancias, por POST.”</p>
+            <div class="extra extra--ok"><b>Para sumar puntos</b><p>Decir que un GET se puede repetir sin problema (recargar un horario no cambia nada) y que por eso, al apretar F5 después de un POST, el navegador pregunta si reenviar el formulario.</p></div>
+            <div class="extra extra--mal"><b>Error común</b><p>Decir que POST es “seguro” porque no se ve en la URL. Los datos viajan igual de visibles en la red: lo que los protege es HTTPS.</p></div>
+          </div>
+        </details>
+      </li>
+      <li class="pregunta">
+        <h3 class="pregunta__h">¿Cómo recibe PHP los datos de un formulario?</h3>
+        <div class="pregunta__acc no-imprimir"></div>
+        <details>
+          <summary>Ver respuesta modelo</summary>
+          <div>
+            <p class="respuesta">“Cada campo del formulario tiene un <code>name</code>, y ese nombre es la clave con la que el dato llega a PHP: en el array <code>$_GET</code> o en <code>$_POST</code>, según el <code>method</code> del formulario. Con <code>$_SERVER['REQUEST_METHOD']</code> sé si llegó un POST. Leo cada dato con <code>?? ''</code>, por si no vino, y lo limpio con <code>trim()</code> antes de validarlo.”</p>
+            <div class="extra extra--ok"><b>Para sumar puntos</b><p>Contar que un campo sin <code>name</code> no se envía y que una casilla de verificación sin marcar directamente no llega.</p></div>
+            <div class="extra extra--mal"><b>Error común</b><p>Leer <code>$_POST['nombre']</code> sin <code>??</code>: si el dato no viene, PHP avisa <code>Undefined array key</code>.</p></div>
+          </div>
+        </details>
+      </li>
+      <li class="pregunta">
+        <h3 class="pregunta__h">¿Por qué hay que validar del lado del servidor si el formulario ya tiene <code>required</code>?</h3>
+        <div class="pregunta__acc no-imprimir"></div>
+        <details>
+          <summary>Ver respuesta modelo</summary>
+          <div>
+            <p class="respuesta">“Porque lo que valida el navegador se puede saltear: con F12 se borra el <code>required</code>, y con <code>curl</code> se manda el pedido sin pasar por el formulario. El servidor es el único lugar que yo controlo. La validación del HTML es una comodidad para el usuario; la del PHP es la que vale. En el portal, el curso de los horarios se busca en una lista blanca con <code>array_key_exists</code>, el email se valida con <code>filter_var</code> y el DNI de la constancia, con una expresión regular.”</p>
+            <div class="extra extra--ok"><b>Para sumar puntos</b><p>Explicar la lista blanca: aceptar solo los valores conocidos es más seguro que tratar de bloquear los malos.</p></div>
+            <div class="extra extra--mal"><b>Error común</b><p>Decir que con la validación de JavaScript alcanza.</p></div>
+          </div>
+        </details>
+      </li>
+      <li class="pregunta">
+        <h3 class="pregunta__h">¿Qué hace <code>htmlspecialchars</code> y por qué se usa con todo lo que se muestra?</h3>
+        <div class="pregunta__acc no-imprimir"></div>
+        <details>
+          <summary>Ver respuesta modelo</summary>
+          <div>
+            <p class="respuesta">“Convierte los caracteres especiales del HTML, como <code>&lt;</code>, <code>&gt;</code>, <code>&amp;</code> y las comillas, en entidades como <code>&amp;lt;</code>. Así el navegador los muestra como texto en vez de interpretarlos. Evita el XSS: si alguien escribe <code>&lt;script&gt;</code> en el formulario de contacto, se ve como texto y no se ejecuta. En el portal la uso a través de la función <code>e()</code>, con <code>ENT_QUOTES</code> y UTF-8, cada vez que muestro un dato.”</p>
+            <div class="extra extra--ok"><b>Para sumar puntos</b><p>Aclarar que se aplica al <strong>mostrar</strong>, no al guardar, y que <code>ENT_QUOTES</code> hace falta para los valores dentro de atributos, como <code>value="…"</code>.</p></div>
+            <div class="extra extra--mal"><b>Error común</b><p>Creer que también protege de la inyección SQL. Para eso están las consultas preparadas.</p></div>
+          </div>
+        </details>
+      </li>
+      <li class="pregunta">
+        <h3 class="pregunta__h">De noche, las constancias salían con la fecha del día siguiente. ¿Por qué pasaba y cómo se arregló?</h3>
+        <div class="pregunta__acc no-imprimir"></div>
+        <details>
+          <summary>Ver respuesta modelo</summary>
+          <div>
+            <p class="respuesta">“Porque PHP no toma la zona horaria de Linux: si nadie la configura, usa UTC, que está 3 horas adelante de la Argentina. Después de las 21, en UTC ya es el día siguiente. Lo vimos en el laboratorio: PHP decía 03:37 y el <code>date</code> de bash, 00:37. Se arregló con <code>date_default_timezone_set('America/Argentina/Ushuaia')</code> al principio de <code>funciones.php</code>. También se puede fijar con <code>date.timezone</code> en el <code>php.ini</code>.”</p>
+            <div class="extra extra--ok"><b>Para sumar puntos</b><p>Contar que la zona de Linux se configura aparte, con <code>timedatectl</code>, y que se puede comprobar con <code>date_default_timezone_get()</code>.</p></div>
+            <div class="extra extra--mal"><b>Error común</b><p>Cambiar la hora del servidor para “arreglarlo”: se rompen los logs y todo lo demás que use la hora.</p></div>
+          </div>
+        </details>
+      </li>
+    </ol>
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">Día 3</span></footer>
+  </article>
+
+  <!-- =================== RESUMEN =================== -->
+  <article class="lamina" id="resumen" aria-labelledby="tres">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 3</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="tres">Resumen del día</h2>
+      <p class="tit__sub">Lo que quedó hecho y lo que hay que tener a mano</p>
+    </div>
+
+    <div class="g2">
+      <section class="panel" aria-labelledby="r1">
+        <h3 class="subtitulo" id="r1">Hecho</h3>
+        <ul class="checklist">
+          <li>VS Code conectado por Remote-SSH (alias <code>gestion-srv</code>)</li>
+          <li><code class="cod-ruta">/var/www/html/portal</code> de <code>nkocussi:www-data</code>, con <code>almacen/</code> en 775</li>
+          <li><code>hola.php</code> y <code>practica.php</code>: zona horaria de PHP corregida</li>
+          <li>Inicio y Especialidades (<code>foreach</code>, array de arrays)</li>
+          <li>Horarios con GET y lista blanca; datos de GET vistos en el <code>access.log</code></li>
+          <li>Contacto con POST, validado y probado con <code>curl</code></li>
+          <li>Constancias: switch, fecha, correlativo e impresión</li>
+          <li><a href="https://github.com/Prof-NkoCussi/portal-escolar-php">portal-escolar-php</a>: un commit por función, README con demo en GIF</li>
+        </ul>
+      </section>
+      <section class="panel" aria-labelledby="r2">
+        <h3 class="subtitulo subtitulo--red" id="r2">Reescritura sin mirar</h3>
+        <p>En un archivo <code>reescritura.php</code> (no va al repo), de memoria. Después compará con <code class="cod-ruta">funciones.php</code>, <code class="cod-ruta">horarios.php</code> e <code class="cod-ruta">index.php</code>.</p>
+        <ul class="checklist checklist--vacio">
+          <li>La función <code>e()</code> con <code>htmlspecialchars</code></li>
+          <li>Leer <code>curso</code> de la URL con <code>??</code> y validarlo con <code>array_key_exists</code></li>
+          <li>El <code>foreach</code> de novedades con sintaxis de plantilla y <code>e()</code></li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="tabla-scroll">
+      <table class="tabla">
+        <caption>Lo que hay que tener a mano del Día 3</caption>
+        <thead><tr><th scope="col">PHP</th><th scope="col">Qué hace</th></tr></thead>
+        <tbody>
+          <tr><td><code>echo</code> · <code>&lt;?= ?&gt;</code> · <code>var_dump()</code></td><td>imprimir · imprimir dentro del HTML · ver tipo y valor</td></tr>
+          <tr><td><code>.</code> · <code>"$var"</code></td><td>concatenar · reemplazar variables (comillas dobles)</td></tr>
+          <tr><td><code>===</code> · <code>&amp;&amp;</code> · <code>||</code> · <code>!</code></td><td>comparar valor y tipo · y · o · no</td></tr>
+          <tr><td><code>count()</code> · <code>isset()</code> · <code>array_key_exists()</code> · <code>in_array()</code></td><td>trabajar con arrays</td></tr>
+          <tr><td><code>if</code> · <code>for</code> · <code>foreach</code> · <code>switch</code> + <code>break</code></td><td>decidir · repetir · recorrer · elegir</td></tr>
+          <tr><td><code>function nombre(tipo $p): tipo</code> · <code>return</code></td><td>definir una función</td></tr>
+          <tr><td><code>date()</code> · <code>date_default_timezone_set()</code></td><td>fecha y hora · zona horaria de PHP</td></tr>
+          <tr><td><code>$_GET</code> · <code>$_POST</code> · <code>$_SERVER['REQUEST_METHOD']</code> · <code>??</code></td><td>leer formularios · valor por defecto</td></tr>
+          <tr><td><code>trim()</code> · <code>filter_var()</code> · <code>preg_match()</code> · <code>mb_strlen()</code></td><td>limpiar y validar</td></tr>
+          <tr><td><code>htmlspecialchars()</code> → <code>e()</code></td><td>escapar todo lo que se muestra</td></tr>
+          <tr><td><code>require __DIR__ . '/archivo.php'</code></td><td>traer otro archivo</td></tr>
+          <tr><td><code>file_get_contents()</code> · <code>file_put_contents(…, LOCK_EX)</code></td><td>leer y guardar un archivo</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tabla-scroll">
+      <table class="tabla">
+        <caption>Los comandos del Día 3</caption>
+        <thead><tr><th scope="col">Comando</th><th scope="col">Dónde</th><th scope="col">Qué hace</th></tr></thead>
+        <tbody>
+          <tr><td><code>ssh gestion-srv</code></td><td>PowerShell</td><td>entrar con el alias de <code class="cod-ruta">~/.ssh/config</code></td></tr>
+          <tr><td><code>sudo mkdir -p …/{includes,css,js,almacen}</code></td><td>bash</td><td>crear varias carpetas de una vez</td></tr>
+          <tr><td><code>sudo chown -R nkocussi:www-data portal</code> · <code>chmod 775 almacen</code></td><td>bash</td><td>dueño y grupo · escritura solo para Apache donde hace falta</td></tr>
+          <tr><td><code>php -l archivo.php</code></td><td>bash</td><td>revisar la sintaxis sin ejecutar</td></tr>
+          <tr><td><code>php practica.php</code> · <code>php -m | grep -i mbstring</code></td><td>bash</td><td>correr PHP sin Apache · ver extensiones</td></tr>
+          <tr><td><code>curl URL</code> · <code>curl -d "a=1&amp;b=2" URL</code></td><td>bash</td><td>pedir una página · mandar un POST sin navegador</td></tr>
+          <tr><td><code>grep -n</code> · <code>grep -c</code> · <code>grep -A3</code></td><td>bash</td><td>con número de línea · contar · y 3 líneas más</td></tr>
+          <tr><td><code>sudo tail -n 5 /var/log/apache2/access.log</code> · <code>error.log</code></td><td>bash</td><td>ver los pedidos · ver los errores de PHP</td></tr>
+          <tr><td><code>ls -la</code> · <code>mv viejo nuevo</code></td><td>bash</td><td>listar con ocultos · renombrar</td></tr>
+          <tr><td><code>curl -s URL-raw | diff -q - archivo</code> · <code>diff -w -B</code></td><td>bash</td><td>comparar con GitHub · ignorando espacios y líneas en blanco</td></tr>
+          <tr><td><code>curl -s URL-raw -o archivo</code></td><td>bash</td><td>bajar un archivo del repo encima del local</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Día 4:</strong> PHP + MySQL. Los arrays de <code class="cod-ruta">datos.php</code> pasan a ser tablas, y los datos se leen con PDO y consultas preparadas.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">Día 3</span></footer>
+  </article>
+</main>
+
+<script type="application/json" id="datos-dia3">{"pasos":{"mezcla":[{"l":[1],"v":[],"o":"<h1>Portal del C.T.P.<\/h1>\n","x":"Fuera de la etiqueta de PHP todo es HTML: pasa tal cual a la respuesta."},{"l":[2],"v":[],"o":"<h1>Portal del C.T.P.<\/h1>\n","x":"<?php abre el modo PHP: desde acá, el servidor ejecuta instrucciones."},{"l":[4],"v":[["$escuela","string","'C.T.P. \"Olga B. de Arko\"'"]],"o":"<h1>Portal del C.T.P.<\/h1>\n","x":"Se crea $escuela, un string. Al navegador no le llega nada: es memoria del servidor."},{"l":[5],"v":[["$escuela","string","'C.T.P. \"Olga B. de Arko\"'"],["$anio","int","2026"]],"o":"<h1>Portal del C.T.P.<\/h1>\n","x":"$anio es un int: un número entero, sin comillas."},{"l":[7],"v":[["$escuela","string","'C.T.P. \"Olga B. de Arko\"'"],["$anio","int","2026"]],"o":"<h1>Portal del C.T.P.<\/h1>\n<p>Bienvenidos al C.T.P. \"Olga B. de Arko\"<\/p>","x":"echo agrega texto a la respuesta. Entre comillas dobles, $escuela se reemplaza por su valor."},{"l":[8],"v":[["$escuela","string","'C.T.P. \"Olga B. de Arko\"'"],["$anio","int","2026"]],"o":"<h1>Portal del C.T.P.<\/h1>\n<p>Bienvenidos al C.T.P. \"Olga B. de Arko\"<\/p>\n","x":"?> cierra el modo PHP: se vuelve a HTML."},{"l":[9],"v":[["$escuela","string","'C.T.P. \"Olga B. de Arko\"'"],["$anio","int","2026"]],"o":"<h1>Portal del C.T.P.<\/h1>\n<p>Bienvenidos al C.T.P. \"Olga B. de Arko\"<\/p>\n<p>Ciclo lectivo 2026<\/p>","x":"<?= es un echo corto: imprime $anio en medio del HTML."},{"l":[],"v":[["$escuela","string","'C.T.P. \"Olga B. de Arko\"'"],["$anio","int","2026"]],"o":"<h1>Portal del C.T.P.<\/h1>\n<p>Bienvenidos al C.T.P. \"Olga B. de Arko\"<\/p>\n<p>Ciclo lectivo 2026<\/p>","x":"Fin. El navegador recibe solo ese HTML: las variables y el código se quedaron en el servidor."}],"foreach":[{"l":[2,3,4,5],"v":[["$novedades","array(2)","2 novedades"]],"o":"","x":"Un array con 2 novedades. Cada una es un array asociativo con fecha y título."},{"l":[6],"v":[["$novedades","array(2)","2 novedades"]],"o":"<ul>","x":"Abre la lista."},{"l":[7],"v":[["$novedades","array(2)","2 novedades"],["$n","array","['fecha' => '20/11', 'titulo' => 'Inscripción 2027']"]],"o":"<ul>","x":"Vuelta 1: foreach copia la primera novedad en $n."},{"l":[9],"v":[["$novedades","array(2)","2 novedades"],["$n","array","['fecha' => '20/11', 'titulo' => 'Inscripción 2027']"]],"o":"<ul>\n  <li>20/11 · Inscripción 2027<\/li>","x":"Arma el <li> con $n['fecha'] y $n['titulo']."},{"l":[10],"v":[["$novedades","array(2)","2 novedades"],["$n","array","['fecha' => '20/11', 'titulo' => 'Inscripción 2027']"]],"o":"<ul>\n  <li>20/11 · Inscripción 2027<\/li>","x":"Fin de la vuelta. ¿Quedan elementos? Sí: vuelve a la línea 7."},{"l":[7],"v":[["$novedades","array(2)","2 novedades"],["$n","array","['fecha' => '27/11', 'titulo' => 'Muestra de proyectos']"]],"o":"<ul>\n  <li>20/11 · Inscripción 2027<\/li>","x":"Vuelta 2: ahora $n es la segunda novedad."},{"l":[9],"v":[["$novedades","array(2)","2 novedades"],["$n","array","['fecha' => '27/11', 'titulo' => 'Muestra de proyectos']"]],"o":"<ul>\n  <li>20/11 · Inscripción 2027<\/li>\n  <li>27/11 · Muestra de proyectos<\/li>","x":"Mismo echo, otros datos: el código se escribe una vez y sirve para todas."},{"l":[10],"v":[["$novedades","array(2)","2 novedades"],["$n","array","['fecha' => '27/11', 'titulo' => 'Muestra de proyectos']"]],"o":"<ul>\n  <li>20/11 · Inscripción 2027<\/li>\n  <li>27/11 · Muestra de proyectos<\/li>","x":"¿Quedan elementos? No: sale del foreach."},{"l":[11],"v":[["$novedades","array(2)","2 novedades"],["$n","array","['fecha' => '27/11', 'titulo' => 'Muestra de proyectos']"]],"o":"<ul>\n  <li>20/11 · Inscripción 2027<\/li>\n  <li>27/11 · Muestra de proyectos<\/li>\n<\/ul>","x":"Cierra la lista."},{"l":[12],"v":[["$novedades","array(2)","2 novedades"],["$n","array","['fecha' => '27/11', 'titulo' => 'Muestra de proyectos']"]],"o":"<ul>\n  <li>20/11 · Inscripción 2027<\/li>\n  <li>27/11 · Muestra de proyectos<\/li>\n<\/ul>\n<p>Total: 2<\/p>","x":"count() cuenta los elementos. Si mañana se suma una novedad al array, la página crece sola."}]},"quiz":{"variables":[{"c":"$curso = '4-1';\necho 'Curso $curso';","op":["Curso 4-1","Curso $curso","Error"],"ok":1,"x":"Con comillas simples PHP no reemplaza variables: imprime el texto tal cual.","h":"<span class=\"c-atr\">$curso<\/span> = <span class=\"c-str\">'4-1'<\/span>;\n<span class=\"c-fun\">echo<\/span> <span class=\"c-str\">'Curso $curso'<\/span>;"},{"c":"$curso = '4-1';\necho \"Curso $curso\";","op":["Curso 4-1","Curso $curso","Curso"],"ok":0,"x":"Con comillas dobles, $curso se reemplaza por su valor (se llama interpolación).","h":"<span class=\"c-atr\">$curso<\/span> = <span class=\"c-str\">'4-1'<\/span>;\n<span class=\"c-fun\">echo<\/span> <span class=\"c-str\">\"Curso <\/span><span class=\"c-atr\">$curso<\/span><span class=\"c-str\">\"<\/span>;"},{"c":"$a = '8';\n$b = 8;\nvar_dump($a == $b);","op":["bool(true)","bool(false)","int(8)"],"ok":0,"x":"== compara solo el valor: convierte '8' en número y da igual.","h":"<span class=\"c-atr\">$a<\/span> = <span class=\"c-str\">'8'<\/span>;\n<span class=\"c-atr\">$b<\/span> = <span class=\"c-num\">8<\/span>;\n<span class=\"c-fun\">var_dump<\/span>(<span class=\"c-atr\">$a<\/span> == <span class=\"c-atr\">$b<\/span>);"},{"c":"var_dump('8' === 8);","op":["bool(true)","bool(false)","Error"],"ok":1,"x":"=== compara valor y tipo: un string nunca es idéntico a un int.","h":"<span class=\"c-fun\">var_dump<\/span>(<span class=\"c-str\">'8'<\/span> === <span class=\"c-num\">8<\/span>);"},{"c":"echo 'Total: ' . 3 + 2;","op":["Total: 5","Total: 32","Error"],"ok":0,"x":"En PHP 8 la suma va antes que el punto: 3 + 2 = 5 y después concatena. En PHP 7 daba 2 con un aviso: por eso conviene usar paréntesis.","h":"<span class=\"c-fun\">echo<\/span> <span class=\"c-str\">'Total: '<\/span> . <span class=\"c-num\">3<\/span> + <span class=\"c-num\">2<\/span>;"},{"c":"$n = 10;\n$n++;\necho $n % 3;","op":["11","2","3"],"ok":1,"x":"$n++ suma 1 (queda 11) y % da el resto: 11 entre 3 da 3 y sobra 2.","h":"<span class=\"c-atr\">$n<\/span> = <span class=\"c-num\">10<\/span>;\n<span class=\"c-atr\">$n<\/span>++;\n<span class=\"c-fun\">echo<\/span> <span class=\"c-atr\">$n<\/span> % <span class=\"c-num\">3<\/span>;"}],"repaso":[{"c":"$cursos = ['4-1', '4-2', '5-1'];\necho $cursos[1];","op":["4-1","4-2","Error"],"ok":1,"x":"Los índices arrancan en 0: [1] es el segundo.","h":"<span class=\"c-atr\">$cursos<\/span> = [<span class=\"c-str\">'4-1'<\/span>, <span class=\"c-str\">'4-2'<\/span>, <span class=\"c-str\">'5-1'<\/span>];\n<span class=\"c-fun\">echo<\/span> <span class=\"c-atr\">$cursos<\/span>[<span class=\"c-num\">1<\/span>];"},{"c":"$cursos = ['4-1', '4-2', '5-1'];\necho count($cursos);","op":["2","3","5-1"],"ok":1,"x":"count() devuelve cuántos elementos tiene el array.","h":"<span class=\"c-atr\">$cursos<\/span> = [<span class=\"c-str\">'4-1'<\/span>, <span class=\"c-str\">'4-2'<\/span>, <span class=\"c-str\">'5-1'<\/span>];\n<span class=\"c-fun\">echo<\/span> <span class=\"c-fun\">count<\/span>(<span class=\"c-atr\">$cursos<\/span>);"},{"c":"foreach (['a', 'b', 'c'] as $i => $letra) {\n    echo $i . $letra . ' ';\n}","op":["a b c","0a 1b 2c","1a 2b 3c"],"ok":1,"x":"Con clave => valor, $i toma las claves 0, 1 y 2.","h":"<span class=\"c-fun\">foreach<\/span> ([<span class=\"c-str\">'a'<\/span>, <span class=\"c-str\">'b'<\/span>, <span class=\"c-str\">'c'<\/span>] <span class=\"c-fun\">as<\/span> <span class=\"c-atr\">$i<\/span> =&gt; <span class=\"c-atr\">$letra<\/span>) {\n    <span class=\"c-fun\">echo<\/span> <span class=\"c-atr\">$i<\/span> . <span class=\"c-atr\">$letra<\/span> . <span class=\"c-str\">' '<\/span>;\n}"},{"c":"for ($i = 1; $i <= 3; $i++) {\n    echo $i;\n}","op":["123","0123","12"],"ok":0,"x":"Arranca en 1 y sigue mientras $i <= 3: tres vueltas.","h":"<span class=\"c-fun\">for<\/span> (<span class=\"c-atr\">$i<\/span> = <span class=\"c-num\">1<\/span>; <span class=\"c-atr\">$i<\/span> &lt;= <span class=\"c-num\">3<\/span>; <span class=\"c-atr\">$i<\/span>++) {\n    <span class=\"c-fun\">echo<\/span> <span class=\"c-atr\">$i<\/span>;\n}"},{"c":"$t = 'horario';\nswitch ($t) {\n    case 'horario':\n        echo 'H';\n    case 'jornada':\n        echo 'J';\n        break;\n    default:\n        echo 'D';\n}","op":["H","HJ","HJD"],"ok":1,"x":"Sin break, después de 'horario' sigue de largo hasta el próximo break.","h":"<span class=\"c-atr\">$t<\/span> = <span class=\"c-str\">'horario'<\/span>;\n<span class=\"c-fun\">switch<\/span> (<span class=\"c-atr\">$t<\/span>) {\n    <span class=\"c-fun\">case<\/span> <span class=\"c-str\">'horario'<\/span>:\n        <span class=\"c-fun\">echo<\/span> <span class=\"c-str\">'H'<\/span>;\n    <span class=\"c-fun\">case<\/span> <span class=\"c-str\">'jornada'<\/span>:\n        <span class=\"c-fun\">echo<\/span> <span class=\"c-str\">'J'<\/span>;\n        <span class=\"c-fun\">break<\/span>;\n    <span class=\"c-fun\">default<\/span>:\n        <span class=\"c-fun\">echo<\/span> <span class=\"c-str\">'D'<\/span>;\n}"},{"c":"// la URL es horarios.php, sin ?curso=\n$curso = $_GET['curso'] ?? 'ninguno';\necho $curso;","op":["ninguno","Warning: Undefined array key \"curso\"","(nada)"],"ok":0,"x":"?? usa el valor de la derecha cuando la clave no existe, sin Warning.","h":"<span class=\"c-com\">// la URL es horarios.php, sin ?curso=<\/span>\n<span class=\"c-atr\">$curso<\/span> = <span class=\"c-atr\">$_GET<\/span>[<span class=\"c-str\">'curso'<\/span>] ?? <span class=\"c-str\">'ninguno'<\/span>;\n<span class=\"c-fun\">echo<\/span> <span class=\"c-atr\">$curso<\/span>;"},{"c":"echo htmlspecialchars('<b>Hola<\/b>');","q":"¿Qué se ve en el navegador?","op":["Hola, en negrita","<b>Hola<\/b>, como texto","Nada"],"ok":1,"x":"PHP manda &lt;b&gt;Hola&lt;/b&gt;: el navegador lo muestra como texto y no lo interpreta.","h":"<span class=\"c-fun\">echo<\/span> <span class=\"c-fun\">htmlspecialchars<\/span>(<span class=\"c-str\">'&lt;b&gt;Hola&lt;/b&gt;'<\/span>);"},{"c":"// hoy es lunes 23/11/2026\necho date('N');","op":["1","0","23"],"ok":0,"x":"N es el día de la semana: 1 (lunes) a 7 (domingo). w cuenta distinto: 0 es domingo.","h":"<span class=\"c-com\">// hoy es lunes 23/11/2026<\/span>\n<span class=\"c-fun\">echo<\/span> <span class=\"c-fun\">date<\/span>(<span class=\"c-str\">'N'<\/span>);"},{"c":"$escuela = 'C.T.P.';\nfunction saludo() {\n    return 'Hola ' . $escuela;\n}\necho saludo();","op":["Hola C.T.P.","Hola (con Warning: Undefined variable $escuela)","Error fatal"],"ok":1,"x":"Las variables de afuera no se ven dentro de una función: hay que pasarlas como parámetro.","h":"<span class=\"c-atr\">$escuela<\/span> = <span class=\"c-str\">'C.T.P.'<\/span>;\n<span class=\"c-fun\">function<\/span> <span class=\"c-fun\">saludo<\/span>() {\n    <span class=\"c-fun\">return<\/span> <span class=\"c-str\">'Hola '<\/span> . <span class=\"c-atr\">$escuela<\/span>;\n}\n<span class=\"c-fun\">echo<\/span> <span class=\"c-fun\">saludo<\/span>();"}]},"especialidades":{"programacion":{"nombre":"Técnico en Programación","ciclo":"4° a 7° año","materias":{"4":["Programación I","Redes I","Hardware I"],"5":["Programación II","Base de Datos","Redes II"]}}},"switch":{"casos":[{"l":4,"v":"servicio","cuerpo":5,"brk":6,"t":"Constancia de servicio"},{"l":7,"v":"horario","cuerpo":8,"brk":9,"t":"Constancia de horario"},{"l":10,"v":"jornada","cuerpo":11,"brk":12,"t":"Constancia de asistencia a jornada"}],"def":{"l":13,"cuerpo":14,"t":"Tipo no válido"},"inicio":3,"fin":16,"valor":2}}</script>
+<script src="../assets/js/comun.js"></script>
+<script src="../assets/js/preguntas.js"></script>
+<script src="../assets/js/dia03.js"></script>
+</body>
+</html>

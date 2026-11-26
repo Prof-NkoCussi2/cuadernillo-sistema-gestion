@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Día 5 — Login, seguridad y listados · Sistema de Legajos</title>
+  <meta name="description" content="Día 5 del Proyecto Integrador de Software II (Sistema de Legajos): login con sesiones, password_hash y password_verify, proteger cada página, roles admin y operador, token CSRF, repaso de XSS e inyección SQL, listado de docentes por materia con JOIN y filtro con lista blanca, y exportación a CSV para Excel. Con simuladores y autoevaluación.">
+  <meta name="theme-color" content="#4F46E5">
+  <link rel="icon" href="data:,">
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="preload" href="../assets/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/estilos.css">
+</head>
+<body data-dia="5">
+
+<!-- ====== Íconos ====== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-servidor" viewBox="0 0 48 48">
+      <rect x="8" y="5" width="32" height="12" rx="2" style="fill:var(--ac)"/>
+      <rect x="8" y="18" width="32" height="12" rx="2" style="fill:var(--ac2)"/>
+      <rect x="8" y="31" width="32" height="12" rx="2"/>
+      <rect x="8" y="5" width="32" height="12" rx="2"/>
+      <rect x="8" y="18" width="32" height="12" rx="2"/>
+      <path d="M14 11h2M14 24h2M14 37h2M24 37h10"/>
+    </symbol>
+    <symbol id="i-atras" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-descarga" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-foco" viewBox="0 0 48 48">
+      <path d="M24 2.5v4M10 8.5l2.8 2.8M38 8.5l-2.8 2.8M4 22h4M40 22h4"/>
+      <path d="M24 12a10 10 0 0 0-6.2 17.8c1.4 1.2 2.2 2.6 2.2 4.2v1h8v-1c0-1.6.8-3 2.2-4.2A10 10 0 0 0 24 12z" style="fill:var(--ac)"/>
+      <path d="M20 39h8M21.5 43h5"/>
+    </symbol>
+    <symbol id="i-micro" viewBox="0 0 48 48">
+      <rect x="17" y="4" width="14" height="24" rx="7" style="fill:var(--ac)"/>
+      <path d="M11 22a13 13 0 0 0 26 0M24 35v8M17 43h14"/>
+    </symbol>
+    <symbol id="i-codigo" viewBox="0 0 48 48">
+      <rect x="4" y="8" width="40" height="32" rx="4" style="fill:var(--ac2)"/>
+      <path d="M8 8h32a4 4 0 0 1 4 4v4H4v-4a4 4 0 0 1 4-4z" style="fill:var(--ac)"/>
+      <rect x="4" y="8" width="40" height="32" rx="4"/>
+      <path d="M4 16h40M18 22l-6 5 6 5M30 22l6 5-6 5M26 20l-4 15"/>
+    </symbol>
+    <symbol id="i-caja" viewBox="0 0 48 48">
+      <rect x="5" y="7" width="11" height="9" rx="2" style="fill:var(--ac)"/>
+      <rect x="5" y="20" width="11" height="9" rx="2" style="fill:var(--ac)"/>
+      <rect x="5" y="33" width="11" height="9" rx="2" style="fill:var(--ac)"/>
+      <rect x="20" y="7" width="23" height="9" rx="2" style="fill:var(--ac2)"/>
+      <rect x="5" y="7" width="11" height="9" rx="2"/><rect x="5" y="20" width="11" height="9" rx="2"/><rect x="5" y="33" width="11" height="9" rx="2"/>
+      <rect x="20" y="7" width="23" height="9" rx="2"/><rect x="20" y="20" width="23" height="9" rx="2"/><rect x="20" y="33" width="23" height="9" rx="2"/>
+    </symbol>
+    <symbol id="i-vueltas" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="15" style="fill:var(--ac2)"/>
+      <path d="M38 17a15 15 0 0 0-27-3M10 31a15 15 0 0 0 27 3"/>
+      <path d="M10 7v8h8M38 41v-8h-8"/>
+    </symbol>
+    <symbol id="i-reloj" viewBox="0 0 48 48">
+      <circle cx="24" cy="26" r="17" style="fill:var(--ac2)"/>
+      <circle cx="24" cy="26" r="17"/>
+      <path d="M24 16v10l7 5M19 4h10M24 4v5"/>
+    </symbol>
+    <symbol id="i-form" viewBox="0 0 48 48">
+      <rect x="7" y="4" width="34" height="40" rx="4" style="fill:var(--ac2)"/>
+      <rect x="7" y="4" width="34" height="40" rx="4"/>
+      <rect x="13" y="11" width="22" height="6" rx="1.5" style="fill:var(--blanco, #fff)"/>
+      <rect x="13" y="21" width="22" height="6" rx="1.5" style="fill:var(--blanco, #fff)"/>
+      <rect x="13" y="11" width="22" height="6" rx="1.5"/><rect x="13" y="21" width="22" height="6" rx="1.5"/>
+      <rect x="22" y="32" width="13" height="6" rx="3" style="fill:var(--ac)"/>
+    </symbol>
+    <symbol id="i-escudo" viewBox="0 0 48 48">
+      <path d="M24 4l16 6v12c0 10-7 18-16 22C15 40 8 32 8 22V10z" style="fill:var(--ac2)"/>
+      <path d="M17 24l5 5 9-10"/>
+    </symbol>
+    <symbol id="i-piezas" viewBox="0 0 48 48">
+      <rect x="6" y="5" width="36" height="9" rx="2" style="fill:var(--ac)"/>
+      <rect x="6" y="18" width="36" height="16" rx="2" style="fill:var(--ac2)"/>
+      <rect x="6" y="38" width="36" height="6" rx="2" style="fill:var(--ac)"/>
+      <rect x="6" y="5" width="36" height="9" rx="2"/><rect x="6" y="18" width="36" height="16" rx="2"/><rect x="6" y="38" width="36" height="6" rx="2"/>
+    </symbol>
+    <symbol id="i-impresora" viewBox="0 0 48 48">
+      <rect x="13" y="4" width="22" height="12" rx="1.5"/>
+      <rect x="5" y="16" width="38" height="18" rx="4" style="fill:var(--ac)"/>
+      <rect x="13" y="28" width="22" height="16" rx="1.5" style="fill:var(--ac2)"/>
+      <rect x="5" y="16" width="38" height="18" rx="4"/><rect x="13" y="28" width="22" height="16" rx="1.5"/>
+      <path d="M18 34h12M18 39h8M36 22h2"/>
+    </symbol>
+    <symbol id="i-base" viewBox="0 0 48 48">
+      <ellipse cx="24" cy="10" rx="15" ry="5" style="fill:var(--ac)"/>
+      <path d="M9 10v28c0 2.8 6.7 5 15 5s15-2.2 15-5V10" style="fill:var(--ac2)"/>
+      <ellipse cx="24" cy="10" rx="15" ry="5"/>
+      <path d="M9 10v28c0 2.8 6.7 5 15 5s15-2.2 15-5V10M9 19c0 2.8 6.7 5 15 5s15-2.2 15-5M9 28.5c0 2.8 6.7 5 15 5s15-2.2 15-5"/>
+    </symbol>
+    <symbol id="i-candado" viewBox="0 0 48 48">
+      <rect x="9" y="21" width="30" height="22" rx="4" style="fill:var(--ac2)"/>
+      <rect x="9" y="21" width="30" height="22" rx="4"/>
+      <path d="M16 21v-6a8 8 0 0 1 16 0v6"/>
+      <circle cx="24" cy="31" r="3" style="fill:var(--ac)"/>
+      <path d="M24 34v4"/>
+    </symbol>
+    <symbol id="i-llave" viewBox="0 0 48 48">
+      <circle cx="15" cy="24" r="9" style="fill:var(--ac2)"/>
+      <circle cx="15" cy="24" r="9"/>
+      <circle cx="15" cy="24" r="3" style="fill:var(--ac)"/>
+      <path d="M24 24h20M36 24v7M42 24v5"/>
+    </symbol>
+    <symbol id="i-tabla" viewBox="0 0 48 48">
+      <rect x="5" y="8" width="38" height="32" rx="3" style="fill:var(--ac2)"/>
+      <rect x="5" y="8" width="38" height="9" rx="3" style="fill:var(--ac)"/>
+      <rect x="5" y="8" width="38" height="32" rx="3"/>
+      <path d="M5 17h38M5 25h38M5 33h38M19 17v23"/>
+    </symbol>
+  </defs>
+</svg>
+
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="barra">
+  <div class="barra__fila">
+    <a class="boton" href="../index.html"><svg aria-hidden="true" focusable="false"><use href="#i-atras"/></svg><span>Índice</span></a>
+    <span class="barra__titulo">Día 5 — Login, seguridad y listados</span>
+    <button class="boton" type="button" data-imprimir aria-label="Guardar en PDF">
+      <svg aria-hidden="true" focusable="false"><use href="#i-descarga"/></svg><span><span class="boton__largo">Guardar </span>PDF</span>
+    </button>
+  </div>
+  <nav class="partes" aria-label="Partes del Día 5">
+    <a href="#pag-45">45 · El día</a>
+    <a href="#pag-46">46 · Sesión</a>
+    <a href="#pag-47">47 · session_start</a>
+    <a href="#pag-48">48 · password_hash</a>
+    <a href="#pag-49">49 · Primer usuario</a>
+    <a href="#pag-50">50 · Login</a>
+    <a href="#pag-51">51 · Proteger</a>
+    <a href="#pag-52">52 · Roles</a>
+    <a href="#pag-53">53 · CSRF</a>
+    <a href="#pag-54">54 · XSS e inyección</a>
+    <a href="#pag-55">55 · Materias</a>
+    <a href="#pag-56">56 · CSV</a>
+    <a href="#pag-57">57 · El mapa</a>
+    <a href="#profundizar">Para profundizar</a>
+    <a href="#repaso">Desafío</a>
+    <a href="#preguntas">Preguntas</a>
+    <a href="#resumen">Resumen</a>
+  </nav>
+</header>
+
+<main id="contenido" class="laminas">
+  <h1 class="sr-only">Día 5 — Login, seguridad y listados</h1>
+
+  <!-- =================== LÁMINA 45 =================== -->
+  <article class="lamina" id="pag-45" aria-labelledby="t45">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 5</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t45"><span class="tit__num">45.</span> Login, seguridad y listados: el sistema se cierra con llave</h2>
+      <p class="tit__sub">Quién entra, qué puede hacer y qué se lleva</p>
+    </div>
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-candado"/></svg>
+      <p>Al cerrar el Día 4, un <code>curl -X POST</code> borró a un docente <strong>sin pasar por la confirmación</strong>: el sistema no sabía quién le estaba hablando. Hoy le agregamos <strong>memoria</strong> (sesiones), <strong>identidad</strong> (usuarios con la contraseña hasheada), <strong>permisos</strong> (roles) y una <strong>prueba de que cada formulario salió del sistema</strong> (token CSRF). Después, el listado de <strong>docentes por materia</strong> y su exportación a <strong>CSV</strong>.</p>
+    </div>
+    <div class="g2 g2--arriba">
+    <figure class="terminal">
+          <figcaption><span class="terminal__titulo">gestion-srv · Día 4: la baja sin login</span></figcaption>
+          <pre tabindex="0" aria-label="gestion-srv · Día 4: la baja sin login"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/gestion$ </span>curl -s -o /dev/null -w "%{http_code}\n" -X POST "http://localhost/gestion/baja.php?id=12"</span>
+<span class="t-ok">302</span></code></pre>
+          <p class="terminal__nota">Salida real del Día 4: el 302 fue la redirección <strong>después de borrar</strong> a «Prueba, Curl».</p>
+        </figure>
+    <figure class="terminal">
+          <figcaption><span class="terminal__titulo">gestion-srv · Día 5: el mismo ataque</span></figcaption>
+          <pre tabindex="0" aria-label="gestion-srv · Día 5: el mismo ataque"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/gestion$ </span>curl -s -o /dev/null -w "POST baja: %{http_code} -&gt; %{redirect_url}\n" -X POST "http://localhost/gestion/baja.php?id=7"</span>
+<span class="t-ok">POST baja: 302 -&gt; http://localhost/gestion/login.php</span></code></pre>
+          <p class="terminal__nota">Salida real: ahora el 302 manda <strong>al login</strong> y no se borra nada (siguieron los 9 docentes). Con sesión pero sin token, la respuesta es <strong>403</strong> (lámina 53).</p>
+        </figure>
+    </div>
+    <div class="par">
+      <div class="verif">    <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Lo que se agrega hoy</caption>
+            <thead><tr><th scope="col">Archivo</th><th scope="col">Qué hace</th></tr></thead>
+            <tbody>
+              <tr class="clave"><th scope="row"><code class="cod-ruta">login.php</code></th><td>formulario de ingreso: <code>password_verify</code> y la sesión</td></tr>
+              <tr><th scope="row"><code class="cod-ruta">logout.php</code></th><td>salir: vacía la sesión y borra la cookie</td></tr>
+              <tr><th scope="row"><code class="cod-ruta">crear_usuario.php</code></th><td>crea usuarios desde la terminal, con <code>password_hash</code></td></tr>
+              <tr><th scope="row"><code class="cod-ruta">materias.php</code></th><td>docentes por materia: JOIN y filtro</td></tr>
+              <tr><th scope="row"><code class="cod-ruta">exportar.php</code></th><td>el mismo listado como CSV para Excel</td></tr>
+              <tr><th scope="row"><code class="cod-ruta">funciones.php</code></th><td>suma sesiones y permisos, token CSRF, filtro y CSV</td></tr>
+              <tr><th scope="row">las páginas del ABM</th><td><code>exigir_login()</code> arriba y el token en cada formulario</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      <div class="verif">    <div class="nota">
+          <h3>Autenticar y autorizar</h3>
+          <p><strong>Autenticar</strong> es comprobar <em>quién sos</em>: el login. <strong>Autorizar</strong> es decidir <em>qué podés hacer</em>: los roles. Son dos controles distintos, y cada página hace los dos.</p>
+        </div>
+    <div class="nota">
+          <h3>Seguridad en capas</h3>
+          <p>Ninguna defensa sola alcanza. Si una falla, la siguiente frena el ataque: contraseña hasheada, sesión, login en cada página, rol, token, <code>e()</code> y consultas preparadas. Hoy se suman las cuatro primeras y el token.</p>
+        </div></div>
+    </div>
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Hasta ahora cualquiera que llegara al servidor podía borrar. Agregué login con sesiones y contraseñas hasheadas, roles para que solo el administrador dé de baja y un token en cada formulario, para que un pedido armado afuera no pase. Es seguridad en capas: si una falla, la siguiente frena.”</p>
+    </aside>
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> autenticar (quién sos) + autorizar (qué podés) + token (el formulario es nuestro).</p>
+    </aside>
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">45</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 46 =================== -->
+  <article class="lamina" id="pag-46" aria-labelledby="t46">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 5</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t46"><span class="tit__num">46.</span> HTTP no recuerda: la sesión y su cookie</h2>
+      <p class="tit__sub">El servidor guarda los datos; el navegador, solo un número</p>
+    </div>
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-vueltas"/></svg>
+      <p>HTTP es <strong>sin estado</strong>: cada pedido llega solo, sin recuerdo del anterior. Para que el sistema sepa que ya entraste, PHP usa una <strong>sesión</strong>: guarda tus datos en un archivo <strong>del servidor</strong> y le da al navegador una <strong>cookie</strong> con el número de ese archivo, <code>PHPSESSID</code>. En cada pedido, el navegador devuelve la cookie y PHP vuelve a abrir el archivo.</p>
+    </div>
+    <figure class="sim-marco cookie d5-sim" data-cookie aria-labelledby="cookie-t">
+      <div class="sim-marco__cab">
+        <span class="sim-etq sim-etq--red">Simulador</span>
+        <h3 id="cookie-t">La cookie de sesión, de ida y vuelta</h3>
+      </div>
+      <div class="cookie__mapa d5-viva">
+        <div class="cookie__lado"><b>Navegador</b><small>la cookie que guarda</small><pre class="cookie__jar" data-cookie-jar></pre></div>
+        <div class="cookie__medio"><span class="cookie__dir" data-cookie-dir aria-live="polite"></span><pre class="cookie__msg" data-cookie-msg></pre></div>
+        <div class="cookie__lado cookie__lado--srv"><b>gestion-srv</b><small>/var/lib/php/sessions/</small><pre class="cookie__srv" data-cookie-srv></pre></div>
+      </div>
+      <p class="paso__exp d5-viva" data-cookie-exp></p>
+      <div class="sim-controles no-imprimir">
+        <button class="boton boton--claro" type="button" data-paso-ant>◀ Anterior</button>
+        <button class="boton boton--acento" type="button" data-paso-sig>Siguiente ▶</button>
+        <button class="boton boton--claro" type="button" data-paso-reset>↺ Empezar</button>
+      </div>
+      <ol class="puntos puntos--red d5-fija cookie__fijo"><li><span><strong>Navegador → servidor.</strong> El primer pedido. HTTP no tiene memoria: para el servidor, es un desconocido más.<pre class="cookie__msg">GET /gestion/index.php HTTP/1.1
+Host: 192.168.1.29
+(sin Cookie: todavía no tiene ninguna)</pre></span></li><li><span><strong>Servidor → navegador.</strong> exigir_login() llamó a session_start(). Como no vino cookie, PHP creó una sesión nueva, vacía, y mandó su id en Set-Cookie. En la sesión no hay usuario: redirige al login.<pre class="cookie__msg">HTTP/1.1 302 Found
+Set-Cookie: PHPSESSID=c57c0524166eb94c9af361a97dfad85d; path=/; HttpOnly; SameSite=Lax
+Location: login.php</pre></span></li><li><span><strong>Navegador → servidor.</strong> El navegador devuelve la cookie solo, en cada pedido a ese servidor. Nadie tiene que acordarse de mandarla.<pre class="cookie__msg">GET /gestion/login.php HTTP/1.1
+Host: 192.168.1.29
+Cookie: PHPSESSID=c57c0524166eb94c9af361a97dfad85d</pre></span></li><li><span><strong>Servidor → navegador.</strong> token_csrf() creó el token, lo guardó en la sesión y lo puso en el formulario. No hay Set-Cookie: el navegador ya tiene la suya.<pre class="cookie__msg">HTTP/1.1 200 OK
+
+&lt;form action="login.php" method="post"&gt;
+  &lt;input type="hidden" name="csrf" value="b56abcb7…"&gt;
+  …</pre></span></li><li><span><strong>Navegador → servidor.</strong> La contraseña viaja en el cuerpo del POST. En la red del laboratorio va sin cifrar: en un servidor real, HTTPS.<pre class="cookie__msg">POST /gestion/login.php HTTP/1.1
+Cookie: PHPSESSID=c57c0524166eb94c9af361a97dfad85d
+Content-Type: application/x-www-form-urlencoded
+
+usuario=admin&amp;clave=••••••••••••&amp;csrf=b56abcb7…</pre></span></li><li><span><strong>En el servidor.</strong> Al entrar, el id cambia: el archivo viejo se borra (el true) y los datos pasan a uno nuevo. Si alguien conocía el id de antes, ya no le sirve.<pre class="cookie__msg">verificar_csrf()       ✓ el token coincide
+password_verify(…)     ✓ la contraseña coincide con el hash
+session_regenerate_id(true)
+$_SESSION['usuario'] = ['id' =&gt; 3, 'usuario' =&gt; 'admin', 'rol' =&gt; 'admin'];</pre></span></li><li><span><strong>Servidor → navegador.</strong> Llega el id nuevo y el navegador reemplaza la cookie. PRG otra vez: después del POST, a una página GET.<pre class="cookie__msg">HTTP/1.1 302 Found
+Set-Cookie: PHPSESSID=82ccc0264e272d2def56b68d846b694d; path=/; HttpOnly; SameSite=Lax
+Location: index.php</pre></span></li><li><span><strong>Navegador → servidor.</strong> Mismo pedido que al principio, pero ahora con la cookie de una sesión con usuario.<pre class="cookie__msg">GET /gestion/index.php HTTP/1.1
+Cookie: PHPSESSID=82ccc0264e272d2def56b68d846b694d</pre></span></li><li><span><strong>Servidor → navegador.</strong> session_start() leyó el archivo y llenó $_SESSION. exigir_login() encuentra al usuario y deja pasar; es_admin() da true y aparece «Baja».<pre class="cookie__msg">HTTP/1.1 200 OK
+
+… admin · admin [Salir]
+&lt;h1&gt;Docentes&lt;/h1&gt; … Editar · Baja …</pre></span></li><li><span><strong>Navegador → servidor.</strong> Salir es un formulario POST con el token: una imagen o un enlace de otra página no te pueden sacar del sistema.<pre class="cookie__msg">POST /gestion/logout.php HTTP/1.1
+Cookie: PHPSESSID=82ccc0264e272d2def56b68d846b694d
+
+csrf=b56abcb7…</pre></span></li><li><span><strong>Servidor → navegador.</strong> $_SESSION vacío, cookie vencida (fecha de 1970: el navegador la borra) y archivo borrado. El próximo pedido vuelve a ser el de un desconocido.<pre class="cookie__msg">HTTP/1.1 302 Found
+Set-Cookie: PHPSESSID=deleted; expires=Thu, 01 Jan 1970 00:00:01 GMT;
+            Max-Age=0; path=/; HttpOnly; SameSite=Lax
+Location: login.php?salio=1</pre></span></li></ol>
+      <p class="sim-nota">Las cabeceras y el formato del archivo son los que dio el sistema en las pruebas; los ids de sesión son los del laboratorio y el token está acortado. El salto de línea entre csrf y usuario es para leerlo mejor: en el archivo va todo seguido.</p>
+    </figure>
+    <div class="par">
+      <div class="verif">    <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Dónde está cada cosa</caption>
+            <thead><tr><th scope="col"></th><th scope="col">Qué guarda</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Navegador</th><td>solo la cookie <code>PHPSESSID</code>: un id de 32 caracteres hexadecimales (0 a 9 y a a f)</td></tr>
+              <tr class="clave"><th scope="row">Servidor</th><td>el archivo <code class="cod-ruta">/var/lib/php/sessions/sess_&lt;id&gt;</code> con <code>$_SESSION</code>: usuario, rol, token</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      <div class="verif">    <div class="nota">
+          <h3>Verla en el navegador</h3>
+          <p><kbd>F12</kbd> → <strong>Aplicación</strong> (Chrome) o <strong>Almacenamiento</strong> (Firefox) → <strong>Cookies</strong>: aparece <code>PHPSESSID</code> con la marca <em>HttpOnly</em>. Si la borrás, el sistema te vuelve a pedir el login: el archivo sigue en el servidor, pero ya nadie tiene su número.</p>
+        </div></div>
+    </div>
+    <div class="aviso">
+      <span class="aviso__ico" aria-hidden="true">!</span>
+      <div><h3>La cookie es la llave</h3><p>Quien tiene el id <strong>es</strong> tu sesión: el servidor no sabe quién la manda. Por eso la cookie es <code>HttpOnly</code>, el id cambia al entrar y en un servidor real todo viaja por HTTPS. Y por eso la contraseña viaja una sola vez, en el login: después alcanza con la cookie.</p></div>
+    </div>
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“HTTP no guarda estado entre pedidos. La sesión lo resuelve: PHP guarda los datos del usuario en un archivo del servidor y al navegador le manda solo una cookie con el id. En cada pedido el navegador devuelve la cookie y session_start vuelve a cargar los datos en $_SESSION.”</p>
+    </aside>
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> los datos, en el <strong>servidor</strong> · en el navegador, solo el <strong>id</strong> (<code>PHPSESSID</code>).</p>
+    </aside>
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">46</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 47 =================== -->
+  <article class="lamina" id="pag-47" aria-labelledby="t47">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 5</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t47"><span class="tit__num">47.</span> session_start(), $_SESSION y session_regenerate_id()</h2>
+      <p class="tit__sub">Abrir la sesión con la cookie bien configurada</p>
+    </div>
+    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">funciones.php · iniciar_sesion()</span></figcaption>
+        <pre tabindex="0" aria-label="La función iniciar_sesion, comentada"><code><span class="c-com">// iniciar_sesion(): arranca la sesión (o retoma la que ya tiene el navegador)</span>
+<span class="c-fun">function</span> <span class="c-fun">iniciar_sesion</span>(): <span class="c-num">void</span>
+{
+    <span class="c-com">// Si ya está abierta en este pedido, no se abre otra vez</span>
+    <span class="c-fun">if</span> (<span class="c-fun">session_status</span>() === <span class="c-num">PHP_SESSION_ACTIVE</span>) {
+        <span class="c-fun">return</span>;
+    }
+    <span class="c-com">// Cómo es la cookie de sesión (PHPSESSID) que se manda al navegador</span>
+    <span class="c-fun">session_set_cookie_params</span>([
+        <span class="c-str">'lifetime'</span> =&gt; <span class="c-num">0</span>,                         <span class="c-com">// 0 = se borra al cerrar el navegador</span>
+        <span class="c-str">'httponly'</span> =&gt; <span class="c-num">true</span>,                      <span class="c-com">// JavaScript no la puede leer: un XSS no la roba</span>
+        <span class="c-str">'samesite'</span> =&gt; <span class="c-str">'Lax'</span>,                     <span class="c-com">// un formulario POST de otro sitio no la lleva</span>
+        <span class="c-str">'secure'</span>   =&gt; !<span class="c-fun">empty</span>(<span class="c-atr">$_SERVER</span>[<span class="c-str">'HTTPS'</span>]), <span class="c-com">// con HTTPS, solo viaja cifrada</span>
+    ]);
+    <span class="c-com">// Modo estricto: PHP no acepta un id de sesión que no haya creado él</span>
+    <span class="c-fun">ini_set</span>(<span class="c-str">'session.use_strict_mode'</span>, <span class="c-str">'1'</span>);
+    <span class="c-com">// session_start(): lee la cookie, busca el archivo de esa sesión y llena $_SESSION</span>
+    <span class="c-fun">session_start</span>();
+}</code></pre>
+      </figure>
+    <div class="par">
+      <div class="verif">    <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Cómo es la cookie PHPSESSID</caption>
+            <thead><tr><th scope="col">Opción</th><th scope="col">Para qué</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>lifetime =&gt; 0</code></th><td>se borra al cerrar el navegador</td></tr>
+              <tr class="clave"><th scope="row"><code>httponly =&gt; true</code></th><td><code>document.cookie</code> no la muestra: un <code>&lt;script&gt;</code> inyectado no la puede leer</td></tr>
+              <tr><th scope="row"><code>samesite =&gt; 'Lax'</code></th><td>un formulario POST que viene de <strong>otro sitio</strong> no la lleva</td></tr>
+              <tr><th scope="row"><code>secure</code></th><td>con HTTPS, solo viaja cifrada (en el laboratorio no hay HTTPS)</td></tr>
+              <tr><th scope="row"><code>use_strict_mode</code></th><td>un id inventado no sirve: PHP crea uno nuevo</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      <div class="verif">    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">login.php · al entrar</span></figcaption>
+        <pre tabindex="0" aria-label="session_regenerate_id y los datos de la sesión"><code>        <span class="c-com">// Id de sesión nuevo al entrar: el que se tenía antes del login deja de servir</span>
+        <span class="c-fun">session_regenerate_id</span>(<span class="c-num">true</span>);
+        <span class="c-com">// En la sesión va lo justo para saber quién es y qué puede hacer</span>
+        <span class="c-atr">$_SESSION</span>[<span class="c-str">'usuario'</span>] = [
+            <span class="c-str">'id'</span>      =&gt; <span class="c-atr">$fila</span>[<span class="c-str">'id'</span>],
+            <span class="c-str">'usuario'</span> =&gt; <span class="c-atr">$fila</span>[<span class="c-str">'usuario'</span>],
+            <span class="c-str">'rol'</span>     =&gt; <span class="c-atr">$fila</span>[<span class="c-str">'rol'</span>],
+        ];
+        <span class="c-fun">redirigir</span>(<span class="c-str">'index.php'</span>);</code></pre>
+      </figure></div>
+    </div>
+    <figure class="terminal terminal--ancha">
+          <figcaption><span class="terminal__titulo">gestion-srv · el archivo de una sesión, con el admin adentro</span></figcaption>
+          <pre tabindex="0" aria-label="gestion-srv · el archivo de una sesión, con el admin adentro"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/gestion$ </span>sudo ls -l /var/lib/php/sessions/</span>
+total 4
+-rw------- 1 www-data www-data 75 Nov 24 23:44 sess_82ccc0264e272d2def56b68d846b694d
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/gestion$ </span>sudo sh -c 'cat /var/lib/php/sessions/sess_*'</span>
+<span class="t-ok">usuario|a:3:{s:2:"id";i:3;s:7:"usuario";s:5:"admin";s:3:"rol";s:5:"admin";}</span></code></pre>
+          <p class="terminal__nota">Salida real (todavía sin el token). <code>sudo</code> hace falta porque los archivos son de <code>www-data</code> (Apache) con permisos 600, y <code>sh -c</code> para que el <code>*</code> lo expanda root. Adentro está <code>$_SESSION</code> en el formato de <code>serialize()</code>: <code>s:5</code> = texto de 5 letras, <code>a:3</code> = array de 3 elementos, <code>i:3</code> = el número 3 (el id del admin). La contraseña <strong>no</strong> está. Desde el commit del token, adelante aparece también <code>csrf|s:64:"…";</code>.</p>
+        </figure>
+    <div class="par par--igual">
+    <div class="nota">
+          <h3>Fijación de sesión</h3>
+          <p>Si alguien logra que tu navegador use un id que él ya conoce y ese id <strong>no cambia</strong> al entrar, queda adentro con vos. <code>session_regenerate_id(true)</code> crea un id nuevo y borra el archivo viejo; <code>use_strict_mode</code> rechaza los ids inventados. En el laboratorio se vio: antes de entrar había un <code>sess_c57c…</code> vacío, y después del login ese archivo ya no estaba y los datos estaban en <code>sess_82cc…</code>.</p>
+        </div>
+    <div class="nota">
+          <h3>$_SESSION es un array</h3>
+          <p>Se usa como cualquier array: <code>$_SESSION['usuario']['rol']</code>. La diferencia es que PHP lo <strong>guarda al terminar el script</strong> y lo vuelve a cargar en el próximo <code>session_start()</code>. Sin <code>session_start()</code>, lo que se escribe en <code>$_SESSION</code> se pierde.</p>
+        </div>
+    </div>
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Llamo a session_start con la cookie configurada: HttpOnly para que JavaScript no la lea, SameSite Lax para que otro sitio no la mande en un POST y modo estricto. Al entrar regenero el id de sesión, así el que existía antes del login deja de servir. En la sesión guardo solo el id, el usuario y el rol, nunca la contraseña.”</p>
+    </aside>
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> <code>session_start()</code> antes de usar <code>$_SESSION</code> · <code>session_regenerate_id(true)</code> al entrar · cookie <code>HttpOnly</code>.</p>
+    </aside>
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">47</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 48 =================== -->
+  <article class="lamina" id="pag-48" aria-labelledby="t48">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 5</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t48"><span class="tit__num">48.</span> La tabla usuarios: password_hash() y password_verify()</h2>
+      <p class="tit__sub">Nunca la contraseña: un hash con sal</p>
+    </div>
+    <div class="par">
+      <div class="verif">    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">database/gestion.sql · usuarios</span></figcaption>
+        <pre tabindex="0" aria-label="La tabla usuarios"><code><span class="c-fun">CREATE</span> <span class="c-fun">TABLE</span> usuarios (
+  id            <span class="c-fun">INT</span> <span class="c-fun">UNSIGNED</span> <span class="c-fun">NOT</span> <span class="c-fun">NULL</span> <span class="c-fun">AUTO_INCREMENT</span>,     <span class="c-com">-- número que pone MySQL solo</span>
+  usuario       <span class="c-fun">VARCHAR</span>(<span class="c-num">50</span>)  <span class="c-fun">NOT</span> <span class="c-fun">NULL</span>,
+  password_hash <span class="c-fun">VARCHAR</span>(<span class="c-num">255</span>) <span class="c-fun">NOT</span> <span class="c-fun">NULL</span>,                    <span class="c-com">-- el HASH, nunca la contraseña</span>
+  rol           <span class="c-fun">ENUM</span>(<span class="c-str">'admin'</span>,<span class="c-str">'operador'</span>) <span class="c-fun">NOT</span> <span class="c-fun">NULL</span> <span class="c-fun">DEFAULT</span> <span class="c-str">'operador'</span>,
+  creado_en     <span class="c-fun">DATETIME</span> <span class="c-fun">NOT</span> <span class="c-fun">NULL</span> <span class="c-fun">DEFAULT</span> <span class="c-fun">CURRENT_TIMESTAMP</span>,
+  <span class="c-fun">PRIMARY</span> <span class="c-fun">KEY</span> (id),
+  <span class="c-fun">UNIQUE</span> <span class="c-fun">KEY</span> uq_usuarios_usuario (usuario)                <span class="c-com">-- no hay dos usuarios iguales</span>
+) ENGINE=InnoDB;</code></pre>
+      </figure></div>
+      <div class="verif">    <div class="nota">
+          <h3>Ya estaba desde el Día 2</h3>
+          <p>La columna se llama <code>password_hash</code> y es <code>VARCHAR(255)</code>: guarda el <strong>hash</strong>, un texto calculado a partir de la contraseña del que no se puede volver atrás. El <code>UNIQUE</code> no deja dos usuarios con el mismo nombre y el <code>ENUM</code> acepta solo <code>admin</code> u <code>operador</code>.</p>
+        </div></div>
+    </div>
+    <figure class="sim-marco hash d5-sim" data-hash aria-labelledby="hash-t">
+      <div class="sim-marco__cab">
+        <span class="sim-etq sim-etq--red">Simulador</span>
+        <h3 id="hash-t">Tres formas de guardar una contraseña</h3>
+      </div>
+      <div class="selector selector--envolver no-imprimir" role="group" aria-label="Cómo se guarda la contraseña"><button type="button" data-hash-modo="plano" aria-pressed="true">Texto plano</button><button type="button" data-hash-modo="md5" aria-pressed="false">md5, sin sal</button><button type="button" data-hash-modo="hash" aria-pressed="false">password_hash()</button></div>
+      <div class="d5-viva hash__juego">
+        <div class="paso__caja"><b>La tabla usuarios</b><code class="hash__consulta">SELECT id, usuario, password_hash, rol FROM usuarios;</code><div class="tabla-scroll"><table class="tabla tabla--hash" data-hash-tabla><caption class="sr-only">La tabla usuarios</caption></table></div></div>
+        <div class="g2">
+          <div class="paso__caja paso__caja--nav"><b>Si alguien se lleva la base</b><p class="hash__ladron" data-hash-ladron aria-live="polite"></p></div>
+          <div class="paso__caja"><b>Probá</b><div class="sim-controles"><button class="boton boton--claro" type="button" data-hash-otra>password_hash('Ushuaia2026') otra vez</button><button class="boton boton--claro" type="button" data-hash-verif>password_verify()</button></div><pre class="hash__salida" data-hash-salida></pre></div>
+        </div>
+        <p class="paso__exp" data-hash-exp></p>
+      </div>
+      <div class="d5-fija tabla-scroll">
+        <table class="tabla tabla--hash">
+          <caption>La columna password_hash de la tabla usuarios, de tres formas</caption>
+          <thead><tr><th scope="col">usuario</th><th scope="col">Texto plano</th><th scope="col">md5 sin sal</th><th scope="col">password_hash</th></tr></thead>
+          <tbody><tr><th scope="row">admin</th><td><code>Ushuaia2026</code></td><td><code>20b23fa2df138e04455dd848bda44573</code></td><td><code class="hash__h">$2y$12$RFYNMxeIfZs85ni/kH5PCulYggffPl.MD4Dy9HBFNkZrrhcml8PcS</code></td></tr><tr><th scope="row">operador1</th><td><code>laura1985</code></td><td><code>3989cdc35e946b6c7db4a5b76a070adf</code></td><td><code class="hash__h">$2y$12$4eAC2Mfa.PTES0sGQsMYeeOi4NRgIN.mvD3jt7Op9cnQIgVBqp0H6</code></td></tr><tr><th scope="row">operador2</th><td><code>Ushuaia2026</code></td><td><code>20b23fa2df138e04455dd848bda44573</code></td><td><code class="hash__h">$2y$12$kBECJsaIymchs2onCCv5G.k7Z.TiPXiMr3AR5WcMWP1.tpI/pHF3u</code></td></tr></tbody>
+        </table>
+      </div>
+      <p class="sim-nota">Hashes reales, calculados con PHP: <code>password_hash()</code> con bcrypt y costo 12, el valor por defecto desde PHP 8.4. admin y operador2 usan a propósito la misma contraseña.</p>
+    </figure>
+    <div class="par">
+      <div class="verif">    <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Las partes del hash</caption>
+            <thead><tr><th scope="col">Parte</th><th scope="col">Qué es</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>$2y$</code></th><td>el algoritmo: bcrypt</td></tr>
+              <tr><th scope="row"><code>12$</code></th><td>el costo: 2<sup>12</sup> = 4096 vueltas. Cada intento tarda (en la prueba, unos 0,2 segundos)</td></tr>
+              <tr class="clave"><th scope="row">22 caracteres</th><td>la <strong>sal</strong>: al azar, distinta en cada hash</td></tr>
+              <tr><th scope="row">31 caracteres</th><td>el hash de la contraseña con esa sal</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      <div class="verif">    <div class="nota">
+          <h3>¿Por qué no md5 o sha1?</h3>
+          <p>Son <strong>rápidos</strong>: una placa de video prueba miles de millones por segundo. Y sin sal, la misma contraseña da siempre el mismo hash: se nota quiénes la repiten y existen tablas con los hashes de las contraseñas comunes. bcrypt es lento a propósito y lleva sal.</p>
+        </div>
+    <div class="nota">
+          <h3><code>PASSWORD_DEFAULT</code></h3>
+          <p>Hoy es bcrypt, pero PHP lo puede cambiar por un algoritmo mejor: por eso la columna tiene 255 y no 60. <code>password_verify()</code> lee del propio hash el algoritmo, el costo y la sal.</p>
+        </div></div>
+    </div>
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Las contraseñas no se guardan: se guarda un hash con password_hash, que usa bcrypt con una sal al azar y es lento a propósito. Para el login uso password_verify, que vuelve a calcular el hash con la misma sal y lo compara. Si alguien se lleva la base, no tiene las contraseñas, y dos usuarios con la misma contraseña tienen hashes distintos.”</p>
+    </aside>
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> <code>password_hash()</code> al guardar · <code>password_verify()</code> al entrar · nunca md5 ni texto plano.</p>
+    </aside>
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">48</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 49 =================== -->
+  <article class="lamina" id="pag-49" aria-labelledby="t49">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 5</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t49"><span class="tit__num">49.</span> El primer usuario: crear_usuario.php</h2>
+      <p class="tit__sub">Desde la terminal del servidor, sin que la contraseña quede escrita</p>
+    </div>
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-llave"/></svg>
+      <p>Para crear usuarios hay que entrar, y para entrar hace falta un usuario. El primero se crea <strong>desde la terminal del servidor</strong>, con un script que pide la contraseña sin mostrarla, la pasa por <code>password_hash()</code> y guarda solo el hash. Desde el navegador, el script no hace nada.</p>
+    </div>
+    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">crear_usuario.php</span></figcaption>
+        <pre tabindex="0" aria-label="El script crear_usuario.php, comentado"><code><span class="c-etq">&lt;?php</span>
+<span class="c-com">// crear_usuario.php: crea un usuario del sistema desde la terminal del servidor</span>
+<span class="c-com">// Uso:  php crear_usuario.php USUARIO ROL      (ROL: admin u operador)</span>
+<span class="c-com">// La contraseña se pide dos veces y no se ve mientras se escribe.</span>
+
+<span class="c-com">// PHP_SAPI vale 'cli' en la terminal; si lo pide un navegador, responde 404 y no hace nada</span>
+<span class="c-fun">if</span> (<span class="c-num">PHP_SAPI</span> !== <span class="c-str">'cli'</span>) {
+    <span class="c-fun">http_response_code</span>(<span class="c-num">404</span>);
+    <span class="c-fun">exit</span>;
+}
+<span class="c-fun">require</span> <span class="c-num">__DIR__</span> . <span class="c-str">'/funciones.php'</span>;
+<span class="c-fun">require</span> <span class="c-num">__DIR__</span> . <span class="c-str">'/conexion.php'</span>;
+
+<span class="c-com">// pedir_clave(): muestra el texto y lee una línea sin que se vea (stty -echo apaga el eco)</span>
+<span class="c-fun">function</span> <span class="c-fun">pedir_clave</span>(<span class="c-num">string</span> <span class="c-atr">$texto</span>): <span class="c-num">string</span>
+{
+    <span class="c-fun">echo</span> <span class="c-atr">$texto</span>;
+    <span class="c-fun">shell_exec</span>(<span class="c-str">'stty -echo'</span>);
+    <span class="c-atr">$clave</span> = <span class="c-fun">rtrim</span>((<span class="c-num">string</span>) <span class="c-fun">fgets</span>(<span class="c-num">STDIN</span>), <span class="c-str">"\r\n"</span>);
+    <span class="c-fun">shell_exec</span>(<span class="c-str">'stty echo'</span>);
+    <span class="c-fun">echo</span> <span class="c-str">"\n"</span>;
+    <span class="c-fun">return</span> <span class="c-atr">$clave</span>;
+}
+
+<span class="c-com">// $argv: lo que se escribió después de "php": [0] el archivo, [1] el usuario, [2] el rol</span>
+<span class="c-atr">$usuario</span> = <span class="c-atr">$argv</span>[<span class="c-num">1</span>] ?? <span class="c-str">''</span>;
+<span class="c-atr">$rol</span> = <span class="c-atr">$argv</span>[<span class="c-num">2</span>] ?? <span class="c-str">''</span>;
+<span class="c-com">// Usuario: de 3 a 50 letras minúsculas, números, punto o guion bajo; rol: lista blanca</span>
+<span class="c-fun">if</span> (<span class="c-fun">preg_match</span>(<span class="c-str">'/^[a-z0-9._]{3,50}$/'</span>, <span class="c-atr">$usuario</span>) !== <span class="c-num">1</span> || !<span class="c-fun">in_array</span>(<span class="c-atr">$rol</span>, [<span class="c-str">'admin'</span>, <span class="c-str">'operador'</span>], <span class="c-num">true</span>)) {
+    <span class="c-fun">fwrite</span>(<span class="c-num">STDERR</span>, <span class="c-str">"Uso: php crear_usuario.php USUARIO admin|operador\n"</span>);
+    <span class="c-fun">exit</span>(<span class="c-num">1</span>);
+}
+
+<span class="c-atr">$clave</span> = <span class="c-fun">pedir_clave</span>(<span class="c-str">'Contraseña (12 caracteres o más): '</span>);
+<span class="c-fun">if</span> (<span class="c-fun">mb_strlen</span>(<span class="c-atr">$clave</span>) &lt; <span class="c-num">12</span>) {
+    <span class="c-fun">fwrite</span>(<span class="c-num">STDERR</span>, <span class="c-str">"La contraseña es demasiado corta.\n"</span>);
+    <span class="c-fun">exit</span>(<span class="c-num">1</span>);
+}
+<span class="c-fun">if</span> (<span class="c-fun">pedir_clave</span>(<span class="c-str">'Repetila: '</span>) !== <span class="c-atr">$clave</span>) {
+    <span class="c-fun">fwrite</span>(<span class="c-num">STDERR</span>, <span class="c-str">"Las contraseñas no coinciden.\n"</span>);
+    <span class="c-fun">exit</span>(<span class="c-num">1</span>);
+}
+
+<span class="c-com">// password_hash(): sal al azar + bcrypt; en la base queda el hash, nunca la contraseña</span>
+<span class="c-atr">$hash</span> = <span class="c-fun">password_hash</span>(<span class="c-atr">$clave</span>, <span class="c-num">PASSWORD_DEFAULT</span>);
+
+<span class="c-fun">try</span> {
+    <span class="c-atr">$stmt</span> = <span class="c-fun">conectar</span>()-&gt;<span class="c-fun">prepare</span>(<span class="c-str">'INSERT INTO usuarios (usuario, password_hash, rol) VALUES (:usuario, :hash, :rol)'</span>);
+    <span class="c-atr">$stmt</span>-&gt;<span class="c-fun">execute</span>([<span class="c-str">'usuario'</span> =&gt; <span class="c-atr">$usuario</span>, <span class="c-str">'hash'</span> =&gt; <span class="c-atr">$hash</span>, <span class="c-str">'rol'</span> =&gt; <span class="c-atr">$rol</span>]);
+} <span class="c-fun">catch</span> (<span class="c-fun">PDOException</span> <span class="c-atr">$e</span>) {
+    <span class="c-com">// 1062: el índice UNIQUE de usuarios.usuario</span>
+    <span class="c-fun">if</span> ((<span class="c-atr">$e</span>-&gt;errorInfo[<span class="c-num">1</span>] ?? <span class="c-num">0</span>) === <span class="c-num">1062</span>) {
+        <span class="c-fun">fwrite</span>(<span class="c-num">STDERR</span>, <span class="c-str">"Ya existe un usuario con ese nombre.\n"</span>);
+        <span class="c-fun">exit</span>(<span class="c-num">1</span>);
+    }
+    <span class="c-fun">throw</span> <span class="c-atr">$e</span>;
+}
+<span class="c-fun">echo</span> <span class="c-str">"Usuario creado: </span><span class="c-atr">$usuario</span><span class="c-str"> (</span><span class="c-atr">$rol</span><span class="c-str">)\n"</span>;</code></pre>
+      </figure>
+    <figure class="terminal terminal--ancha">
+          <figcaption><span class="terminal__titulo">gestion-srv · el primer admin</span></figcaption>
+          <pre tabindex="0" aria-label="gestion-srv · el primer admin"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/gestion$ </span>php crear_usuario.php admin admin</span>
+Contraseña (12 caracteres o más): 
+Repetila: 
+<span class="t-mal">Ya existe un usuario con ese nombre.</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/gestion$ </span>mysql -u app_gestion -p gestion -e "DELETE FROM usuarios WHERE usuario = 'admin'"</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/gestion$ </span>php crear_usuario.php admin admin</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/gestion$ </span>php crear_usuario.php operador1 operador</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/gestion$ </span>mysql -u app_gestion -p gestion -e "SELECT id, usuario, LEFT(password_hash, 7) AS inicio, rol, creado_en FROM usuarios"</span>
+Enter password: 
++----+-----------+---------+----------+---------------------+
+| id | usuario   | inicio  | rol      | creado_en           |
++----+-----------+---------+----------+---------------------+
+|  3 | admin     | $2y$12$ | admin    | 2026-11-24 23:25:11 |
+|  4 | operador1 | $2y$12$ | operador | 2026-11-24 23:25:28 |
++----+-----------+---------+----------+---------------------+
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/gestion$ </span>curl -s -o /dev/null -w "%{http_code}\n" http://localhost/gestion/crear_usuario.php</span>
+<span class="t-ok">404</span></code></pre>
+          <p class="terminal__nota">Salida real. «Ya existe»: quedaba el admin de prueba del Día 2, creado con <code>php -r</code> y con una contraseña publicada; se borró y se creó de nuevo. El id 3 (no el 2) es porque un <code>INSERT</code> que falla igual gasta un número de <code>AUTO_INCREMENT</code>. Mientras escribís la contraseña no aparece nada, ni asteriscos: es <code>stty -echo</code>.</p>
+        </figure>
+    <div class="par">
+      <div class="verif">    <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>¿Por qué no de otra forma?</caption>
+            <thead><tr><th scope="col">Forma</th><th scope="col">El problema</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>INSERT</code> a mano con la contraseña</th><td>queda en texto plano en la base</td></tr>
+              <tr><th scope="row"><code>php -r "echo password_hash('…')"</code></th><td>la contraseña queda escrita en <code class="cod-ruta">~/.bash_history</code></td></tr>
+              <tr><th scope="row">un formulario de registro público</th><td>cualquiera podría crearse un usuario admin</td></tr>
+              <tr class="clave"><th scope="row"><code>crear_usuario.php</code></th><td>pide la contraseña sin mostrarla y guarda el hash</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      <div class="verif">    <div class="nota">
+          <h3>Tres cosas nuevas de PHP</h3>
+          <p><code>PHP_SAPI</code> dice desde dónde corre PHP: <code>'cli'</code> en la terminal, <code>'apache2handler'</code> en Apache. <code>$argv</code> trae las palabras escritas después de <code>php</code>. <code>STDIN</code> y <code>STDERR</code> son la entrada del teclado y la salida de errores.</p>
+        </div>
+    <div class="nota">
+          <h3><code>exit(1)</code></h3>
+          <p>En la terminal, un programa que termina bien devuelve 0 y uno que falla, otro número. <code>echo $?</code> lo muestra: sirve para scripts que encadenan comandos.</p>
+        </div></div>
+    </div>
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“El primer usuario lo creo con un script de terminal: pide la contraseña dos veces sin mostrarla, la paso por password_hash y guardo solo el hash con una consulta preparada. Si alguien lo pide desde el navegador, responde 404. Así la contraseña no queda ni en la base ni en el historial de comandos.”</p>
+    </aside>
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> el primer admin nace en la terminal · en la base, solo el hash.</p>
+    </aside>
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">49</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 50 =================== -->
+  <article class="lamina" id="pag-50" aria-labelledby="t50">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 5</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t50"><span class="tit__num">50.</span> login.php: comprobar quién es</h2>
+      <p class="tit__sub">Un solo mensaje de error y un id nuevo al entrar</p>
+    </div>
+    <ol class="puntos">
+      <li><span><strong>GET</strong> <code>login.php</code>: el formulario (con el token CSRF adentro).</span></li>
+      <li><span><strong>POST</strong>: primero <code>verificar_csrf()</code>; después se busca al usuario con una <strong>consulta preparada</strong>.</span></li>
+      <li><span><code>password_verify()</code> compara lo que se escribió con el hash guardado.</span></li>
+      <li><span>Si coincide: <code>session_regenerate_id(true)</code>, los datos en <code>$_SESSION</code> y <code>redirigir('index.php')</code>.</span></li>
+      <li><span>Si no: «Usuario o contraseña incorrectos.», sin decir cuál de los dos falló.</span></li>
+    </ol>
+    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">login.php · la verificación</span></figcaption>
+        <pre tabindex="0" aria-label="login.php: verificación del usuario y la contraseña, comentada"><code><span class="c-etq">&lt;?php</span>
+<span class="c-com">// login.php: entrar al sistema con usuario y contraseña</span>
+<span class="c-fun">require</span> <span class="c-num">__DIR__</span> . <span class="c-str">'/funciones.php'</span>;
+<span class="c-fun">require</span> <span class="c-num">__DIR__</span> . <span class="c-str">'/conexion.php'</span>;
+
+<span class="c-fun">iniciar_sesion</span>();
+<span class="c-com">// Si ya entró, el formulario no hace falta</span>
+<span class="c-fun">if</span> (<span class="c-fun">usuario_actual</span>() !== <span class="c-num">null</span>) {
+    <span class="c-fun">redirigir</span>(<span class="c-str">'index.php'</span>);
+}
+
+<span class="c-atr">$usuario</span> = <span class="c-str">''</span>;
+<span class="c-atr">$error</span> = <span class="c-num">null</span>;
+
+<span class="c-fun">if</span> (<span class="c-atr">$_SERVER</span>[<span class="c-str">'REQUEST_METHOD'</span>] === <span class="c-str">'POST'</span>) {
+    <span class="c-fun">verificar_csrf</span>();
+    <span class="c-atr">$usuario</span> = <span class="c-fun">limpiar</span>(<span class="c-atr">$_POST</span>[<span class="c-str">'usuario'</span>] ?? <span class="c-str">''</span>);
+    <span class="c-com">// La contraseña no pasa por limpiar(): un espacio puede ser parte de ella</span>
+    <span class="c-atr">$clave</span> = <span class="c-fun">is_string</span>(<span class="c-atr">$_POST</span>[<span class="c-str">'clave'</span>] ?? <span class="c-num">null</span>) ? <span class="c-atr">$_POST</span>[<span class="c-str">'clave'</span>] : <span class="c-str">''</span>;
+
+    <span class="c-com">// Se busca al usuario con una consulta preparada; se trae el hash, nunca una contraseña</span>
+    <span class="c-atr">$stmt</span> = <span class="c-fun">conectar</span>()-&gt;<span class="c-fun">prepare</span>(<span class="c-str">'SELECT id, usuario, password_hash, rol FROM usuarios WHERE usuario = :usuario'</span>);
+    <span class="c-atr">$stmt</span>-&gt;<span class="c-fun">execute</span>([<span class="c-str">'usuario'</span> =&gt; <span class="c-atr">$usuario</span>]);
+    <span class="c-atr">$fila</span> = <span class="c-atr">$stmt</span>-&gt;<span class="c-fun">fetch</span>();
+
+    <span class="c-com">// password_verify(): calcula el hash de lo que se escribió, con la sal guardada, y lo compara</span>
+    <span class="c-fun">if</span> (<span class="c-atr">$fila</span> !== <span class="c-num">false</span> &amp;&amp; <span class="c-fun">password_verify</span>(<span class="c-atr">$clave</span>, <span class="c-atr">$fila</span>[<span class="c-str">'password_hash'</span>])) {
+        <span class="c-com">// Id de sesión nuevo al entrar: el que se tenía antes del login deja de servir</span>
+        <span class="c-fun">session_regenerate_id</span>(<span class="c-num">true</span>);
+        <span class="c-com">// En la sesión va lo justo para saber quién es y qué puede hacer</span>
+        <span class="c-atr">$_SESSION</span>[<span class="c-str">'usuario'</span>] = [
+            <span class="c-str">'id'</span>      =&gt; <span class="c-atr">$fila</span>[<span class="c-str">'id'</span>],
+            <span class="c-str">'usuario'</span> =&gt; <span class="c-atr">$fila</span>[<span class="c-str">'usuario'</span>],
+            <span class="c-str">'rol'</span>     =&gt; <span class="c-atr">$fila</span>[<span class="c-str">'rol'</span>],
+        ];
+        <span class="c-fun">redirigir</span>(<span class="c-str">'index.php'</span>);
+    }
+    <span class="c-com">// El mismo mensaje si el usuario no existe o si la contraseña está mal: no se dan pistas</span>
+    <span class="c-atr">$error</span> = <span class="c-str">'Usuario o contraseña incorrectos.'</span>;
+}</code></pre>
+      </figure>
+    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">login.php · el formulario</span></figcaption>
+        <pre tabindex="0" aria-label="El formulario de login"><code><span class="c-etq">&lt;form</span> <span class="c-atr">class</span>=<span class="c-str">"tarjeta formulario"</span> <span class="c-atr">action</span>=<span class="c-str">"login.php"</span> <span class="c-atr">method</span>=<span class="c-str">"post"</span><span class="c-etq">&gt;</span>
+    <span class="c-etq">&lt;?=</span> <span class="c-fun">campo_csrf</span>() <span class="c-etq">?&gt;</span>
+    <span class="c-etq">&lt;div</span> <span class="c-atr">class</span>=<span class="c-str">"campo"</span><span class="c-etq">&gt;</span>
+        <span class="c-etq">&lt;label</span> <span class="c-atr">for</span>=<span class="c-str">"usuario"</span><span class="c-etq">&gt;</span>Usuario<span class="c-etq">&lt;/label</span><span class="c-etq">&gt;</span>
+        <span class="c-com">&lt;!-- autocomplete: el navegador puede ofrecer el usuario guardado --&gt;</span>
+        <span class="c-etq">&lt;input</span> <span class="c-atr">id</span>=<span class="c-str">"usuario"</span> <span class="c-atr">name</span>=<span class="c-str">"usuario"</span> <span class="c-atr">type</span>=<span class="c-str">"text"</span> <span class="c-atr">maxlength</span>=<span class="c-str">"50"</span> <span class="c-atr">autocomplete</span>=<span class="c-str">"username"</span>
+               <span class="c-atr">value</span>=<span class="c-str">"</span><span class="c-etq">&lt;?=</span> <span class="c-fun">e</span>(<span class="c-atr">$usuario</span>) <span class="c-etq">?&gt;</span><span class="c-str">"</span> <span class="c-atr">required</span><span class="c-etq">&gt;</span>
+    <span class="c-etq">&lt;/div</span><span class="c-etq">&gt;</span>
+    <span class="c-etq">&lt;div</span> <span class="c-atr">class</span>=<span class="c-str">"campo"</span><span class="c-etq">&gt;</span>
+        <span class="c-etq">&lt;label</span> <span class="c-atr">for</span>=<span class="c-str">"clave"</span><span class="c-etq">&gt;</span>Contraseña<span class="c-etq">&lt;/label</span><span class="c-etq">&gt;</span>
+        <span class="c-com">&lt;!-- type="password": se ven puntos; la contraseña nunca vuelve a mostrarse en el value --&gt;</span>
+        <span class="c-etq">&lt;input</span> <span class="c-atr">id</span>=<span class="c-str">"clave"</span> <span class="c-atr">name</span>=<span class="c-str">"clave"</span> <span class="c-atr">type</span>=<span class="c-str">"password"</span> <span class="c-atr">autocomplete</span>=<span class="c-str">"current-password"</span> <span class="c-atr">required</span><span class="c-etq">&gt;</span>
+    <span class="c-etq">&lt;/div</span><span class="c-etq">&gt;</span>
+    <span class="c-etq">&lt;div</span> <span class="c-atr">class</span>=<span class="c-str">"botones"</span><span class="c-etq">&gt;</span>
+        <span class="c-etq">&lt;button</span> <span class="c-atr">class</span>=<span class="c-str">"boton"</span> <span class="c-atr">type</span>=<span class="c-str">"submit"</span><span class="c-etq">&gt;</span>Entrar<span class="c-etq">&lt;/button</span><span class="c-etq">&gt;</span>
+    <span class="c-etq">&lt;/div</span><span class="c-etq">&gt;</span>
+<span class="c-etq">&lt;/form</span><span class="c-etq">&gt;</span></code></pre>
+      </figure>
+    <div class="par">
+      <div class="verif">    <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Lo que pasa en cada caso</caption>
+            <thead><tr><th scope="col">Se envía</th><th scope="col">Respuesta</th></tr></thead>
+            <tbody>
+              <tr class="clave"><th scope="row">usuario y contraseña correctos</th><td><strong>302</strong> → <code>index.php</code>, con una cookie <code>PHPSESSID</code> nueva</td></tr>
+              <tr><th scope="row">contraseña equivocada</th><td>200 · «Usuario o contraseña incorrectos.»</td></tr>
+              <tr><th scope="row">un usuario que no existe</th><td>200 · el <strong>mismo</strong> mensaje</td></tr>
+              <tr><th scope="row">el POST sin el token</th><td><strong>403</strong></td></tr>
+              <tr><th scope="row">entrar a <code>login.php</code> con la sesión abierta</th><td>302 → <code>index.php</code></td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      <div class="verif">    <div class="nota">
+          <h3>¿Por qué el mismo mensaje?</h3>
+          <p>Si el sistema dijera «ese usuario no existe», cualquiera podría averiguar qué usuarios hay probando nombres. Con un solo mensaje, quien prueba no sabe si acertó el usuario.</p>
+        </div>
+    <div class="aviso">
+      <span class="aviso__ico" aria-hidden="true">!</span>
+      <div><h3>Fuerza bruta</h3><p>Probar miles de contraseñas. bcrypt hace lento cada intento, pero un sistema en producción además <strong>limita los intentos</strong> (un contador por usuario o por IP, y una espera) y pide contraseñas largas.</p></div>
+    </div></div>
+    </div>
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“En el login busco al usuario con una consulta preparada y comparo con password_verify, que calcula el hash de lo que se escribió con la misma sal. Si coincide, regenero el id de sesión y guardo el usuario y su rol. Si no, muestro siempre el mismo mensaje, para no confirmar qué usuarios existen.”</p>
+    </aside>
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> <code>password_verify($clave, $hash)</code> · mismo mensaje para todo error · id nuevo al entrar.</p>
+    </aside>
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">50</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 51 =================== -->
+  <article class="lamina" id="pag-51" aria-labelledby="t51">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 5</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t51"><span class="tit__num">51.</span> Proteger cada página: exigir_login() y salir</h2>
+      <p class="tit__sub">Una línea al principio de cada página</p>
+    </div>
+    <div class="par">
+      <div class="verif">    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">funciones.php · usuario_actual() y exigir_login()</span></figcaption>
+        <pre tabindex="0" aria-label="Las funciones usuario_actual y exigir_login"><code><span class="c-com">// usuario_actual(): el usuario que entró (id, usuario y rol) o null si nadie entró</span>
+<span class="c-fun">function</span> <span class="c-fun">usuario_actual</span>(): ?<span class="c-num">array</span>
+{
+    <span class="c-fun">iniciar_sesion</span>();
+    <span class="c-fun">return</span> <span class="c-atr">$_SESSION</span>[<span class="c-str">'usuario'</span>] ?? <span class="c-num">null</span>;
+}
+
+<span class="c-com">// exigir_login(): va al principio de cada página protegida</span>
+<span class="c-com">// Si nadie entró, manda al login y corta el script</span>
+<span class="c-fun">function</span> <span class="c-fun">exigir_login</span>(): <span class="c-num">void</span>
+{
+    <span class="c-fun">if</span> (<span class="c-fun">usuario_actual</span>() === <span class="c-num">null</span>) {
+        <span class="c-fun">redirigir</span>(<span class="c-str">'login.php'</span>);
+    }
+}</code></pre>
+      </figure>
+    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">index.php · arriba de todo</span></figcaption>
+        <pre tabindex="0" aria-label="El principio de index.php con exigir_login"><code><span class="c-fun">require</span> <span class="c-num">__DIR__</span> . <span class="c-str">'/funciones.php'</span>;
+<span class="c-fun">require</span> <span class="c-num">__DIR__</span> . <span class="c-str">'/conexion.php'</span>;
+
+<span class="c-com">// Sin login, al login: va antes de tocar la base</span>
+<span class="c-fun">exigir_login</span>();
+<span class="c-atr">$pdo</span> = <span class="c-fun">conectar</span>();</code></pre>
+      </figure></div>
+      <div class="verif">    <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Qué pide cada página</caption>
+            <thead><tr><th scope="col">Página</th><th scope="col">Control</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code class="cod-ruta">index.php</code> · <code class="cod-ruta">alta.php</code> · <code class="cod-ruta">editar.php</code></th><td><code>exigir_login()</code></td></tr>
+              <tr><th scope="row"><code class="cod-ruta">materias.php</code> · <code class="cod-ruta">exportar.php</code></th><td><code>exigir_login()</code></td></tr>
+              <tr class="clave"><th scope="row"><code class="cod-ruta">baja.php</code></th><td><code>exigir_admin()</code></td></tr>
+              <tr><th scope="row"><code class="cod-ruta">login.php</code></th><td>pública: es la puerta</td></tr>
+              <tr><th scope="row"><code class="cod-ruta">logout.php</code></th><td>solo POST con token</td></tr>
+              <tr><th scope="row"><code class="cod-ruta">crear_usuario.php</code></th><td>solo en la terminal (<code>PHP_SAPI</code>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+    <div class="nota">
+          <h3>¿Por qué otra vez <code>exit</code>?</h3>
+          <p><code>exigir_login()</code> usa <code>redirigir()</code>, que termina con <code>exit</code>. Sin eso, el navegador iría al login, pero el resto del script se ejecutaría igual y el HTML del listado <strong>viajaría en la respuesta</strong>: con <code>curl</code> se vería entero.</p>
+        </div></div>
+    </div>
+    <div class="par">
+      <div class="verif">    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">logout.php</span></figcaption>
+        <pre tabindex="0" aria-label="logout.php, comentado"><code><span class="c-etq">&lt;?php</span>
+<span class="c-com">// logout.php: salir del sistema (solo con un formulario POST)</span>
+<span class="c-fun">require</span> <span class="c-num">__DIR__</span> . <span class="c-str">'/funciones.php'</span>;
+
+<span class="c-fun">iniciar_sesion</span>();
+<span class="c-com">// Un enlace o una imagen de otra página no pueden cerrar la sesión: hace falta un POST</span>
+<span class="c-fun">if</span> (<span class="c-atr">$_SERVER</span>[<span class="c-str">'REQUEST_METHOD'</span>] !== <span class="c-str">'POST'</span>) {
+    <span class="c-fun">redirigir</span>(<span class="c-str">'index.php'</span>);
+}
+<span class="c-fun">verificar_csrf</span>();
+
+<span class="c-com">// 1) Vaciar los datos de la sesión</span>
+<span class="c-atr">$_SESSION</span> = [];
+<span class="c-com">// 2) Borrar la cookie del navegador: la misma cookie, con una fecha de vencimiento ya pasada</span>
+<span class="c-atr">$p</span> = <span class="c-fun">session_get_cookie_params</span>();
+<span class="c-fun">setcookie</span>(<span class="c-fun">session_name</span>(), <span class="c-str">''</span>, [
+    <span class="c-str">'expires'</span>  =&gt; <span class="c-fun">time</span>() - <span class="c-num">3600</span>,
+    <span class="c-str">'path'</span>     =&gt; <span class="c-atr">$p</span>[<span class="c-str">'path'</span>],
+    <span class="c-str">'httponly'</span> =&gt; <span class="c-atr">$p</span>[<span class="c-str">'httponly'</span>],
+    <span class="c-str">'samesite'</span> =&gt; <span class="c-atr">$p</span>[<span class="c-str">'samesite'</span>],
+    <span class="c-str">'secure'</span>   =&gt; <span class="c-atr">$p</span>[<span class="c-str">'secure'</span>],
+]);
+<span class="c-com">// 3) Borrar el archivo de la sesión en el servidor</span>
+<span class="c-fun">session_destroy</span>();
+
+<span class="c-fun">redirigir</span>(<span class="c-str">'login.php?salio=1'</span>);</code></pre>
+      </figure></div>
+      <div class="verif">    <figure class="terminal">
+          <figcaption><span class="terminal__titulo">gestion-srv · sin sesión</span></figcaption>
+          <pre tabindex="0" aria-label="gestion-srv · sin sesión"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/gestion$ </span>for u in index.php alta.php "editar.php?id=3" "baja.php?id=7"; do</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">&gt; </span>  curl -s -o /dev/null -w "$u: %{http_code} -&gt; %{redirect_url}\n" "http://localhost/gestion/$u"</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">&gt; </span>done</span>
+<span class="t-ok">index.php: 302 -&gt; http://localhost/gestion/login.php</span>
+<span class="t-ok">alta.php: 302 -&gt; http://localhost/gestion/login.php</span>
+<span class="t-ok">editar.php?id=3: 302 -&gt; http://localhost/gestion/login.php</span>
+<span class="t-ok">baja.php?id=7: 302 -&gt; http://localhost/gestion/login.php</span></code></pre>
+          <p class="terminal__nota">Salida real. Al salir, la cookie vuelve como <code>PHPSESSID=deleted</code> con fecha de 1970: el navegador la borra.</p>
+        </figure>
+    <div class="nota">
+          <h3>Salir son tres pasos</h3>
+          <p>Vaciar <code>$_SESSION</code>, mandar la cookie <strong>vencida</strong> para que el navegador la borre y <code>session_destroy()</code> para borrar el archivo del servidor. Es un formulario POST con token: un enlace podría dispararlo una imagen de otra página.</p>
+        </div></div>
+    </div>
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Cada página protegida empieza con exigir_login: si en la sesión no hay usuario, redirige al login y corta con exit. Así no hay que acordarse de nada más en cada página. Para salir vacío la sesión, vence la cookie y borro el archivo del servidor, y lo hago por POST con token.”</p>
+    </aside>
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> primera línea de cada página: <code>exigir_login()</code> · salir = vaciar, vencer la cookie, destruir.</p>
+    </aside>
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">51</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 52 =================== -->
+  <article class="lamina" id="pag-52" aria-labelledby="t52">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 5</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t52"><span class="tit__num">52.</span> Roles: admin y operador</h2>
+      <p class="tit__sub">Autenticar es saber quién sos; autorizar, qué podés hacer</p>
+    </div>
+    <div class="par">
+      <div class="verif">    <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Los dos roles</caption>
+            <thead><tr><th scope="col">Rol</th><th scope="col">Puede</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>operador</code></th><td>ver docentes, cargar y modificar, ver docentes por materia y exportar</td></tr>
+              <tr class="clave"><th scope="row"><code>admin</code></th><td>todo lo anterior y además <strong>dar de baja</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">index.php · el enlace de baja</span></figcaption>
+        <pre tabindex="0" aria-label="El enlace de baja solo para el admin"><code>                        <span class="c-com">&lt;!-- la baja solo le aparece al admin (y baja.php también lo controla) --&gt;</span>
+                        <span class="c-etq">&lt;?php</span> <span class="c-fun">if</span> (<span class="c-fun">es_admin</span>()): <span class="c-etq">?&gt;</span>
+                            <span class="c-etq">&lt;a</span> <span class="c-atr">class</span>=<span class="c-str">"peligro"</span> <span class="c-atr">href</span>=<span class="c-str">"baja.php?id=</span><span class="c-etq">&lt;?=</span> <span class="c-atr">$d</span>[<span class="c-str">'id'</span>] <span class="c-etq">?&gt;</span><span class="c-str">"</span><span class="c-etq">&gt;</span>Baja<span class="c-etq">&lt;/a</span><span class="c-etq">&gt;</span>
+                        <span class="c-etq">&lt;?php</span> <span class="c-fun">endif</span>; <span class="c-etq">?&gt;</span></code></pre>
+      </figure></div>
+      <div class="verif">    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">funciones.php · es_admin() y exigir_admin()</span></figcaption>
+        <pre tabindex="0" aria-label="Las funciones es_admin y exigir_admin"><code><span class="c-com">// es_admin(): true si el usuario que entró tiene el rol admin</span>
+<span class="c-fun">function</span> <span class="c-fun">es_admin</span>(): <span class="c-num">bool</span>
+{
+    <span class="c-fun">return</span> (<span class="c-fun">usuario_actual</span>()[<span class="c-str">'rol'</span>] ?? <span class="c-str">''</span>) === <span class="c-str">'admin'</span>;
+}
+
+<span class="c-com">// exigir_admin(): para lo que solo puede hacer el admin (la baja)</span>
+<span class="c-fun">function</span> <span class="c-fun">exigir_admin</span>(): <span class="c-num">void</span>
+{
+    <span class="c-fun">exigir_login</span>();
+    <span class="c-fun">if</span> (!<span class="c-fun">es_admin</span>()) {
+        <span class="c-com">// 403 = entraste, pero no tenés permiso para esto</span>
+        <span class="c-fun">pagina_error</span>(<span class="c-num">403</span>, <span class="c-str">'Esta acción es solo para administradores.'</span>);
+    }
+}</code></pre>
+      </figure>
+    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">baja.php · arriba</span></figcaption>
+        <pre tabindex="0" aria-label="exigir_admin en baja.php"><code><span class="c-com">// La baja es solo para el admin: sin login, al login; con otro rol, 403</span>
+<span class="c-fun">exigir_admin</span>();</code></pre>
+      </figure></div>
+    </div>
+    <figure class="sim-marco roles d5-sim" data-roles aria-labelledby="roles-t">
+      <div class="sim-marco__cab">
+        <span class="sim-etq sim-etq--red">Simulador</span>
+        <h3 id="roles-t">Qué ve y qué puede cada rol</h3>
+      </div>
+      <div class="selector selector--envolver no-imprimir" role="group" aria-label="Quién usa el sistema"><button type="button" data-rol="0" aria-pressed="false">Sin sesión</button><button type="button" data-rol="1" aria-pressed="true">operador1 · operador</button><button type="button" data-rol="2" aria-pressed="false">admin · admin</button></div>
+      <div class="d5-viva roles__juego">
+        <div class="roles__app" data-roles-app aria-live="polite"></div>
+        <div class="tabla-scroll"><table class="tabla roles__tabla" data-roles-tabla><caption class="sr-only">Qué responde cada página</caption></table></div>
+        <p class="paso__exp" data-roles-exp></p>
+      </div>
+      <div class="d5-fija tabla-scroll">
+        <table class="tabla roles__tabla">
+          <caption>Qué responde cada pedido, según quién lo hace</caption>
+          <thead><tr><th scope="col">Pedido</th><th scope="col">Sin sesión</th><th scope="col">operador</th><th scope="col">admin</th></tr></thead>
+          <tbody><tr><th scope="row"><code>GET index.php</code></th><td>302 → login.php</td><td>200 · listado sin «Baja»</td><td>200 · listado con «Baja»</td></tr><tr><th scope="row"><code>GET materias.php</code></th><td>302 → login.php</td><td>200 · docentes por materia</td><td>200 · docentes por materia</td></tr><tr><th scope="row"><code>GET exportar.php</code></th><td>302 → login.php</td><td>200 · archivo CSV</td><td>200 · archivo CSV</td></tr><tr><th scope="row"><code>POST alta.php (con token)</code></th><td>302 → login.php</td><td>302 → index.php?ok=alta</td><td>302 → index.php?ok=alta</td></tr><tr><th scope="row"><code>GET baja.php?id=7</code></th><td>302 → login.php</td><td>403 · «Esta acción es solo para administradores.»</td><td>200 · confirmación</td></tr><tr><th scope="row"><code>POST baja.php?id=7 (con token)</code></th><td>302 → login.php</td><td>403 · no se borra</td><td>302 → index.php?ok=baja</td></tr></tbody>
+        </table>
+      </div>
+      <p class="sim-nota">Las respuestas son las que dio el sistema probado con <code>curl</code>, con un usuario de cada rol.</p>
+    </figure>
+    <div class="par">
+    <div class="aviso">
+      <span class="aviso__ico" aria-hidden="true">!</span>
+      <div><h3>Esconder el botón no alcanza</h3><p>Que el operador no vea «Baja» es comodidad, no seguridad: cualquiera puede escribir <code>baja.php?id=7</code> en la barra o mandar un POST con <code>curl</code>. El control de verdad es <code>exigir_admin()</code> en <code class="cod-ruta">baja.php</code>, del lado del servidor.</p></div>
+    </div>
+      <div class="verif">    <div class="nota">
+          <h3>302, 403 y 404</h3>
+          <p><strong>302</strong> al login: no entraste. <strong>403</strong>: entraste, pero no tenés permiso. <strong>404</strong>: eso no existe. Cada uno le dice algo distinto al usuario.</p>
+        </div>
+    <div class="nota">
+          <h3>El rol vive en la sesión</h3>
+          <p>Se lee de la base <strong>al entrar</strong> y queda en <code>$_SESSION</code>. Si se cambia el rol en la tabla, vale desde el próximo login.</p>
+        </div></div>
+    </div>
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Tengo dos roles: el operador consulta, carga y modifica; el administrador además da de baja. En la vista escondo el botón de baja al operador, pero el control real está en el servidor: baja.php llama a exigir_admin y, si el rol no es admin, responde 403 aunque escriban la URL a mano.”</p>
+    </aside>
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> el permiso se controla en el <strong>servidor</strong>, en cada página · la vista solo acompaña.</p>
+    </aside>
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">52</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 53 =================== -->
+  <article class="lamina" id="pag-53" aria-labelledby="t53">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 5</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t53"><span class="tit__num">53.</span> Token CSRF: que el formulario sea nuestro</h2>
+      <p class="tit__sub">La baja que borró un curl</p>
+    </div>
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-escudo"/></svg>
+      <p><strong>CSRF</strong> (<em>Cross-Site Request Forgery</em>, falsificación de pedidos entre sitios): otra página hace que <strong>tu navegador</strong>, con tu sesión abierta, mande un POST al sistema. La defensa es un <strong>token</strong>: un texto secreto y al azar, guardado en la sesión, que va oculto en cada formulario. Un POST que no lo trae, o lo trae distinto, se rechaza con 403.</p>
+    </div>
+    <div class="par">
+      <div class="verif">    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">funciones.php · el token</span></figcaption>
+        <pre tabindex="0" aria-label="Las funciones token_csrf, campo_csrf y verificar_csrf"><code><span class="c-com">// token_csrf(): el token secreto de esta sesión; se crea la primera vez que se pide</span>
+<span class="c-fun">function</span> <span class="c-fun">token_csrf</span>(): <span class="c-num">string</span>
+{
+    <span class="c-fun">iniciar_sesion</span>();
+    <span class="c-fun">if</span> (<span class="c-fun">empty</span>(<span class="c-atr">$_SESSION</span>[<span class="c-str">'csrf'</span>])) {
+        <span class="c-com">// random_bytes(32): 32 bytes al azar, imposibles de adivinar; bin2hex los escribe con 64 caracteres</span>
+        <span class="c-atr">$_SESSION</span>[<span class="c-str">'csrf'</span>] = <span class="c-fun">bin2hex</span>(<span class="c-fun">random_bytes</span>(<span class="c-num">32</span>));
+    }
+    <span class="c-fun">return</span> <span class="c-atr">$_SESSION</span>[<span class="c-str">'csrf'</span>];
+}
+
+<span class="c-com">// campo_csrf(): el campo oculto con el token, para poner dentro de cada formulario POST</span>
+<span class="c-fun">function</span> <span class="c-fun">campo_csrf</span>(): <span class="c-num">string</span>
+{
+    <span class="c-fun">return</span> <span class="c-str">'&lt;input type="hidden" name="csrf" value="'</span> . <span class="c-fun">e</span>(<span class="c-fun">token_csrf</span>()) . <span class="c-str">'"&gt;'</span>;
+}
+
+<span class="c-com">// verificar_csrf(): va primero en cada POST; si el token no vino o no coincide, corta con 403</span>
+<span class="c-fun">function</span> <span class="c-fun">verificar_csrf</span>(): <span class="c-num">void</span>
+{
+    <span class="c-fun">iniciar_sesion</span>();
+    <span class="c-atr">$enviado</span> = <span class="c-fun">limpiar</span>(<span class="c-atr">$_POST</span>[<span class="c-str">'csrf'</span>] ?? <span class="c-str">''</span>);
+    <span class="c-com">// hash_equals(): compara los dos textos tardando siempre lo mismo (no da pistas)</span>
+    <span class="c-fun">if</span> (<span class="c-fun">empty</span>(<span class="c-atr">$_SESSION</span>[<span class="c-str">'csrf'</span>]) || !<span class="c-fun">hash_equals</span>(<span class="c-atr">$_SESSION</span>[<span class="c-str">'csrf'</span>], <span class="c-atr">$enviado</span>)) {
+        <span class="c-fun">pagina_error</span>(<span class="c-num">403</span>, <span class="c-str">'El formulario no es válido o venció. Volvé a la página y probá otra vez.'</span>);
+    }
+}</code></pre>
+      </figure></div>
+      <div class="verif">    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">includes/form_docente.php · el campo oculto</span></figcaption>
+        <pre tabindex="0" aria-label="El campo oculto con el token en el formulario"><code><span class="c-etq">&lt;form</span> <span class="c-atr">class</span>=<span class="c-str">"tarjeta formulario"</span> <span class="c-atr">action</span>=<span class="c-str">"</span><span class="c-etq">&lt;?=</span> <span class="c-fun">e</span>(<span class="c-atr">$accion</span>) <span class="c-etq">?&gt;</span><span class="c-str">"</span> <span class="c-atr">method</span>=<span class="c-str">"post"</span> <span class="c-atr">novalidate</span><span class="c-etq">&gt;</span>
+    <span class="c-com">&lt;!-- campo oculto con el token CSRF: sin él, el POST se rechaza con 403 --&gt;</span>
+    <span class="c-etq">&lt;?=</span> <span class="c-fun">campo_csrf</span>() <span class="c-etq">?&gt;</span></code></pre>
+      </figure>
+    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">baja.php · lo primero del POST</span></figcaption>
+        <pre tabindex="0" aria-label="verificar_csrf al principio del POST de la baja"><code><span class="c-fun">if</span> (<span class="c-atr">$_SERVER</span>[<span class="c-str">'REQUEST_METHOD'</span>] === <span class="c-str">'POST'</span>) {
+    <span class="c-com">// El token prueba que el POST salió de nuestro formulario (un curl o una página ajena no lo tienen)</span>
+    <span class="c-fun">verificar_csrf</span>();
+    <span class="c-com">// … recién ahí, el DELETE</span></code></pre>
+      </figure></div>
+    </div>
+    <figure class="terminal terminal--ancha">
+          <figcaption><span class="terminal__titulo">gestion-srv · con sesión de admin y sin token (salida esperada)</span></figcaption>
+          <pre tabindex="0" aria-label="gestion-srv · con sesión de admin y sin token (salida esperada)"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/gestion$ </span>curl -s -b c.txt -o /dev/null -w "%{http_code}\n" -X POST "http://localhost/gestion/baja.php?id=7"</span>
+<span class="t-ok">403</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/gestion$ </span>curl -s -b c.txt -o /dev/null -w "%{http_code}\n" -d "csrf=1234" "http://localhost/gestion/baja.php?id=7"</span>
+<span class="t-ok">403</span></code></pre>
+          <p class="terminal__nota"><code>c.txt</code>: la cookie de una sesión de admin abierta con <code>curl -c c.txt</code> (guarda las cookies) y <code>-b c.txt</code> (las manda).</p>
+        </figure>
+    <figure class="sim-marco csrf d5-sim" data-csrf aria-labelledby="csrf-t">
+      <div class="sim-marco__cab">
+        <span class="sim-etq sim-etq--red">Simulador</span>
+        <h3 id="csrf-t">Un POST a la baja, con y sin token</h3>
+      </div>
+      <div class="selector selector--envolver no-imprimir" role="group" aria-label="Quién manda el POST"><button type="button" data-csrf-caso="0" aria-pressed="false">Nuestro formulario</button><button type="button" data-csrf-caso="1" aria-pressed="true">curl sin nada (Día 4)</button><button type="button" data-csrf-caso="2" aria-pressed="false">curl con una sesión, sin token</button><button type="button" data-csrf-caso="3" aria-pressed="false">Una página de otro sitio</button><button type="button" data-csrf-caso="4" aria-pressed="false">Un token inventado</button><button type="button" data-csrf-caso="5" aria-pressed="false">El operador, con su token</button></div>
+      <div class="d5-viva csrf__juego">
+        <div class="paso__caja"><b>El pedido</b><pre class="csrf__pedido" data-csrf-pedido></pre></div>
+        <div class="g2">
+          <div class="csrf__lado csrf__lado--d4"><b>Día 4 · sin login ni token</b><p class="csrf__cod" data-csrf-d4c></p><p data-csrf-d4></p></div>
+          <div class="csrf__lado csrf__lado--d5"><b>Día 5 · login, rol y token</b><p class="csrf__cod" data-csrf-d5c></p><p data-csrf-d5></p></div>
+        </div>
+        <p class="paso__exp" data-csrf-exp aria-live="polite"></p>
+      </div>
+      <div class="d5-fija tabla-scroll">
+        <table class="tabla">
+          <caption>POST a baja.php: el mismo pedido, en los dos sistemas</caption>
+          <thead><tr><th scope="col">Quién lo manda</th><th scope="col">Día 4</th><th scope="col">Día 5</th></tr></thead>
+          <tbody><tr><th scope="row">Nuestro formulario</th><td>302 · borra al docente</td><td>302 → index.php?ok=baja · borra al docente</td></tr><tr><th scope="row">curl sin nada (Día 4)</th><td>302 · borró a «Prueba, Curl»</td><td>302 → login.php · no borra: nadie entró</td></tr><tr><th scope="row">curl con una sesión, sin token</th><td>302 · borra</td><td>403 · «El formulario no es válido o venció…»</td></tr><tr><th scope="row">Una página de otro sitio</th><td>302 · borra sin que el admin se entere</td><td>302 → login.php · no borra: la cookie no viaja</td></tr><tr><th scope="row">Un token inventado</th><td>302 · borra</td><td>403 · hash_equals() da false</td></tr><tr><th scope="row">El operador, con su token</th><td>302 · borra</td><td>403 · «Esta acción es solo para administradores.»</td></tr></tbody>
+        </table>
+      </div>
+      <p class="sim-nota">El caso «curl sin nada» del Día 4 es la salida real del laboratorio; los del Día 5 son los del sistema probado.</p>
+    </figure>
+    <div class="par par--igual">
+    <div class="nota">
+          <h3><code>SameSite=Lax</code>, la primera barrera</h3>
+          <p>Los navegadores actuales no mandan una cookie <code>Lax</code> en un POST que viene de <strong>otro sitio</strong>: la página atacante llega sin sesión. Pero depende del navegador. El token no: lo controla el servidor.</p>
+        </div>
+    <div class="nota">
+          <h3>Dónde va el token</h3>
+          <p>En <strong>todo POST</strong>: login, alta, modificación, baja y salir. Los GET no cambian datos y no lo llevan; por eso nunca se borra ni se guarda con un enlace. El token dura lo que la sesión.</p>
+        </div>
+    </div>
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“La confirmación de la baja no era seguridad: un curl borró sin pasar por ella. Ahora cada formulario POST lleva un token secreto y al azar que está guardado en la sesión, y lo primero que hace cada POST es compararlo con hash_equals. Un pedido armado afuera, o desde otra página, no conoce el token y recibe 403.”</p>
+    </aside>
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> todo POST lleva el <strong>token</strong> de la sesión · sin token o con otro, <strong>403</strong>.</p>
+    </aside>
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">53</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 54 =================== -->
+  <article class="lamina" id="pag-54" aria-labelledby="t54">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 5</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t54"><span class="tit__num">54.</span> Repaso: XSS e inyección SQL</h2>
+      <p class="tit__sub">Las defensas de los Días 3 y 4, ahora con login</p>
+    </div>
+    <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Cada ataque y su defensa en el sistema</caption>
+            <thead><tr><th scope="col">Ataque</th><th scope="col">Qué intenta</th><th scope="col">Defensa</th><th scope="col">Dónde</th></tr></thead>
+            <tbody>
+              <tr class="clave"><th scope="row">XSS</th><td>meter HTML o <code>&lt;script&gt;</code> en un dato que después se muestra</td><td><code>e()</code> (<code>htmlspecialchars</code>) al mostrar · cookie <code>HttpOnly</code></td><td>cada <code>&lt;?= ?&gt;</code> de las vistas</td></tr>
+              <tr class="clave"><th scope="row">Inyección SQL</th><td>que un dato cambie la consulta</td><td><code>prepare</code> + <code>execute</code> · lista blanca para <code>ORDER BY</code> · <code>app_gestion</code> sin <code>DROP</code></td><td>todas las consultas · <code>buscar_docentes_por_materia()</code></td></tr>
+              <tr><th scope="row">CSRF</th><td>que otra página use tu sesión para mandar un POST</td><td>token por sesión · <code>SameSite=Lax</code> · cambios solo por POST</td><td>cada formulario POST</td></tr>
+              <tr><th scope="row">Robo de sesión</th><td>usar la cookie de otro</td><td><code>HttpOnly</code> · <code>session_regenerate_id</code> · HTTPS en producción</td><td><code>iniciar_sesion()</code> · <code>login.php</code></td></tr>
+              <tr><th scope="row">Base robada</th><td>leer las contraseñas</td><td><code>password_hash</code> (bcrypt con sal)</td><td><code>crear_usuario.php</code></td></tr>
+              <tr><th scope="row">Entrar sin permiso</th><td>pedir una página directo por la URL</td><td><code>exigir_login()</code> · <code>exigir_admin()</code></td><td>arriba de cada página</td></tr>
+              <tr><th scope="row">Fórmulas en el CSV</th><td>que Excel ejecute <code>=…</code></td><td><code>celda_csv()</code></td><td><code class="cod-ruta">exportar.php</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+    <div class="par par--igual">
+    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">ejemplo · XSS</span></figcaption>
+        <pre tabindex="0" aria-label="Mostrar un dato con y sin e()"><code><span class="c-etq">&lt;?php</span>
+<span class="c-com">// ✗ sin escapar: si la materia trae &lt;script&gt;, el navegador lo ejecuta</span>
+<span class="c-fun">echo</span> <span class="c-str">'&lt;p&gt;Materia: '</span> . <span class="c-atr">$_GET</span>[<span class="c-str">'materia'</span>] . <span class="c-str">'&lt;/p&gt;'</span>;
+
+<span class="c-com">// ✓ con e(): &lt;script&gt; llega como texto, &amp;lt;script&amp;gt;</span>
+<span class="c-fun">echo</span> <span class="c-str">'&lt;p&gt;Materia: '</span> . <span class="c-fun">e</span>(<span class="c-atr">$_GET</span>[<span class="c-str">'materia'</span>] ?? <span class="c-str">''</span>) . <span class="c-str">'&lt;/p&gt;'</span>;</code></pre>
+      </figure>
+    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">ejemplo · inyección SQL</span></figcaption>
+        <pre tabindex="0" aria-label="Consulta armada a mano y preparada"><code><span class="c-etq">&lt;?php</span>
+<span class="c-com">// ✗ el dato pegado en el SQL</span>
+<span class="c-atr">$sql</span> = <span class="c-str">"SELECT * FROM docentes WHERE apellido = '</span><span class="c-atr">$apellido</span><span class="c-str">'"</span>;
+
+<span class="c-com">// ✓ el dato con marcador, aparte</span>
+<span class="c-atr">$stmt</span> = <span class="c-atr">$pdo</span>-&gt;<span class="c-fun">prepare</span>(<span class="c-str">'SELECT * FROM docentes WHERE apellido = :apellido'</span>);
+<span class="c-atr">$stmt</span>-&gt;<span class="c-fun">execute</span>([<span class="c-str">'apellido'</span> =&gt; <span class="c-atr">$apellido</span>]);</code></pre>
+      </figure>
+    </div>
+    <div class="par">
+      <div class="verif">    <figure class="terminal">
+          <figcaption><span class="terminal__titulo">probando el filtro con una sesión abierta (en la copia de prueba)</span></figcaption>
+          <pre tabindex="0" aria-label="probando el filtro con una sesión abierta (en la copia de prueba)"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/gestion$ </span>curl -s -b c.txt "http://localhost/gestion/materias.php?materia=%3Cscript%3Ealert(1)%3C/script%3E" | grep -c "&lt;script&gt;"</span>
+<span class="t-ok">0</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/gestion$ </span>curl -s -b c.txt "http://localhost/gestion/materias.php?materia=%27%20OR%201%3D1%20--%20" | grep -o "[0-9]* filas"</span>
+<span class="t-ok">13 filas</span></code></pre>
+          <p class="terminal__nota"><code>c.txt</code> tiene la cookie de una sesión abierta con <code>curl</code> (lámina 53). El <code>&lt;script&gt;</code> no aparece ni una vez y <code>' OR 1=1 -- </code> no es una materia de la lista: se muestran todas, como si no se hubiera filtrado.</p>
+        </figure></div>
+      <div class="verif">    <div class="nota">
+          <h3>XSS y la cookie</h3>
+          <p>Si un dato sin escapar dejara pasar un <code>&lt;script&gt;</code>, ese código podría leer <code>document.cookie</code> y mandar el <code>PHPSESSID</code> a otro servidor: con eso, alguien entra con tu sesión. Con <code>HttpOnly</code>, <code>document.cookie</code> no muestra esa cookie. Es la segunda capa: la primera sigue siendo <code>e()</code>.</p>
+        </div></div>
+    </div>
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Contra XSS escapo todo lo que muestro con htmlspecialchars, y la cookie de sesión es HttpOnly. Contra la inyección SQL uso consultas preparadas, y lo que no puede ir en un marcador, como el ORDER BY, sale de una lista blanca. Y aunque algo fallara, el usuario de la base no puede borrar tablas.”</p>
+    </aside>
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> lo que <strong>se muestra</strong> → <code>e()</code> · lo que <strong>va a la base</strong> → marcador · lo que <strong>elige</strong> SQL → lista blanca.</p>
+    </aside>
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">54</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 55 =================== -->
+  <article class="lamina" id="pag-55" aria-labelledby="t55">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 5</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t55"><span class="tit__num">55.</span> Docentes por materia: JOIN y filtro con lista blanca</h2>
+      <p class="tit__sub">El valor va con marcador; el ORDER BY sale de una lista fija</p>
+    </div>
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-tabla"/></svg>
+      <p>La tabla <code>inscripciones</code> del Día 2 une docentes con materias: cada fila guarda el <code>docente_id</code> y la materia, no el nombre. El <strong>JOIN</strong> trae apellido, nombre, DNI y email de cada docente. El filtro llega por GET (<code>materias.php?materia=Redes+I&amp;orden=apellido</code>) y pasa por una <strong>lista blanca</strong> antes de tocar el SQL.</p>
+    </div>
+    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">la consulta, con el filtro de Redes I</span></figcaption>
+        <pre tabindex="0" aria-label="SELECT con JOIN y filtro por materia"><code><span class="c-fun">SELECT</span> d.apellido, d.nombre, d.dni, d.email, i.cargo_materia
+<span class="c-fun">FROM</span> inscripciones <span class="c-fun">AS</span> i
+<span class="c-fun">JOIN</span> docentes <span class="c-fun">AS</span> d <span class="c-fun">ON</span> d.id = i.docente_id
+<span class="c-fun">WHERE</span> i.cargo_materia = <span class="c-atr">:materia</span>
+<span class="c-fun">ORDER</span> <span class="c-fun">BY</span> d.apellido, d.nombre, i.cargo_materia</code></pre>
+      </figure>
+    <figure class="terminal terminal--ancha">
+          <figcaption><span class="terminal__titulo">mysql&gt; · la misma consulta, con el valor puesto (salida esperada)</span></figcaption>
+          <pre tabindex="0" aria-label="Resultado del JOIN para Redes I"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">mysql&gt; </span>SELECT d.apellido, d.nombre, d.email, i.cargo_materia FROM inscripciones AS i JOIN docentes AS d ON d.id = i.docente_id WHERE i.cargo_materia = 'Redes I' ORDER BY d.apellido, d.nombre;</span>
++-----------+----------+---------------------+---------------+
+| apellido  | nombre   | email               | cargo_materia |
++-----------+----------+---------------------+---------------+
+| Fernández | Martín   | mfernandez@mail.com | Redes I       |
+| Gómez     | Laura    | lgomez@mail.com     | Redes I       |
+| Luna      | Ricardo  | rluna@mail.com      | Redes I       |
+| Medina    | Sofía    | smedina@mail.com    | Redes I       |
+| Ríos      | Carolina | crios@mail.com      | Redes I       |
++-----------+----------+---------------------+---------------+
+5 rows in set (0,00 sec)</code></pre>
+        </figure>
+    <div class="par">
+      <div class="verif">    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">funciones.php · el filtro y la consulta</span></figcaption>
+        <pre tabindex="0" aria-label="ORDENES, leer_filtro y buscar_docentes_por_materia"><code><span class="c-com">// Órdenes posibles del listado. En la URL viaja la clave; el SQL sale de acá (lista blanca)</span>
+<span class="c-fun">const</span> <span class="c-num">ORDENES</span> = [
+    <span class="c-str">'apellido'</span> =&gt; <span class="c-str">'d.apellido, d.nombre, i.cargo_materia'</span>,
+    <span class="c-str">'materia'</span>  =&gt; <span class="c-str">'i.cargo_materia, d.apellido, d.nombre'</span>,
+];
+
+<span class="c-com">// leer_filtro(): toma materia y orden de la URL y se queda solo con valores permitidos</span>
+<span class="c-fun">function</span> <span class="c-fun">leer_filtro</span>(<span class="c-num">array</span> <span class="c-atr">$origen</span>, <span class="c-num">array</span> <span class="c-atr">$materias</span>): <span class="c-num">array</span>
+{
+    <span class="c-atr">$materia</span> = <span class="c-fun">limpiar</span>(<span class="c-atr">$origen</span>[<span class="c-str">'materia'</span>] ?? <span class="c-str">''</span>);
+    <span class="c-atr">$orden</span>   = <span class="c-fun">limpiar</span>(<span class="c-atr">$origen</span>[<span class="c-str">'orden'</span>] ?? <span class="c-str">''</span>);
+    <span class="c-fun">return</span> [
+        <span class="c-com">// in_array(…, true): vale solo si es igual a una materia de la base; si no, '' (todas)</span>
+        <span class="c-str">'materia'</span> =&gt; <span class="c-fun">in_array</span>(<span class="c-atr">$materia</span>, <span class="c-atr">$materias</span>, <span class="c-num">true</span>) ? <span class="c-atr">$materia</span> : <span class="c-str">''</span>,
+        <span class="c-com">// array_key_exists: vale solo una clave de ORDENES; si no, por apellido</span>
+        <span class="c-str">'orden'</span>   =&gt; <span class="c-fun">array_key_exists</span>(<span class="c-atr">$orden</span>, <span class="c-num">ORDENES</span>) ? <span class="c-atr">$orden</span> : <span class="c-str">'apellido'</span>,
+    ];
+}
+
+<span class="c-com">// buscar_docentes_por_materia(): cada materia con los datos de su docente, ya filtrado y ordenado</span>
+<span class="c-fun">function</span> <span class="c-fun">buscar_docentes_por_materia</span>(<span class="c-num">PDO</span> <span class="c-atr">$pdo</span>, <span class="c-num">array</span> <span class="c-atr">$filtro</span>): <span class="c-num">array</span>
+{
+    <span class="c-com">// JOIN: la tabla inscripciones une docentes con materias (i.docente_id = d.id)</span>
+    <span class="c-atr">$sql</span> = <span class="c-str">'SELECT d.apellido, d.nombre, d.dni, d.email, i.cargo_materia
+            FROM inscripciones AS i
+            JOIN docentes AS d ON d.id = i.docente_id'</span>;
+    <span class="c-atr">$datos</span> = [];
+    <span class="c-fun">if</span> (<span class="c-atr">$filtro</span>[<span class="c-str">'materia'</span>] !== <span class="c-str">''</span>) {
+        <span class="c-com">// La materia ya pasó la lista blanca y además va con marcador</span>
+        <span class="c-atr">$sql</span> .= <span class="c-str">' WHERE i.cargo_materia = :materia'</span>;
+        <span class="c-atr">$datos</span>[<span class="c-str">'materia'</span>] = <span class="c-atr">$filtro</span>[<span class="c-str">'materia'</span>];
+    }
+    <span class="c-com">// ORDER BY no acepta marcadores: se agrega el SQL de la lista blanca, nunca lo de la URL</span>
+    <span class="c-atr">$sql</span> .= <span class="c-str">' ORDER BY '</span> . <span class="c-num">ORDENES</span>[<span class="c-atr">$filtro</span>[<span class="c-str">'orden'</span>]];
+
+    <span class="c-atr">$stmt</span> = <span class="c-atr">$pdo</span>-&gt;<span class="c-fun">prepare</span>(<span class="c-atr">$sql</span>);
+    <span class="c-atr">$stmt</span>-&gt;<span class="c-fun">execute</span>(<span class="c-atr">$datos</span>);
+    <span class="c-fun">return</span> <span class="c-atr">$stmt</span>-&gt;<span class="c-fun">fetchAll</span>();
+}</code></pre>
+      </figure></div>
+      <div class="verif">    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">materias.php · arriba</span></figcaption>
+        <pre tabindex="0" aria-label="El principio de materias.php"><code><span class="c-fun">exigir_login</span>();
+<span class="c-atr">$pdo</span> = <span class="c-fun">conectar</span>();
+
+<span class="c-com">// Las materias salen de la base: son la lista blanca del filtro</span>
+<span class="c-com">// FETCH_COLUMN: un array simple con la primera columna, ['Base de Datos', 'Programación I', …]</span>
+<span class="c-atr">$materias</span> = <span class="c-atr">$pdo</span>-&gt;<span class="c-fun">query</span>(<span class="c-str">'SELECT DISTINCT cargo_materia FROM inscripciones ORDER BY cargo_materia'</span>)
+                -&gt;<span class="c-fun">fetchAll</span>(<span class="c-num">PDO</span>::<span class="c-num">FETCH_COLUMN</span>);
+
+<span class="c-com">// El filtro llega por GET (materias.php?materia=Redes+I&amp;orden=apellido)</span>
+<span class="c-atr">$filtro</span> = <span class="c-fun">leer_filtro</span>(<span class="c-atr">$_GET</span>, <span class="c-atr">$materias</span>);
+<span class="c-atr">$filas</span> = <span class="c-fun">buscar_docentes_por_materia</span>(<span class="c-atr">$pdo</span>, <span class="c-atr">$filtro</span>);
+
+<span class="c-com">// El enlace de exportar lleva el mismo filtro; http_build_query arma y codifica la parte del ?</span>
+<span class="c-atr">$enlace_csv</span> = <span class="c-str">'exportar.php?'</span> . <span class="c-fun">http_build_query</span>(<span class="c-atr">$filtro</span>);</code></pre>
+      </figure>
+    <div class="nota">
+          <h3>Dos controles para la materia</h3>
+          <p>La materia pasa por la lista blanca (tiene que ser una de las que hay en la base) <strong>y</strong> va con marcador. La lista blanca evita filtros sin sentido; el marcador garantiza que, pase lo que pase, sea un valor. El <code>ORDER BY</code> no puede ir con marcador: ahí la lista blanca es la única defensa.</p>
+        </div>
+    <div class="nota">
+          <h3>¿Por qué Benítez aparece tres veces?</h3>
+          <p>Porque da tres materias: el JOIN devuelve <strong>una fila por cada par docente–materia</strong>. Con «Todas» son 13 filas para 7 docentes; Sosa y Quiroga no aparecen porque no tienen materias cargadas.</p>
+        </div></div>
+    </div>
+    <figure class="sim-marco lis d5-sim" data-listado aria-labelledby="lis-t">
+      <div class="sim-marco__cab">
+        <span class="sim-etq sim-etq--red">Simulador</span>
+        <h3 id="lis-t">El listado con JOIN y filtro</h3>
+      </div>
+      <div class="lis__controles d5-viva">
+        <label class="d5-etq">Materia<select data-lis-materia><option value="">Todas</option><option value="Base de Datos">Base de Datos</option><option value="Programación I">Programación I</option><option value="Redes I">Redes I</option><option value="Software II">Software II</option></select></label>
+        <label class="d5-etq">Ordenar por<select data-lis-orden><option value="apellido">Apellido</option><option value="materia">Materia</option></select></label>
+      </div>
+      <div class="atajos no-imprimir" aria-label="URL tocada a mano"><span class="atajos__etq">URL tocada a mano:</span><button type="button" data-lis-ata="0">Redes I</button><button type="button" data-lis-ata="1">?materia=Física</button><button type="button" data-lis-ata="2">?materia=' OR 1=1 -- </button><button type="button" data-lis-ata="3">?orden=dni DESC</button><button type="button" data-lis-ata="4">?orden=apellido; DROP TABLE docentes</button></div>
+      <div class="d5-viva lis__juego">
+        <div class="navfalso"><span class="navfalso__puntos" aria-hidden="true"></span><span class="navfalso__url" data-lis-url></span></div>
+        <div class="g2">
+          <div class="paso__caja"><b>leer_filtro(): la lista blanca</b><ul class="lis__blanca" data-lis-blanca></ul></div>
+          <div class="paso__caja"><b>Lo que se manda a MySQL</b><pre class="iny__sql" data-lis-sql></pre></div>
+        </div>
+        <div class="paso__caja paso__caja--nav"><b>Lo que se ve</b><p class="lis__cuenta" data-lis-cuenta aria-live="polite"></p><div class="tabla-scroll"><table class="tabla lis__tabla" data-lis-tabla><caption class="sr-only">Docentes por materia</caption></table></div></div>
+      </div>
+      <div class="d5-fija tabla-scroll">
+        <table class="tabla">
+          <caption>Si alguien toca la URL a mano</caption>
+          <thead><tr><th scope="col">URL</th><th scope="col">Qué hace leer_filtro()</th></tr></thead>
+          <tbody><tr><th scope="row">?materia=Física</th><td>materia que no está en la lista: se muestran todas · orden válido</td></tr><tr><th scope="row">?materia=' OR 1=1 -- </th><td>materia que no está en la lista: se muestran todas · orden válido</td></tr><tr><th scope="row">?orden=dni DESC</th><td>sin materia: todas · orden que no está en ORDENES: se usa apellido</td></tr><tr><th scope="row">?orden=apellido; DROP TABLE docentes</th><td>materia válida · orden que no está en ORDENES: se usa apellido</td></tr></tbody>
+        </table>
+      </div>
+      <p class="sim-nota">Los resultados de cada filtro son los que devolvió MySQL con la base del proyecto.</p>
+    </figure>
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“El listado une docentes con materias con un JOIN. El filtro por materia llega por GET y pasa por una lista blanca armada con las materias de la base, y además va con marcador. El orden no puede ir con marcador, así que en la URL viaja solo una clave y el SQL sale de un array fijo: si alguien escribe otra cosa, se usa el orden por apellido.”</p>
+    </aside>
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> valor → <strong>marcador</strong> · nombre de columna u orden → <strong>lista blanca</strong>.</p>
+    </aside>
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">55</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 56 =================== -->
+  <article class="lamina" id="pag-56" aria-labelledby="t56">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 5</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t56"><span class="tit__num">56.</span> Exportar a CSV para abrir en Excel</h2>
+      <p class="tit__sub">fputcsv, las cabeceras y las tildes</p>
+    </div>
+    <div class="par">
+      <div class="verif">    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">exportar.php · el archivo</span></figcaption>
+        <pre tabindex="0" aria-label="exportar.php: cabeceras, BOM y fputcsv, comentado"><code><span class="c-com">// Cabeceras: es un CSV en UTF-8 y se descarga como archivo (no se abre en la pestaña)</span>
+<span class="c-atr">$archivo</span> = <span class="c-str">'docentes-por-materia-'</span> . <span class="c-fun">date</span>(<span class="c-str">'Y-m-d'</span>) . <span class="c-str">'.csv'</span>;
+<span class="c-fun">header</span>(<span class="c-str">'Content-Type: text/csv; charset=UTF-8'</span>);
+<span class="c-fun">header</span>(<span class="c-str">'Content-Disposition: attachment; filename="'</span> . <span class="c-atr">$archivo</span> . <span class="c-str">'"'</span>);
+
+<span class="c-com">// php://output: escribir directo en la respuesta, como hace echo</span>
+<span class="c-atr">$salida</span> = <span class="c-fun">fopen</span>(<span class="c-str">'php://output'</span>, <span class="c-str">'w'</span>);
+<span class="c-com">// BOM: tres bytes al principio que le avisan a Excel que el texto está en UTF-8 (si no, "GÃ³mez")</span>
+<span class="c-fun">fwrite</span>(<span class="c-atr">$salida</span>, <span class="c-str">"\xEF\xBB\xBF"</span>);
+
+<span class="c-com">// Excel en español separa las columnas con punto y coma: la coma es la de los decimales</span>
+<span class="c-com">// fputcsv(archivo, fila, separador, comillas, escape): arma una línea y pone comillas donde haga falta</span>
+<span class="c-fun">fputcsv</span>(<span class="c-atr">$salida</span>, [<span class="c-str">'Apellido'</span>, <span class="c-str">'Nombre'</span>, <span class="c-str">'DNI'</span>, <span class="c-str">'Email'</span>, <span class="c-str">'Materia'</span>], <span class="c-str">';'</span>, <span class="c-str">'"'</span>, <span class="c-str">''</span>);
+<span class="c-fun">foreach</span> (<span class="c-atr">$filas</span> <span class="c-fun">as</span> <span class="c-atr">$f</span>) {
+    <span class="c-fun">fputcsv</span>(<span class="c-atr">$salida</span>, [
+        <span class="c-fun">celda_csv</span>(<span class="c-atr">$f</span>[<span class="c-str">'apellido'</span>]),
+        <span class="c-fun">celda_csv</span>(<span class="c-atr">$f</span>[<span class="c-str">'nombre'</span>]),
+        <span class="c-atr">$f</span>[<span class="c-str">'dni'</span>],
+        <span class="c-fun">celda_csv</span>(<span class="c-atr">$f</span>[<span class="c-str">'email'</span>] ?? <span class="c-str">''</span>),
+        <span class="c-fun">celda_csv</span>(<span class="c-atr">$f</span>[<span class="c-str">'cargo_materia'</span>]),
+    ], <span class="c-str">';'</span>, <span class="c-str">'"'</span>, <span class="c-str">''</span>);
+}
+<span class="c-fun">fclose</span>(<span class="c-atr">$salida</span>);</code></pre>
+      </figure></div>
+      <div class="verif">    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">funciones.php · celda_csv()</span></figcaption>
+        <pre tabindex="0" aria-label="La función celda_csv"><code><span class="c-com">// celda_csv(): si un texto empieza con = + - @, Excel lo tomaría como fórmula; se le agrega un apóstrofo</span>
+<span class="c-fun">function</span> <span class="c-fun">celda_csv</span>(<span class="c-num">string</span> <span class="c-atr">$texto</span>): <span class="c-num">string</span>
+{
+    <span class="c-fun">return</span> <span class="c-fun">preg_match</span>(<span class="c-str">'/^[=+\-@]/'</span>, <span class="c-atr">$texto</span>) === <span class="c-num">1</span> ? <span class="c-str">"'"</span> . <span class="c-atr">$texto</span> : <span class="c-atr">$texto</span>;
+}</code></pre>
+      </figure>
+    <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Lo que necesita Excel en español</caption>
+            <thead><tr><th scope="col">Detalle</th><th scope="col">Por qué</th></tr></thead>
+            <tbody>
+              <tr class="clave"><th scope="row">BOM <code>\xEF\xBB\xBF</code></th><td>sin esos 3 bytes, Excel lee el UTF-8 como si fuera Windows-1252</td></tr>
+              <tr><th scope="row">separador <code>;</code></th><td>en español la coma es la de los decimales, así que Excel separa con punto y coma</td></tr>
+              <tr><th scope="row"><code>Content-Disposition: attachment</code></th><td>el navegador lo descarga en vez de mostrarlo</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+    </div>
+    <figure class="sim-marco csv d5-sim" data-csv aria-labelledby="csv-t">
+      <div class="sim-marco__cab">
+        <span class="sim-etq sim-etq--red">Simulador</span>
+        <h3 id="csv-t">El CSV abierto en Excel</h3>
+      </div>
+      <div class="csv__controles no-imprimir">
+        <div class="selector" role="group" aria-label="BOM"><button type="button" data-csv-bom="1" aria-pressed="true">Con BOM</button><button type="button" data-csv-bom="0" aria-pressed="false">Sin BOM</button></div>
+        <div class="selector" role="group" aria-label="Separador"><button type="button" data-csv-sep=";" aria-pressed="true">Separador ;</button><button type="button" data-csv-sep="," aria-pressed="false">Separador ,</button></div>
+      </div>
+      <div class="d5-viva csv__juego">
+        <div class="paso__caja"><b>docentes-por-materia-2026-11-25.csv</b><pre class="csv__archivo" data-csv-archivo></pre></div>
+        <div class="paso__caja paso__caja--nav"><b>Así lo abre Excel (configurado en español)</b><div class="tabla-scroll"><table class="excel" data-csv-excel><caption class="sr-only">Vista de Excel</caption></table></div></div>
+        <p class="paso__exp" data-csv-exp aria-live="polite"></p>
+      </div>
+      <div class="d5-fija tabla-scroll">
+        <table class="tabla">
+          <caption>Cómo abre Excel en español el mismo listado</caption>
+          <thead><tr><th scope="col">El archivo</th><th scope="col">Excel muestra</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">con BOM y <code>;</code></th><td>bien: cinco columnas y las tildes bien («Fernández», «Martín», «Sofía»)</td></tr>
+            <tr><th scope="row">sin BOM</th><td>las tildes rotas: «FernÃ¡ndez», «GÃ³mez», «SofÃ­a»</td></tr>
+            <tr><th scope="row">separador <code>,</code></th><td>todo en la columna A: «Apellido,Nombre,DNI,…»</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sim-nota">El archivo es el que generó <code>exportar.php</code> en el servidor con el filtro de Redes I; la vista de Excel es una simulación de cómo lo abre con la configuración regional de Argentina.</p>
+    </figure>
+    <div class="par">
+      <div class="verif">    <figure class="terminal">
+          <figcaption><span class="terminal__titulo">gestion-srv · la descarga, con una sesión de operador1</span></figcaption>
+          <pre tabindex="0" aria-label="gestion-srv · la descarga, con una sesión de operador1"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/gestion$ </span>curl -s -b $J -D - -o ~/redes.csv "http://localhost/gestion/exportar.php?materia=Redes+I" | grep -i content-</span>
+Content-Disposition: attachment; filename="docentes-por-materia-2026-11-25.csv"
+Content-Length: 289
+Content-Type: text/csv; charset=UTF-8
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/gestion$ </span>head -c 3 ~/redes.csv | od -An -tx1</span>
+<span class="t-ok"> ef bb bf</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/html/gestion$ </span>cat ~/redes.csv</span>
+Apellido;Nombre;DNI;Email;Materia
+Fernández;Martín;31987654;mfernandez@mail.com;"Redes I"
+Gómez;Laura;28456123;lgomez@mail.com;"Redes I"
+Luna;Ricardo;29887766;rluna@mail.com;"Redes I"
+Medina;Sofía;38765432;smedina@mail.com;"Redes I"
+Ríos;Carolina;35123789;crios@mail.com;"Redes I"</code></pre>
+          <p class="terminal__nota">Salida real. <code>od -An -tx1</code> muestra los bytes en hexadecimal: <code>ef bb bf</code> es el BOM, que en la terminal no se ve. <code>"Redes I"</code> va entre comillas porque tiene un espacio. El <code>Content-Length</code> lo agrega Apache.</p>
+        </figure></div>
+      <div class="verif">    <div class="aviso">
+      <span class="aviso__ico" aria-hidden="true">!</span>
+      <div><h3>Fórmulas en el CSV</h3><p>Si un dato empieza con <code>=</code>, <code>+</code>, <code>-</code> o <code>@</code>, Excel puede tomarlo como <strong>fórmula</strong> al abrir el archivo. Un apellido cargado como <code>=HYPERLINK(…)</code> se convertiría en un enlace. <code>celda_csv()</code> le agrega un apóstrofo adelante y Excel lo muestra como texto. En la prueba salió <code>"'=HYPERLINK(""x"")"</code>.</p></div>
+    </div>
+    <div class="nota">
+          <h3><code>php://output</code></h3>
+          <p>Es la respuesta HTTP vista como un archivo: lo que se escribe con <code>fputcsv</code> va directo al navegador. No queda ningún archivo en el servidor.</p>
+        </div></div>
+    </div>
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“La exportación usa el mismo filtro y la misma función que el listado. Mando cabeceras para que sea un CSV en UTF-8 que se descargue, escribo el BOM para que Excel lea bien las tildes y uso fputcsv con punto y coma, que es lo que espera Excel en español. Y a los textos que empiezan con igual les agrego un apóstrofo, para que Excel no los tome como fórmula.”</p>
+    </aside>
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> BOM + <code>;</code> = Excel lo abre bien · <code>fputcsv</code> pone las comillas · <code>celda_csv()</code> frena las fórmulas.</p>
+    </aside>
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">56</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 57 =================== -->
+  <article class="lamina" id="pag-57" aria-labelledby="t57">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 5</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t57"><span class="tit__num">57.</span> El sistema terminado: el mapa</h2>
+      <p class="tit__sub">Qué hay en cada archivo y quién puede usar cada página</p>
+    </div>
+    <div class="par">
+    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">el sistema</span></figcaption>
+        <pre tabindex="0" aria-label="Estructura de carpetas del sistema"><code>gestion-legajos-php/
+├── index.php              listado de docentes · exigir_login()
+├── alta.php               alta · INSERT preparado + token
+├── editar.php             modificación · UPDATE … WHERE id + token
+├── baja.php               baja · exigir_admin() + token + DELETE
+├── login.php              ingreso · password_verify + session_regenerate_id
+├── logout.php             salir · POST con token
+├── materias.php           docentes por materia: JOIN y filtro (lista blanca)
+├── exportar.php           el listado en CSV · fputcsv + BOM
+├── crear_usuario.php      usuarios desde la terminal · password_hash
+├── conexion.php           conectar(): PDO y try/catch
+├── funciones.php          e(), validar_docente(), exigir_login(), token_csrf()…
+├── config.ejemplo.php     modelo de configuración (va al repo)
+├── includes/              header.php (menú y Salir), footer.php, form_docente.php
+├── css/styles.css         estilos (mobile first)
+├── database/gestion.sql   esquema y datos ficticios
+└── docs/demo/             los GIF de la demo</code></pre>
+      </figure>
+      <div class="verif">    <p class="texto">El código completo, con la demo en GIF y cómo instalarlo, está en <a href="https://github.com/Prof-NkoCussi/gestion-legajos-php"><code>gestion-legajos-php</code></a>.</p>
+    <div class="nota">
+          <h3>¿Y los títulos?</h3>
+          <p>La tabla <code>docente_titulo</code> ya existe en la base. Cargar títulos sería otro ABM igual al de docentes: un formulario, una validación, un <code>INSERT</code> preparado y el token. Con lo de estos dos días se arma en un rato.</p>
+        </div></div>
+    </div>
+    <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>El mapa del sistema</caption>
+            <thead><tr><th scope="col">Acción</th><th scope="col">URL</th><th scope="col">Método</th><th scope="col">Quién</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Entrar</th><td><code>login.php</code></td><td>GET muestra · POST verifica</td><td>cualquiera</td></tr>
+              <tr><th scope="row">Listar docentes</th><td><code>index.php</code></td><td>GET</td><td>operador y admin</td></tr>
+              <tr><th scope="row">Alta / modificación</th><td><code>alta.php</code> · <code>editar.php?id=3</code></td><td>GET muestra · POST guarda (con token)</td><td>operador y admin</td></tr>
+              <tr class="clave"><th scope="row">Baja</th><td><code>baja.php?id=7</code></td><td>GET pregunta · POST borra (con token)</td><td><strong>solo admin</strong></td></tr>
+              <tr><th scope="row">Docentes por materia</th><td><code>materias.php?materia=Redes+I</code></td><td>GET</td><td>operador y admin</td></tr>
+              <tr><th scope="row">Exportar</th><td><code>exportar.php?materia=Redes+I</code></td><td>GET → archivo CSV</td><td>operador y admin</td></tr>
+              <tr><th scope="row">Salir</th><td><code>logout.php</code></td><td>POST (con token)</td><td>quien entró</td></tr>
+            </tbody>
+          </table>
+        </div>
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“El sistema tiene login con sesiones y contraseñas hasheadas, dos roles, token en cada formulario, el ABM de docentes, el listado de docentes por materia con filtro y la exportación a CSV. Cada página controla quién puede usarla, y la base sigue cuidando las reglas: el DNI único y las claves foráneas.”</p>
+    </aside>
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> cada página: <strong>quién</strong> (login) · <strong>qué</strong> (rol) · <strong>desde dónde</strong> (token).</p>
+    </aside>
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">57</span></footer>
+  </article>
+
+  <article class="lamina" id="profundizar" aria-labelledby="t-profundizar">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 5</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t-profundizar">Para profundizar</h2>
+      <p class="tit__sub">Lo que te pueden preguntar en la defensa y lo que pasó en el laboratorio</p>
+    </div>
+
+    <div class="g2">
+      <section class="panel" aria-labelledby="pf1">
+        <h3 class="subtitulo" id="pf1">Preguntas que suelen aparecer</h3>
+        <ul class="vinetas">
+          <li><strong>¿Qué es una sesión?</strong> Datos del usuario guardados en el servidor entre un pedido y otro, identificados por una cookie con un id.</li>
+          <li><strong>¿Qué es un hash? ¿Y la sal?</strong> Un cálculo de una sola vía a partir de la contraseña. La sal es un valor al azar que se mezcla, para que la misma contraseña dé hashes distintos.</li>
+          <li><strong>¿Cookie o sesión?</strong> La cookie vive en el navegador y la puede ver el usuario; la sesión vive en el servidor. En la cookie va solo el id.</li>
+          <li><strong>¿Qué es CSRF?</strong> Que otra página use tu sesión abierta para mandar un pedido al sistema. Se evita con un token por sesión en cada formulario.</li>
+          <li><strong>¿Por qué no guardar el rol en una cookie?</strong> Porque el usuario puede editarla: <code>rol=admin</code>. En la sesión, solo el servidor lo puede cambiar.</li>
+          <li><strong>¿Cómo cerrarías la sesión por inactividad?</strong> Guardando en <code>$_SESSION</code> la hora del último pedido y, si pasaron más de 30 minutos, haciendo lo mismo que <code class="cod-ruta">logout.php</code>.</li>
+        </ul>
+      </section>
+      <section class="panel" aria-labelledby="pf2">
+        <h3 class="subtitulo subtitulo--red" id="pf2">Errores típicos y qué significan</h3>
+        <ul class="vinetas">
+          <li><code>Warning: session_start(): Session cannot be started after headers have already been sent</code> → salió algo antes (un espacio antes de <code>&lt;?php</code>, un <code>echo</code>): la cookie viaja en las cabeceras.</li>
+          <li><strong>El login «no se guarda»</strong> y vuelve siempre al formulario → falta <code>session_start()</code> en alguna página, o el navegador bloquea las cookies.</li>
+          <li><strong>403 al enviar un formulario</strong> → falta <code>&lt;?= campo_csrf() ?&gt;</code> en el formulario, o la sesión venció y cambió el token.</li>
+          <li><code>password_verify</code> <strong>siempre da false</strong> → la columna es más corta que el hash (queda cortado) o se comparó la contraseña con <code>trim()</code>.</li>
+          <li><code>Deprecated: fputcsv(): the $escape parameter must be provided</code> → desde PHP 8.4 hay que pasar el quinto parámetro: <code>''</code>.</li>
+          <li><strong>Tildes rotas en Excel</strong> → falta el BOM. <strong>Todo en una columna</strong> → el separador es coma.</li>
+        </ul>
+      </section>
+      <section class="panel" aria-labelledby="pf3">
+        <h3 class="subtitulo" id="pf3">Lo que apareció y cómo se resolvió</h3>
+        <ul class="vinetas">
+          <li><strong>«Ya existe un usuario con ese nombre.»</strong> al crear el admin → quedaba el admin de prueba del Día 2, hecho con <code>php -r 'echo password_hash(…)'</code> y con la contraseña publicada en el cuadernillo. Se borró con <code>DELETE … WHERE usuario = 'admin'</code> y se creó otra vez con <code>crear_usuario.php</code>.</li>
+          <li><strong>«Las contraseñas no coinciden.»</strong> → como no se ve nada al escribir, es fácil equivocarse. Conviene anotarla antes. Y si se corta con Ctrl+C, <code>stty echo</code> devuelve el eco.</li>
+          <li><strong>Los ids de sesión tienen 32 caracteres hexadecimales</strong> (<code>sess_82ccc026…</code>): desde PHP 8.4 ese es el formato por defecto.</li>
+          <li><strong>Un <code>sess_…</code> de 0 bytes</strong> → una sesión que se abrió en el login pero sin usuario adentro. Al entrar, ese archivo desapareció y los datos pasaron a otro: <code>session_regenerate_id(true)</code> funcionando.</li>
+          <li><strong>Bytes de más o de menos</strong> al pegar (+1, +4, −1) → VS Code suma su sangría a la del texto pegado, y a veces faltaba un renglón vacío. Se diagnosticó con <code>diff &lt;(curl -s "$RAW/archivo") archivo</code> y <code>diff -wB</code>, y se arregló con <code>sed -i</code> o bajando el archivo del repo con <code>curl -o</code>. Truco: pegar con el cursor al principio del renglón.</li>
+          <li><strong>Una línea borrada de más en el CSS</strong> (la del <code>display: flex</code> de la cabecera) al reemplazar otra adentro del <code>@media</code>: el <code>diff</code> la mostró enseguida.</li>
+          <li><strong><code>celda_csv()</code> quedó adentro de otra función.</strong> PHP lo permite: <code>php -l</code> no protestó y el CSV anduvo. Pero la función recién existe cuando se ejecuta la de afuera, y una segunda llamada daría <code>Cannot redeclare</code>. La comparación con el repo lo encontró.</li>
+          <li><strong>Sosa dada de baja</strong> desde el navegador, como admin → la baja anduvo de verdad y el <code>CASCADE</code> se llevó su título. Se recuperó con un <code>INSERT</code> con el <code>id</code> 7 y su fila de <code>docente_titulo</code>. Para probar la baja, se usa un docente de prueba.</li>
+          <li><strong>El curl con <code>PHPSESSID=PEGAR_ID</code></strong> dio 302 y no 403 → era un id inventado: el modo estricto no lo acepta. Para probar con sesión, curl entra solo, con <code>-c</code>, <code>-b</code> y <code>read -s</code> para la contraseña.</li>
+          <li><strong>El listado de inscripciones con puntaje</strong> se parecía a otro tipo de sistema → se cambió por <strong>docentes por materia</strong>: el mismo JOIN, la misma lista blanca y el mismo CSV, sin puntaje.</li>
+        </ul>
+      </section>
+      <section class="panel" aria-labelledby="pf4">
+        <h3 class="subtitulo subtitulo--red" id="pf4">En el servidor y en XAMPP</h3>
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <caption class="sr-only">Diferencias entre el servidor Ubuntu y XAMPP en Windows</caption>
+            <thead><tr><th scope="col"></th><th scope="col">gestion-srv</th><th scope="col">XAMPP</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Sesiones</th><td><code class="cod-ruta">/var/lib/php/sessions</code>, de <code>www-data</code></td><td><code class="cod-ruta">C:\xampp\tmp</code></td></tr>
+              <tr><th scope="row">Limpieza</th><td>una tarea de <code>systemd</code> borra las viejas (24 min sin uso)</td><td>el recolector de PHP (<code>session.gc_maxlifetime</code>)</td></tr>
+              <tr><th scope="row">Crear el admin</th><td><code>php crear_usuario.php admin admin</code></td><td>lo mismo, en la consola del panel (<strong>Shell</strong>)</td></tr>
+              <tr><th scope="row">HTTPS</th><td>no en el laboratorio</td><td>trae un certificado de prueba</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>El código es el mismo en los dos: las sesiones, <code>password_hash</code> y el CSV no dependen del sistema operativo.</p>
+      </section>
+    </div>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">Día 5</span></footer>
+  </article>
+
+  <article class="lamina no-imprimir" id="repaso" aria-labelledby="t-repaso">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 5</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t-repaso">Desafío: ¿qué pasa?</h2>
+      <p class="tit__sub">9 fragmentos con todo lo del día</p>
+    </div>
+
+    <p class="texto">Leé el código, decidí qué pasa y recién después tocá la opción. Si te equivocás, leé la explicación antes de seguir.</p>
+    <figure class="sim-marco quiz d5-sim" data-quiz="repaso" aria-labelledby="qz-repaso">
+      <div class="sim-marco__cab">
+        <span class="sim-etq sim-etq--red">Simulador</span>
+        <h3 id="qz-repaso">¿Qué pasa?</h3>
+      </div>
+      <div class="quiz__juego d5-viva">
+        <p class="quiz__cuenta" aria-live="polite"></p>
+        <pre class="quiz__cod"><code></code></pre>
+        <p class="quiz__preg"></p>
+        <div class="sim-controles quiz__ops" role="group" aria-label="Opciones"></div>
+        <p class="quiz__res" aria-live="polite" hidden></p>
+        <div class="sim-controles"><button class="boton boton--acento" type="button" data-quiz-sig hidden>Siguiente ▶</button></div>
+      </div>
+      <ol class="quiz__fijo d5-fija"><li><pre class="quiz__cod"><code><span class="c-etq">&lt;?php</span>
+<span class="c-com">// pagina1.php (sin session_start)</span>
+<span class="c-atr">$_SESSION</span>[<span class="c-str">'usuario'</span>] = <span class="c-str">'admin'</span>;
+
+<span class="c-com">// pagina2.php (con session_start)</span>
+<span class="c-fun">session_start</span>();
+<span class="c-fun">var_dump</span>(<span class="c-atr">$_SESSION</span>[<span class="c-str">'usuario'</span>] ?? <span class="c-num">null</span>);</code></pre><p><strong>¿Qué imprime pagina2.php?</strong> NULL · Sin session_start(), $_SESSION es un array común: se pierde al terminar el script. Por eso exigir_login() y token_csrf() llaman primero a iniciar_sesion().</p></li><li><pre class="quiz__cod"><code><span class="c-etq">&lt;?php</span>
+<span class="c-atr">$a</span> = <span class="c-fun">password_hash</span>(<span class="c-str">'Ushuaia2026'</span>, <span class="c-num">PASSWORD_DEFAULT</span>);
+<span class="c-atr">$b</span> = <span class="c-fun">password_hash</span>(<span class="c-str">'Ushuaia2026'</span>, <span class="c-num">PASSWORD_DEFAULT</span>);
+<span class="c-fun">var_dump</span>(<span class="c-atr">$a</span> === <span class="c-atr">$b</span>);</code></pre><p><strong>¿Qué imprime?</strong> bool(false) · Cada password_hash() usa una sal nueva al azar: la misma contraseña da hashes distintos. Por eso no se compara con ===: se usa password_verify().</p></li><li><pre class="quiz__cod"><code><span class="c-etq">&lt;?php</span>
+<span class="c-com">// $hash es el de 'Ushuaia2026'</span>
+<span class="c-fun">var_dump</span>(<span class="c-fun">password_verify</span>(<span class="c-str">'ushuaia2026'</span>, <span class="c-atr">$hash</span>));</code></pre><p><strong>¿Qué imprime?</strong> bool(false) · La contraseña distingue mayúsculas: 'ushuaia2026' no es 'Ushuaia2026'. Por eso en login.php la contraseña no pasa por limpiar() ni por ninguna otra transformación.</p></li><li><pre class="quiz__cod"><code><span class="c-etq">&lt;?php</span>
+<span class="c-fun">function</span> <span class="c-fun">exigir_login</span>(): <span class="c-num">void</span>
+{
+    <span class="c-fun">session_start</span>();
+    <span class="c-fun">if</span> (!<span class="c-fun">isset</span>(<span class="c-atr">$_SESSION</span>[<span class="c-str">'usuario'</span>])) {
+        <span class="c-fun">header</span>(<span class="c-str">'Location: login.php'</span>);   <span class="c-com">// sin exit</span>
+    }
+}
+<span class="c-fun">exigir_login</span>();
+<span class="c-com">// … sigue el listado de docentes</span></code></pre><p><strong>Sin sesión, con curl: ¿llega el listado?</strong> Sí: el HTML viaja en la respuesta del 302 · header() solo agrega una cabecera. El navegador se va al login y no muestra el cuerpo, pero curl sí lo ve: el listado completo. Por eso redirigir() termina con exit.</p></li><li><pre class="quiz__cod"><code><span class="c-etq">&lt;?php</span>
+<span class="c-atr">$stmt</span> = <span class="c-atr">$pdo</span>-&gt;<span class="c-fun">prepare</span>(<span class="c-str">'SELECT * FROM docentes ORDER BY :orden'</span>);
+<span class="c-atr">$stmt</span>-&gt;<span class="c-fun">execute</span>([<span class="c-str">'orden'</span> =&gt; <span class="c-str">'apellido'</span>]);</code></pre><p><strong>¿Cómo quedan ordenados?</strong> Sin orden útil: ordena por el texto fijo 'apellido' · Un marcador es siempre un valor: es como escribir ORDER BY 'apellido', una constante igual para todas las filas. Para elegir columnas se usa una lista blanca, como ORDENES.</p></li><li><pre class="quiz__cod"><code><span class="c-etq">&lt;?php</span>
+<span class="c-atr">$materias</span> = [<span class="c-str">'Base de Datos'</span>, <span class="c-str">'Programación I'</span>, <span class="c-str">'Redes I'</span>, <span class="c-str">'Software II'</span>];
+<span class="c-fun">var_dump</span>(<span class="c-fun">in_array</span>(<span class="c-str">'redes i'</span>, <span class="c-atr">$materias</span>, <span class="c-num">true</span>));</code></pre><p><strong>¿Qué imprime?</strong> bool(false) · in_array con true compara exacto, tipo y letras: 'redes i' no está en la lista. En leer_filtro(), un valor que no está queda en '' y se muestran todas.</p></li><li><pre class="quiz__cod"><code><span class="c-etq">&lt;?php</span>
+<span class="c-com">// una sesión recién creada: todavía no tiene token</span>
+<span class="c-atr">$_SESSION</span>[<span class="c-str">'csrf'</span>] = <span class="c-str">''</span>;
+<span class="c-atr">$enviado</span> = <span class="c-str">''</span>;   <span class="c-com">// el POST no trajo token</span>
+<span class="c-fun">var_dump</span>(<span class="c-fun">hash_equals</span>(<span class="c-atr">$_SESSION</span>[<span class="c-str">'csrf'</span>], <span class="c-atr">$enviado</span>));</code></pre><p><strong>¿Qué imprime?</strong> bool(true) · Dos textos vacíos son iguales. Por eso verificar_csrf() pregunta primero empty($_SESSION['csrf']): sin token en la sesión, se rechaza siempre.</p></li><li><pre class="quiz__cod"><code><span class="c-etq">&lt;?php</span>
+<span class="c-atr">$f</span> = <span class="c-fun">fopen</span>(<span class="c-str">'php://output'</span>, <span class="c-str">'w'</span>);
+<span class="c-fun">fputcsv</span>(<span class="c-atr">$f</span>, [<span class="c-str">'Redes I'</span>, <span class="c-str">'lgomez@mail.com'</span>], <span class="c-str">';'</span>, <span class="c-str">'"'</span>, <span class="c-str">''</span>);</code></pre><p><strong>¿Qué línea sale?</strong> "Redes I";lgomez@mail.com · fputcsv pone comillas cuando el texto tiene espacios, el separador, comillas o saltos de línea. 'Redes I' tiene un espacio; el email no tiene ninguno de esos, así que va sin comillas. Es lo que se vio en el archivo real.</p></li><li><pre class="quiz__cod"><code><span class="c-etq">&lt;?php</span>
+<span class="c-com">// en un &lt;script&gt; inyectado en una página del sistema:</span>
+<span class="c-com">//   alert(document.cookie);</span>
+<span class="c-com">// la cookie PHPSESSID se creó con 'httponly' =&gt; true</span></code></pre><p><strong>¿Aparece PHPSESSID en el alert?</strong> No · Con HttpOnly, el navegador manda la cookie en cada pedido pero no se la muestra a JavaScript. Un XSS no puede robarla así; igual, la defensa principal es e().</p></li></ol>
+    </figure>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">Día 5</span></footer>
+  </article>
+
+  <article class="lamina" id="preguntas" aria-labelledby="t-preguntas">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 5</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t-preguntas">Preguntas de repaso</h2>
+      <p class="tit__sub">Cinco preguntas para repasar el día: respondé en voz alta y después compará</p>
+    </div>
+
+    <p class="texto no-imprimir">Apretá el botón, respondé en voz alta y, al terminar (o a los 60 segundos), abrí la respuesta modelo. No hace falta decirla igual: fijate si nombraste las mismas ideas.</p>
+
+    <ol class="preguntas">
+      <li class="pregunta">
+        <h3 class="pregunta__h">¿Cómo funciona una sesión en PHP y por qué se regenera el id al entrar?</h3>
+        <div class="pregunta__acc no-imprimir"></div>
+        <details>
+          <summary>Ver respuesta modelo</summary>
+          <div>
+            <p class="respuesta">“HTTP no recuerda nada entre un pedido y otro. Con <code>session_start()</code>, PHP guarda los datos del usuario en un archivo del servidor y le manda al navegador una cookie, <code>PHPSESSID</code>, con el id de ese archivo. En cada pedido el navegador devuelve la cookie y PHP vuelve a cargar los datos en <code>$_SESSION</code>. Al entrar llamo a <code>session_regenerate_id(true)</code>: el id cambia y el archivo viejo se borra, así un id que alguien conocía antes del login no le sirve. La cookie es HttpOnly, para que JavaScript no la lea, y SameSite Lax.”</p>
+            <div class="extra extra--ok"><b>Para sumar puntos</b><p>Mostrar el archivo de la sesión en <code class="cod-ruta">/var/lib/php/sessions</code> y decir que la contraseña no está ahí. Nombrar la fijación de sesión.</p></div>
+            <div class="extra extra--mal"><b>Error común</b><p>Decir que la sesión se guarda en la cookie. En la cookie va solo el id; los datos están en el servidor.</p></div>
+          </div>
+        </details>
+      </li>
+      <li class="pregunta">
+        <h3 class="pregunta__h">¿Cómo se guardan las contraseñas y cómo se verifican en el login?</h3>
+        <div class="pregunta__acc no-imprimir"></div>
+        <details>
+          <summary>Ver respuesta modelo</summary>
+          <div>
+            <p class="respuesta">“No se guardan: se guarda un hash. Con <code>password_hash()</code>, PHP usa bcrypt con una sal al azar y un costo que lo hace lento a propósito. El resultado, de 60 caracteres, va a la columna <code>password_hash</code>. En el login busco al usuario con una consulta preparada y uso <code>password_verify()</code>, que lee del hash el algoritmo, el costo y la sal, vuelve a calcular y compara. Si no coincide, muestro el mismo mensaje que si el usuario no existiera. El primer admin lo creo con un script de terminal que pide la contraseña sin mostrarla.”</p>
+            <div class="extra extra--ok"><b>Para sumar puntos</b><p>Explicar por qué md5 no sirve: es rápido y sin sal, la misma contraseña da el mismo hash. Y que la misma contraseña hasheada dos veces da dos hashes distintos.</p></div>
+            <div class="extra extra--mal"><b>Error común</b><p>Hablar de «encriptar» la contraseña: encriptar se puede revertir con una clave; un hash no se puede revertir.</p></div>
+          </div>
+        </details>
+      </li>
+      <li class="pregunta">
+        <h3 class="pregunta__h">¿Cómo protegés las páginas del sistema y cómo funcionan los roles?</h3>
+        <div class="pregunta__acc no-imprimir"></div>
+        <details>
+          <summary>Ver respuesta modelo</summary>
+          <div>
+            <p class="respuesta">“Cada página protegida empieza con <code>exigir_login()</code>: si en la sesión no hay usuario, redirige al login y corta con <code>exit</code>. Para los roles tengo admin y operador; el rol se lee de la base al entrar y queda en la sesión. La baja llama a <code>exigir_admin()</code>, que responde 403 si el rol no es admin. En el listado el botón de baja no se le muestra al operador, pero eso es solo comodidad: el control real está en el servidor, porque cualquiera puede escribir la URL a mano.”</p>
+            <div class="extra extra--ok"><b>Para sumar puntos</b><p>Distinguir autenticar (quién sos) de autorizar (qué podés hacer), y los códigos 302, 403 y 404.</p></div>
+            <div class="extra extra--mal"><b>Error común</b><p>Creer que ocultar el botón o el enlace es suficiente.</p></div>
+          </div>
+        </details>
+      </li>
+      <li class="pregunta">
+        <h3 class="pregunta__h">¿Qué es CSRF y cómo lo evita el token? Contá lo de la baja.</h3>
+        <div class="pregunta__acc no-imprimir"></div>
+        <details>
+          <summary>Ver respuesta modelo</summary>
+          <div>
+            <p class="respuesta">“CSRF es cuando otra página hace que mi navegador, con la sesión abierta, mande un pedido al sistema sin que yo me entere. En el laboratorio, antes del login, un <code>curl -X POST</code> a la baja borró a un docente sin pasar por la confirmación. Ahora cada sesión tiene un token de 64 caracteres al azar, que va oculto en todos los formularios POST. Lo primero que hace cada POST es comparar el token que llegó con el de la sesión usando <code>hash_equals</code>; si falta o no coincide, responde 403. Además la cookie es SameSite Lax, que los navegadores no mandan en un POST desde otro sitio.”</p>
+            <div class="extra extra--ok"><b>Para sumar puntos</b><p>Aclarar que el token no reemplaza al login ni a los roles: prueba de dónde salió el pedido, no quién tiene permiso. Y que los GET no cambian datos.</p></div>
+            <div class="extra extra--mal"><b>Error común</b><p>Decir que la confirmación «¿Seguro?» protege contra CSRF o contra un curl.</p></div>
+          </div>
+        </details>
+      </li>
+      <li class="pregunta">
+        <h3 class="pregunta__h">¿Cómo armaste el listado de docentes por materia con filtro y la exportación a CSV?</h3>
+        <div class="pregunta__acc no-imprimir"></div>
+        <details>
+          <summary>Ver respuesta modelo</summary>
+          <div>
+            <p class="respuesta">“El listado une docentes con materias con un JOIN por <code>docente_id</code>. El filtro llega por GET: la materia tiene que estar en la lista de materias que saco de la base y además va con marcador. El orden no puede ir con marcador, así que en la URL viaja una clave y el SQL sale de un array fijo; si viene otra cosa, ordeno por apellido. La exportación usa la misma función: mando las cabeceras de CSV y de descarga, escribo el BOM para que Excel lea las tildes y uso <code>fputcsv</code> con punto y coma, que es lo que espera Excel en español.”</p>
+            <div class="extra extra--ok"><b>Para sumar puntos</b><p>Mencionar la inyección de fórmulas en el CSV y <code>celda_csv()</code>. Y que lo que se muestra en el listado igual pasa por <code>e()</code>.</p></div>
+            <div class="extra extra--mal"><b>Error común</b><p>Poner un marcador en el <code>ORDER BY</code>: no da error, pero no ordena.</p></div>
+          </div>
+        </details>
+      </li>
+    </ol>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">Día 5</span></footer>
+  </article>
+
+  <article class="lamina" id="resumen" aria-labelledby="t-resumen">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 5</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t-resumen">Resumen del día</h2>
+      <p class="tit__sub">Lo más importante, lo que quedó hecho y lo que hay que tener a mano</p>
+    </div>
+
+    <section class="panel" aria-labelledby="r0">
+      <h3 class="subtitulo" id="r0">Lo más importante del Día 5</h3>
+      <ol class="puntos">
+        <li><span><strong>HTTP no recuerda.</strong> La sesión guarda los datos en el servidor (<code class="cod-ruta">/var/lib/php/sessions</code>) y el navegador solo tiene la cookie <code>PHPSESSID</code> con el id. Quien tiene el id, tiene la sesión.</span></li>
+        <li><span><strong>La cookie, bien configurada:</strong> <code>HttpOnly</code> (JavaScript no la lee), <code>SameSite=Lax</code> (no viaja en un POST de otro sitio), modo estricto y <code>session_regenerate_id(true)</code> al entrar.</span></li>
+        <li><span><strong>Contraseñas:</strong> nunca en texto plano ni con md5. <code>password_hash()</code> (bcrypt, sal al azar, lento a propósito) al guardar y <code>password_verify()</code> al entrar, con un solo mensaje de error.</span></li>
+        <li><span><strong>El primer usuario</strong> se crea desde la terminal, con un script que pide la contraseña sin mostrarla y que desde el navegador responde 404.</span></li>
+        <li><span><strong>Autenticar y autorizar:</strong> <code>exigir_login()</code> arriba de cada página (302 al login) y <code>exigir_admin()</code> en la baja (403). Esconder el botón no es seguridad: el control está en el servidor.</span></li>
+        <li><span><strong>Token CSRF:</strong> un secreto al azar por sesión, oculto en cada formulario POST y comparado con <code>hash_equals</code>. Es lo que frenó el ataque del Día 4, aun con la sesión del admin.</span></li>
+        <li><span><strong>Lo que se muestra</strong> pasa por <code>e()</code>; <strong>lo que va a la base</strong>, por un marcador; <strong>lo que elige SQL</strong> (el <code>ORDER BY</code>), por una lista blanca.</span></li>
+        <li><span><strong>CSV para Excel en español:</strong> BOM, punto y coma, <code>fputcsv</code> con sus cinco parámetros y <code>celda_csv()</code> contra las fórmulas.</span></li>
+        <li><span><strong>VM y repo iguales:</strong> <code>diff &lt;(curl -s URL) archivo</code> encuentra hasta un espacio o una función pegada en el lugar equivocado.</span></li>
+      </ol>
+    </section>
+
+    <div class="g2">
+      <section class="panel" aria-labelledby="r1">
+        <h3 class="subtitulo" id="r1">Hecho</h3>
+        <ul class="checklist">
+          <li>Cabeceras de los comentarios con dos puntos en lugar de raya</li>
+          <li><code class="cod-ruta">crear_usuario.php</code>: el admin y operador1, con <code>$2y$12$</code> (bcrypt, costo 12)</li>
+          <li>Login y logout con sesiones; el archivo de sesión visto con <code>sudo</code></li>
+          <li><code>exigir_login()</code> en las páginas: la baja del Día 4 ahora va al login</li>
+          <li>Roles: el operador no ve «Baja» y recibe 403 si la pide</li>
+          <li>Token CSRF en los 5 formularios POST: sin token o con uno inventado, 403</li>
+          <li>Docentes por materia, con filtro y orden en lista blanca</li>
+          <li>Exportar a CSV con BOM y punto y coma</li>
+          <li>Repositorio <a href="https://github.com/Prof-NkoCussi/gestion-legajos-php"><code>gestion-legajos-php</code></a>: un commit por función y el README con 7 GIF nuevos</li>
+        </ul>
+      </section>
+      <section class="panel" aria-labelledby="r2">
+        <h3 class="subtitulo subtitulo--red" id="r2">Reescritura sin mirar</h3>
+        <p>El POST del login: el token, leer usuario y contraseña, la consulta preparada, <code>password_verify</code>, lo que pasa si está bien (id nuevo, datos en la sesión, redirigir) y el mensaje si está mal.</p>
+        <p><strong>Para practicar:</strong> escribilo de memoria, con comentarios, y después comparalo con la lámina 50.</p>
+      </section>
+    </div>
+
+    <div class="tabla-scroll">
+      <table class="tabla">
+        <caption>Lo que hay que tener a mano del Día 5</caption>
+        <thead><tr><th scope="col">PHP</th><th scope="col">Qué hace</th></tr></thead>
+        <tbody>
+          <tr><td><code>session_start()</code> · <code>$_SESSION</code></td><td>abrir la sesión · sus datos</td></tr>
+          <tr><td><code>session_set_cookie_params(['httponly' =&gt; true, 'samesite' =&gt; 'Lax'])</code></td><td>cómo es la cookie</td></tr>
+          <tr><td><code>session_regenerate_id(true)</code></td><td>id nuevo al entrar, borra el viejo</td></tr>
+          <tr><td><code>$_SESSION = [];</code> · <code>setcookie(…, time() - 3600)</code> · <code>session_destroy()</code></td><td>salir</td></tr>
+          <tr><td><code>password_hash($clave, PASSWORD_DEFAULT)</code> · <code>password_verify($clave, $hash)</code></td><td>guardar · comprobar</td></tr>
+          <tr><td><code>bin2hex(random_bytes(32))</code> · <code>hash_equals($a, $b)</code></td><td>crear el token · compararlo</td></tr>
+          <tr><td><code>in_array($v, $lista, true)</code> · <code>array_key_exists($k, ORDENES)</code></td><td>listas blancas</td></tr>
+          <tr><td><code>fetchAll(PDO::FETCH_COLUMN)</code> · <code>http_build_query($filtro)</code></td><td>una columna como array · armar la parte del <code>?</code></td></tr>
+          <tr><td><code>header('Content-Disposition: attachment; filename="…"')</code></td><td>descargar en vez de mostrar</td></tr>
+          <tr><td><code>fopen('php://output', 'w')</code> · <code>fputcsv($f, $fila, ';', '"', '')</code></td><td>escribir el CSV en la respuesta</td></tr>
+          <tr><td><code>PHP_SAPI</code> · <code>$argv</code> · <code>STDIN</code></td><td>scripts de terminal</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tabla-scroll">
+      <table class="tabla">
+        <caption>Los comandos del Día 5</caption>
+        <thead><tr><th scope="col">Comando</th><th scope="col">Dónde</th><th scope="col">Qué hace</th></tr></thead>
+        <tbody>
+          <tr><td><code>php crear_usuario.php admin admin</code></td><td>bash</td><td>crear un usuario (pide la contraseña sin mostrarla)</td></tr>
+          <tr><td><code>sudo ls -l /var/lib/php/sessions/</code> · <code>sudo sh -c 'cat /var/lib/php/sessions/sess_*'</code></td><td>bash</td><td>ver los archivos de sesión y lo que tienen</td></tr>
+          <tr><td><code>curl -c $J</code> · <code>curl -b $J</code></td><td>bash</td><td>guardar las cookies · mandarlas (una sesión desde la terminal)</td></tr>
+          <tr><td><code>read -s -p "Contraseña: " CLAVE</code> · <code>unset CLAVE</code></td><td>bash</td><td>pedir una contraseña sin mostrarla ni dejarla en el historial</td></tr>
+          <tr><td><code>curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" URL</code></td><td>bash</td><td>código de estado y a dónde redirige</td></tr>
+          <tr><td><code>diff &lt;(curl -s "$RAW/f") f</code> · <code>diff -wB …</code></td><td>bash</td><td>qué cambia entre la VM y el repo · ignorando espacios y renglones vacíos</td></tr>
+          <tr><td><code>sed -i 's/^exigir_login();$/&amp;\n/' archivo</code></td><td>bash</td><td>agregar un renglón vacío después de una línea exacta</td></tr>
+          <tr><td><code>curl -s "$RAW/f" -o f</code></td><td>bash</td><td>traer un archivo del repo encima del de la VM</td></tr>
+          <tr><td><code>head -c 3 archivo.csv | od -An -tx1</code></td><td>bash</td><td>ver los primeros bytes (el BOM)</td></tr>
+          <tr><td><code>SELECT id, usuario, LEFT(password_hash, 7), rol FROM usuarios;</code></td><td>mysql&gt;</td><td>ver los usuarios sin mostrar el hash entero</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Día 6:</strong> JavaScript del lado del cliente (validar formularios, buscador en vivo, <code>fetch</code> y JSON) y Git con ramas, en un sistema nuevo.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">Día 5</span></footer>
+  </article>
+
+</main>
+
+<script type="application/json" id="datos-dia5">{"cookie": [{"d": "ida", "t": "Navegador → servidor", "m": "GET /gestion/index.php HTTP/1.1\nHost: 192.168.1.29\n(sin Cookie: todavía no tiene ninguna)", "j": "(ninguna)", "s": "(nada de este navegador)", "x": "El primer pedido. HTTP no tiene memoria: para el servidor, es un desconocido más."}, {"d": "vuelta", "t": "Servidor → navegador", "m": "HTTP/1.1 302 Found\nSet-Cookie: PHPSESSID=c57c0524166eb94c9af361a97dfad85d; path=/; HttpOnly; SameSite=Lax\nLocation: login.php", "j": "PHPSESSID=\nc57c0524166eb94c9af361a97dfad85d\nHttpOnly · SameSite=Lax", "s": "sess_c57c0524166eb94c9af361a97dfad85d\n(vacío)", "x": "exigir_login() llamó a session_start(). Como no vino cookie, PHP creó una sesión nueva, vacía, y mandó su id en Set-Cookie. En la sesión no hay usuario: redirige al login."}, {"d": "ida", "t": "Navegador → servidor", "m": "GET /gestion/login.php HTTP/1.1\nHost: 192.168.1.29\nCookie: PHPSESSID=c57c0524166eb94c9af361a97dfad85d", "j": "PHPSESSID=\nc57c0524166eb94c9af361a97dfad85d\nHttpOnly · SameSite=Lax", "s": "sess_c57c0524166eb94c9af361a97dfad85d\n(vacío)", "x": "El navegador devuelve la cookie solo, en cada pedido a ese servidor. Nadie tiene que acordarse de mandarla."}, {"d": "vuelta", "t": "Servidor → navegador", "m": "HTTP/1.1 200 OK\n\n<form action=\"login.php\" method=\"post\">\n  <input type=\"hidden\" name=\"csrf\" value=\"b56abcb7…\">\n  …", "j": "PHPSESSID=\nc57c0524166eb94c9af361a97dfad85d\nHttpOnly · SameSite=Lax", "s": "sess_c57c0524166eb94c9af361a97dfad85d\ncsrf|s:64:\"b56abcb7…\";", "x": "token_csrf() creó el token, lo guardó en la sesión y lo puso en el formulario. No hay Set-Cookie: el navegador ya tiene la suya."}, {"d": "ida", "t": "Navegador → servidor", "m": "POST /gestion/login.php HTTP/1.1\nCookie: PHPSESSID=c57c0524166eb94c9af361a97dfad85d\nContent-Type: application/x-www-form-urlencoded\n\nusuario=admin&clave=••••••••••••&csrf=b56abcb7…", "j": "PHPSESSID=\nc57c0524166eb94c9af361a97dfad85d\nHttpOnly · SameSite=Lax", "s": "sess_c57c0524166eb94c9af361a97dfad85d\ncsrf|s:64:\"b56abcb7…\";", "x": "La contraseña viaja en el cuerpo del POST. En la red del laboratorio va sin cifrar: en un servidor real, HTTPS."}, {"d": "srv", "t": "En el servidor", "m": "verificar_csrf()       ✓ el token coincide\npassword_verify(…)     ✓ la contraseña coincide con el hash\nsession_regenerate_id(true)\n$_SESSION['usuario'] = ['id' => 3, 'usuario' => 'admin', 'rol' => 'admin'];", "j": "PHPSESSID=\nc57c0524166eb94c9af361a97dfad85d\nHttpOnly · SameSite=Lax", "s": "sess_c57c0524166eb94c9af361a97dfad85d   ✗ borrado\nsess_82ccc0264e272d2def56b68d846b694d\ncsrf|s:64:\"b56abcb7…\";\nusuario|a:3:{s:2:\"id\";i:3;s:7:\"usuario\";s:5:\"admin\";s:3:\"rol\";s:5:\"admin\";}", "x": "Al entrar, el id cambia: el archivo viejo se borra (el true) y los datos pasan a uno nuevo. Si alguien conocía el id de antes, ya no le sirve."}, {"d": "vuelta", "t": "Servidor → navegador", "m": "HTTP/1.1 302 Found\nSet-Cookie: PHPSESSID=82ccc0264e272d2def56b68d846b694d; path=/; HttpOnly; SameSite=Lax\nLocation: index.php", "j": "PHPSESSID=\n82ccc0264e272d2def56b68d846b694d\nHttpOnly · SameSite=Lax", "s": "sess_82ccc0264e272d2def56b68d846b694d\ncsrf|s:64:\"b56abcb7…\";\nusuario|a:3:{s:2:\"id\";i:3;s:7:\"usuario\";s:5:\"admin\";s:3:\"rol\";s:5:\"admin\";}", "x": "Llega el id nuevo y el navegador reemplaza la cookie. PRG otra vez: después del POST, a una página GET."}, {"d": "ida", "t": "Navegador → servidor", "m": "GET /gestion/index.php HTTP/1.1\nCookie: PHPSESSID=82ccc0264e272d2def56b68d846b694d", "j": "PHPSESSID=\n82ccc0264e272d2def56b68d846b694d\nHttpOnly · SameSite=Lax", "s": "sess_82ccc0264e272d2def56b68d846b694d\ncsrf|s:64:\"b56abcb7…\";\nusuario|a:3:{s:2:\"id\";i:3;s:7:\"usuario\";s:5:\"admin\";s:3:\"rol\";s:5:\"admin\";}", "x": "Mismo pedido que al principio, pero ahora con la cookie de una sesión con usuario."}, {"d": "vuelta", "t": "Servidor → navegador", "m": "HTTP/1.1 200 OK\n\n… admin · admin [Salir]\n<h1>Docentes<\/h1> … Editar · Baja …", "j": "PHPSESSID=\n82ccc0264e272d2def56b68d846b694d\nHttpOnly · SameSite=Lax", "s": "sess_82ccc0264e272d2def56b68d846b694d\ncsrf|s:64:\"b56abcb7…\";\nusuario|a:3:{s:2:\"id\";i:3;s:7:\"usuario\";s:5:\"admin\";s:3:\"rol\";s:5:\"admin\";}", "x": "session_start() leyó el archivo y llenó $_SESSION. exigir_login() encuentra al usuario y deja pasar; es_admin() da true y aparece «Baja»."}, {"d": "ida", "t": "Navegador → servidor", "m": "POST /gestion/logout.php HTTP/1.1\nCookie: PHPSESSID=82ccc0264e272d2def56b68d846b694d\n\ncsrf=b56abcb7…", "j": "PHPSESSID=\n82ccc0264e272d2def56b68d846b694d\nHttpOnly · SameSite=Lax", "s": "sess_82ccc0264e272d2def56b68d846b694d\ncsrf|s:64:\"b56abcb7…\";\nusuario|a:3:{s:2:\"id\";i:3;s:7:\"usuario\";s:5:\"admin\";s:3:\"rol\";s:5:\"admin\";}", "x": "Salir es un formulario POST con el token: una imagen o un enlace de otra página no te pueden sacar del sistema."}, {"d": "vuelta", "t": "Servidor → navegador", "m": "HTTP/1.1 302 Found\nSet-Cookie: PHPSESSID=deleted; expires=Thu, 01 Jan 1970 00:00:01 GMT;\n            Max-Age=0; path=/; HttpOnly; SameSite=Lax\nLocation: login.php?salio=1", "j": "(ninguna)", "s": "sess_82ccc0264e272d2def56b68d846b694d   ✗ borrado\n(session_destroy)", "x": "$_SESSION vacío, cookie vencida (fecha de 1970: el navegador la borra) y archivo borrado. El próximo pedido vuelve a ser el de un desconocido."}], "hash": {"usuarios": [{"id": 1, "u": "admin", "c": "Ushuaia2026", "md5": "20b23fa2df138e04455dd848bda44573", "h": "$2y$12$RFYNMxeIfZs85ni/kH5PCulYggffPl.MD4Dy9HBFNkZrrhcml8PcS", "rol": "admin"}, {"id": 2, "u": "operador1", "c": "laura1985", "md5": "3989cdc35e946b6c7db4a5b76a070adf", "h": "$2y$12$4eAC2Mfa.PTES0sGQsMYeeOi4NRgIN.mvD3jt7Op9cnQIgVBqp0H6", "rol": "operador"}, {"id": 3, "u": "operador2", "c": "Ushuaia2026", "md5": "20b23fa2df138e04455dd848bda44573", "h": "$2y$12$kBECJsaIymchs2onCCv5G.k7Z.TiPXiMr3AR5WcMWP1.tpI/pHF3u", "rol": "operador"}], "otra": "$2y$12$i8ENQRgjon1HL6ws7i8hieCKmljjOdlNdhcMH3YepgPSBsG69b7Tm"}, "roles": {"pedidos": [["GET index.php", ["302 → login.php", "200 · listado sin «Baja»", "200 · listado con «Baja»"]], ["GET materias.php", ["302 → login.php", "200 · docentes por materia", "200 · docentes por materia"]], ["GET exportar.php", ["302 → login.php", "200 · archivo CSV", "200 · archivo CSV"]], ["POST alta.php (con token)", ["302 → login.php", "302 → index.php?ok=alta", "302 → index.php?ok=alta"]], ["GET baja.php?id=7", ["302 → login.php", "403 · «Esta acción es solo para administradores.»", "200 · confirmación"]], ["POST baja.php?id=7 (con token)", ["302 → login.php", "403 · no se borra", "302 → index.php?ok=baja"]]], "x": ["Sin sesión, todas las páginas protegidas responden 302 al login: exigir_login() corta antes de tocar la base.", "El operador consulta, carga y modifica. No ve «Baja», y si escribe la URL de baja.php a mano, exigir_admin() responde 403.", "El admin puede todo, también la baja. Igual necesita el token: el rol dice quién puede, el token prueba que el pedido salió del formulario."]}, "csrf": [{"b": "Nuestro formulario", "p": "POST /gestion/baja.php?id=7\nCookie: PHPSESSID=82ccc0264e272d2def56b68d846b694d\n\ncsrf=b56abcb7…", "d4": ["302", "borra al docente", "ok"], "d5": ["302 → index.php?ok=baja", "borra al docente", "ok"], "x": "Es el caso normal: el admin confirmó en el formulario del sistema. Trae la cookie y el token correcto, así que pasa."}, {"b": "curl sin nada (Día 4)", "p": "POST /gestion/baja.php?id=12\n(sin cookie, sin token)", "d4": ["302", "borró a «Prueba, Curl»", "mal"], "d5": ["302 → login.php", "no borra: nadie entró", "ok"], "x": "Lo que pasó al cerrar el Día 4. Ahora lo frena el login: exigir_admin() ve que no hay sesión y manda al login antes de buscar al docente."}, {"b": "curl con una sesión, sin token", "p": "POST /gestion/baja.php?id=7\nCookie: PHPSESSID=82ccc0264e272d2def56b68d846b694d\n(sin token)", "d4": ["302", "borra", "mal"], "d5": ["403", "«El formulario no es válido o venció…»", "ok"], "x": "Aunque tenga una cookie válida, no conoce el token: verificar_csrf() corta con 403. Es la prueba que se hizo con curl -b."}, {"b": "Una página de otro sitio", "p": "<form action=\"http://192.168.1.29/gestion/baja.php?id=7\" method=\"post\">\n<script>document.forms[0].submit()<\/script>\n(la abre el admin, con la sesión del sistema abierta)", "d4": ["302", "borra sin que el admin se entere", "mal"], "d5": ["302 → login.php", "no borra: la cookie no viaja", "ok"], "x": "Es el ataque CSRF. Con SameSite=Lax el navegador no manda la cookie en un POST que viene de otro sitio, así que el sistema lo ve sin sesión. Y si un navegador viejo la mandara, igual faltaría el token: 403."}, {"b": "Un token inventado", "p": "POST /gestion/baja.php?id=7\nCookie: PHPSESSID=82ccc0264e272d2def56b68d846b694d\n\ncsrf=1234", "d4": ["302", "borra", "mal"], "d5": ["403", "hash_equals() da false", "ok"], "x": "El token tiene 64 caracteres al azar (32 bytes): adivinarlo es imposible en la práctica. Uno de otra sesión tampoco sirve: se compara con el de esta sesión."}, {"b": "El operador, con su token", "p": "POST /gestion/baja.php?id=7\nCookie: PHPSESSID=5d0e19b7a4c38f62e1d9a07b3c5f8e24\n\ncsrf=5ee8e26b…", "d4": ["302", "borra", "mal"], "d5": ["403", "«Esta acción es solo para administradores.»", "ok"], "x": "El token es válido, pero el rol no alcanza. El token prueba de dónde salió el pedido, no quién tiene permiso: para eso está exigir_admin()."}], "lis": {"materias": ["Base de Datos", "Programación I", "Redes I", "Software II"], "res": {"|apellido": [["Benítez", "Damián", "33221100", "dbenitez@mail.com", "Base de Datos"], ["Benítez", "Damián", "33221100", "dbenitez@mail.com", "Programación I"], ["Benítez", "Damián", "33221100", "dbenitez@mail.com", "Software II"], ["Fernández", "Martín", "31987654", "mfernandez@mail.com", "Redes I"], ["Fernández", "Martín", "31987654", "mfernandez@mail.com", "Software II"], ["Gómez", "Laura", "28456123", "lgomez@mail.com", "Base de Datos"], ["Gómez", "Laura", "28456123", "lgomez@mail.com", "Redes I"], ["Luna", "Ricardo", "29887766", "rluna@mail.com", "Programación I"], ["Luna", "Ricardo", "29887766", "rluna@mail.com", "Redes I"], ["Medina", "Sofía", "38765432", "smedina@mail.com", "Redes I"], ["Paz", "Diego", "27654321", null, "Base de Datos"], ["Ríos", "Carolina", "35123789", "crios@mail.com", "Redes I"], ["Ríos", "Carolina", "35123789", "crios@mail.com", "Software II"]], "|materia": [["Benítez", "Damián", "33221100", "dbenitez@mail.com", "Base de Datos"], ["Gómez", "Laura", "28456123", "lgomez@mail.com", "Base de Datos"], ["Paz", "Diego", "27654321", null, "Base de Datos"], ["Benítez", "Damián", "33221100", "dbenitez@mail.com", "Programación I"], ["Luna", "Ricardo", "29887766", "rluna@mail.com", "Programación I"], ["Fernández", "Martín", "31987654", "mfernandez@mail.com", "Redes I"], ["Gómez", "Laura", "28456123", "lgomez@mail.com", "Redes I"], ["Luna", "Ricardo", "29887766", "rluna@mail.com", "Redes I"], ["Medina", "Sofía", "38765432", "smedina@mail.com", "Redes I"], ["Ríos", "Carolina", "35123789", "crios@mail.com", "Redes I"], ["Benítez", "Damián", "33221100", "dbenitez@mail.com", "Software II"], ["Fernández", "Martín", "31987654", "mfernandez@mail.com", "Software II"], ["Ríos", "Carolina", "35123789", "crios@mail.com", "Software II"]], "Base de Datos|apellido": [["Benítez", "Damián", "33221100", "dbenitez@mail.com", "Base de Datos"], ["Gómez", "Laura", "28456123", "lgomez@mail.com", "Base de Datos"], ["Paz", "Diego", "27654321", null, "Base de Datos"]], "Base de Datos|materia": [["Benítez", "Damián", "33221100", "dbenitez@mail.com", "Base de Datos"], ["Gómez", "Laura", "28456123", "lgomez@mail.com", "Base de Datos"], ["Paz", "Diego", "27654321", null, "Base de Datos"]], "Programación I|apellido": [["Benítez", "Damián", "33221100", "dbenitez@mail.com", "Programación I"], ["Luna", "Ricardo", "29887766", "rluna@mail.com", "Programación I"]], "Programación I|materia": [["Benítez", "Damián", "33221100", "dbenitez@mail.com", "Programación I"], ["Luna", "Ricardo", "29887766", "rluna@mail.com", "Programación I"]], "Redes I|apellido": [["Fernández", "Martín", "31987654", "mfernandez@mail.com", "Redes I"], ["Gómez", "Laura", "28456123", "lgomez@mail.com", "Redes I"], ["Luna", "Ricardo", "29887766", "rluna@mail.com", "Redes I"], ["Medina", "Sofía", "38765432", "smedina@mail.com", "Redes I"], ["Ríos", "Carolina", "35123789", "crios@mail.com", "Redes I"]], "Redes I|materia": [["Fernández", "Martín", "31987654", "mfernandez@mail.com", "Redes I"], ["Gómez", "Laura", "28456123", "lgomez@mail.com", "Redes I"], ["Luna", "Ricardo", "29887766", "rluna@mail.com", "Redes I"], ["Medina", "Sofía", "38765432", "smedina@mail.com", "Redes I"], ["Ríos", "Carolina", "35123789", "crios@mail.com", "Redes I"]], "Software II|apellido": [["Benítez", "Damián", "33221100", "dbenitez@mail.com", "Software II"], ["Fernández", "Martín", "31987654", "mfernandez@mail.com", "Software II"], ["Ríos", "Carolina", "35123789", "crios@mail.com", "Software II"]], "Software II|materia": [["Benítez", "Damián", "33221100", "dbenitez@mail.com", "Software II"], ["Fernández", "Martín", "31987654", "mfernandez@mail.com", "Software II"], ["Ríos", "Carolina", "35123789", "crios@mail.com", "Software II"]]}, "ordenes": ["apellido", "materia"], "sql_orden": {"apellido": "d.apellido, d.nombre, i.cargo_materia", "materia": "i.cargo_materia, d.apellido, d.nombre"}, "atajos": [{"b": "Redes I", "m": "Redes I", "o": "apellido"}, {"b": "?materia=Física", "m": "Física", "o": "apellido"}, {"b": "?materia=' OR 1=1 -- ", "m": "' OR 1=1 -- ", "o": "apellido"}, {"b": "?orden=dni DESC", "m": "", "o": "dni DESC"}, {"b": "?orden=apellido; DROP TABLE docentes", "m": "Software II", "o": "apellido; DROP TABLE docentes"}]}, "csv": [["Fernández", "Martín", "31987654", "mfernandez@mail.com", "Redes I"], ["Gómez", "Laura", "28456123", "lgomez@mail.com", "Redes I"], ["Luna", "Ricardo", "29887766", "rluna@mail.com", "Redes I"], ["Medina", "Sofía", "38765432", "smedina@mail.com", "Redes I"], ["Ríos", "Carolina", "35123789", "crios@mail.com", "Redes I"]], "quiz": {"repaso": [{"h": "<span class=\"c-etq\">&lt;?php<\/span>\n<span class=\"c-com\">// pagina1.php (sin session_start)<\/span>\n<span class=\"c-atr\">$_SESSION<\/span>[<span class=\"c-str\">'usuario'<\/span>] = <span class=\"c-str\">'admin'<\/span>;\n\n<span class=\"c-com\">// pagina2.php (con session_start)<\/span>\n<span class=\"c-fun\">session_start<\/span>();\n<span class=\"c-fun\">var_dump<\/span>(<span class=\"c-atr\">$_SESSION<\/span>[<span class=\"c-str\">'usuario'<\/span>] ?? <span class=\"c-num\">null<\/span>);", "q": "¿Qué imprime pagina2.php?", "op": ["string(5) \"admin\"", "NULL", "Error: sesión no iniciada"], "ok": 1, "x": "Sin session_start(), $_SESSION es un array común: se pierde al terminar el script. Por eso exigir_login() y token_csrf() llaman primero a iniciar_sesion()."}, {"h": "<span class=\"c-etq\">&lt;?php<\/span>\n<span class=\"c-atr\">$a<\/span> = <span class=\"c-fun\">password_hash<\/span>(<span class=\"c-str\">'Ushuaia2026'<\/span>, <span class=\"c-num\">PASSWORD_DEFAULT<\/span>);\n<span class=\"c-atr\">$b<\/span> = <span class=\"c-fun\">password_hash<\/span>(<span class=\"c-str\">'Ushuaia2026'<\/span>, <span class=\"c-num\">PASSWORD_DEFAULT<\/span>);\n<span class=\"c-fun\">var_dump<\/span>(<span class=\"c-atr\">$a<\/span> === <span class=\"c-atr\">$b<\/span>);", "q": "¿Qué imprime?", "op": ["bool(true)", "bool(false)"], "ok": 1, "x": "Cada password_hash() usa una sal nueva al azar: la misma contraseña da hashes distintos. Por eso no se compara con ===: se usa password_verify()."}, {"h": "<span class=\"c-etq\">&lt;?php<\/span>\n<span class=\"c-com\">// $hash es el de 'Ushuaia2026'<\/span>\n<span class=\"c-fun\">var_dump<\/span>(<span class=\"c-fun\">password_verify<\/span>(<span class=\"c-str\">'ushuaia2026'<\/span>, <span class=\"c-atr\">$hash<\/span>));", "q": "¿Qué imprime?", "op": ["bool(true)", "bool(false)"], "ok": 1, "x": "La contraseña distingue mayúsculas: 'ushuaia2026' no es 'Ushuaia2026'. Por eso en login.php la contraseña no pasa por limpiar() ni por ninguna otra transformación."}, {"h": "<span class=\"c-etq\">&lt;?php<\/span>\n<span class=\"c-fun\">function<\/span> <span class=\"c-fun\">exigir_login<\/span>(): <span class=\"c-num\">void<\/span>\n{\n    <span class=\"c-fun\">session_start<\/span>();\n    <span class=\"c-fun\">if<\/span> (!<span class=\"c-fun\">isset<\/span>(<span class=\"c-atr\">$_SESSION<\/span>[<span class=\"c-str\">'usuario'<\/span>])) {\n        <span class=\"c-fun\">header<\/span>(<span class=\"c-str\">'Location: login.php'<\/span>);   <span class=\"c-com\">// sin exit<\/span>\n    }\n}\n<span class=\"c-fun\">exigir_login<\/span>();\n<span class=\"c-com\">// … sigue el listado de docentes<\/span>", "q": "Sin sesión, con curl: ¿llega el listado?", "op": ["No: el header lo corta", "Sí: el HTML viaja en la respuesta del 302"], "ok": 1, "x": "header() solo agrega una cabecera. El navegador se va al login y no muestra el cuerpo, pero curl sí lo ve: el listado completo. Por eso redirigir() termina con exit."}, {"h": "<span class=\"c-etq\">&lt;?php<\/span>\n<span class=\"c-atr\">$stmt<\/span> = <span class=\"c-atr\">$pdo<\/span>-&gt;<span class=\"c-fun\">prepare<\/span>(<span class=\"c-str\">'SELECT * FROM docentes ORDER BY :orden'<\/span>);\n<span class=\"c-atr\">$stmt<\/span>-&gt;<span class=\"c-fun\">execute<\/span>([<span class=\"c-str\">'orden'<\/span> =&gt; <span class=\"c-str\">'apellido'<\/span>]);", "q": "¿Cómo quedan ordenados?", "op": ["Por apellido", "Sin orden útil: ordena por el texto fijo 'apellido'", "Error de sintaxis"], "ok": 1, "x": "Un marcador es siempre un valor: es como escribir ORDER BY 'apellido', una constante igual para todas las filas. Para elegir columnas se usa una lista blanca, como ORDENES."}, {"h": "<span class=\"c-etq\">&lt;?php<\/span>\n<span class=\"c-atr\">$materias<\/span> = [<span class=\"c-str\">'Base de Datos'<\/span>, <span class=\"c-str\">'Programación I'<\/span>, <span class=\"c-str\">'Redes I'<\/span>, <span class=\"c-str\">'Software II'<\/span>];\n<span class=\"c-fun\">var_dump<\/span>(<span class=\"c-fun\">in_array<\/span>(<span class=\"c-str\">'redes i'<\/span>, <span class=\"c-atr\">$materias<\/span>, <span class=\"c-num\">true<\/span>));", "q": "¿Qué imprime?", "op": ["bool(true)", "bool(false)"], "ok": 1, "x": "in_array con true compara exacto, tipo y letras: 'redes i' no está en la lista. En leer_filtro(), un valor que no está queda en '' y se muestran todas."}, {"h": "<span class=\"c-etq\">&lt;?php<\/span>\n<span class=\"c-com\">// una sesión recién creada: todavía no tiene token<\/span>\n<span class=\"c-atr\">$_SESSION<\/span>[<span class=\"c-str\">'csrf'<\/span>] = <span class=\"c-str\">''<\/span>;\n<span class=\"c-atr\">$enviado<\/span> = <span class=\"c-str\">''<\/span>;   <span class=\"c-com\">// el POST no trajo token<\/span>\n<span class=\"c-fun\">var_dump<\/span>(<span class=\"c-fun\">hash_equals<\/span>(<span class=\"c-atr\">$_SESSION<\/span>[<span class=\"c-str\">'csrf'<\/span>], <span class=\"c-atr\">$enviado<\/span>));", "q": "¿Qué imprime?", "op": ["bool(true)", "bool(false)"], "ok": 0, "x": "Dos textos vacíos son iguales. Por eso verificar_csrf() pregunta primero empty($_SESSION['csrf']): sin token en la sesión, se rechaza siempre."}, {"h": "<span class=\"c-etq\">&lt;?php<\/span>\n<span class=\"c-atr\">$f<\/span> = <span class=\"c-fun\">fopen<\/span>(<span class=\"c-str\">'php://output'<\/span>, <span class=\"c-str\">'w'<\/span>);\n<span class=\"c-fun\">fputcsv<\/span>(<span class=\"c-atr\">$f<\/span>, [<span class=\"c-str\">'Redes I'<\/span>, <span class=\"c-str\">'lgomez@mail.com'<\/span>], <span class=\"c-str\">';'<\/span>, <span class=\"c-str\">'\"'<\/span>, <span class=\"c-str\">''<\/span>);", "q": "¿Qué línea sale?", "op": ["Redes I;lgomez@mail.com", "\"Redes I\";lgomez@mail.com", "\"Redes I\";\"lgomez@mail.com\""], "ok": 1, "x": "fputcsv pone comillas cuando el texto tiene espacios, el separador, comillas o saltos de línea. 'Redes I' tiene un espacio; el email no tiene ninguno de esos, así que va sin comillas. Es lo que se vio en el archivo real."}, {"h": "<span class=\"c-etq\">&lt;?php<\/span>\n<span class=\"c-com\">// en un &lt;script&gt; inyectado en una página del sistema:<\/span>\n<span class=\"c-com\">//   alert(document.cookie);<\/span>\n<span class=\"c-com\">// la cookie PHPSESSID se creó con 'httponly' =&gt; true<\/span>", "q": "¿Aparece PHPSESSID en el alert?", "op": ["Sí", "No"], "ok": 1, "x": "Con HttpOnly, el navegador manda la cookie en cada pedido pero no se la muestra a JavaScript. Un XSS no puede robarla así; igual, la defensa principal es e()."}]}}</script>
+<script src="../assets/js/comun.js"></script>
+<script src="../assets/js/preguntas.js"></script>
+<script src="../assets/js/dia05.js"></script>
+</body>
+</html>

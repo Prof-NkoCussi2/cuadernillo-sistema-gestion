@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Día 7 — Linux admin + archivos · Sistema de Legajos</title>
+  <meta name="description" content="Día 7 del Proyecto Integrador de Software II (Sistema de Legajos): usuarios, grupos y permisos (chmod, chown, setgid, umask), servicios con systemctl, logs de Apache y journalctl, backup automático de la base con mysqldump, cron y rotación, restaurar y comprobar con CHECKSUM TABLE, firewall con ufw, carpetas compartidas con Samba y permisos de compartido contra NTFS en Windows. Con simuladores y autoevaluación.">
+  <meta name="theme-color" content="#4F46E5">
+  <link rel="icon" href="data:,">
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="preload" href="../assets/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/estilos.css">
+</head>
+<body data-dia="7">
+
+<!-- ====== Íconos ====== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-servidor" viewBox="0 0 48 48">
+      <rect x="8" y="5" width="32" height="12" rx="2" style="fill:var(--ac)"/>
+      <rect x="8" y="18" width="32" height="12" rx="2" style="fill:var(--ac2)"/>
+      <rect x="8" y="31" width="32" height="12" rx="2"/>
+      <rect x="8" y="5" width="32" height="12" rx="2"/>
+      <rect x="8" y="18" width="32" height="12" rx="2"/>
+      <path d="M14 11h2M14 24h2M14 37h2M24 37h10"/>
+    </symbol>
+    <symbol id="i-atras" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-descarga" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-foco" viewBox="0 0 48 48">
+      <path d="M24 2.5v4M10 8.5l2.8 2.8M38 8.5l-2.8 2.8M4 22h4M40 22h4"/>
+      <path d="M24 12a10 10 0 0 0-6.2 17.8c1.4 1.2 2.2 2.6 2.2 4.2v1h8v-1c0-1.6.8-3 2.2-4.2A10 10 0 0 0 24 12z" style="fill:var(--ac)"/>
+      <path d="M20 39h8M21.5 43h5"/>
+    </symbol>
+    <symbol id="i-micro" viewBox="0 0 48 48">
+      <rect x="17" y="4" width="14" height="24" rx="7" style="fill:var(--ac)"/>
+      <path d="M11 22a13 13 0 0 0 26 0M24 35v8M17 43h14"/>
+    </symbol>
+    <symbol id="i-codigo" viewBox="0 0 48 48">
+      <rect x="4" y="8" width="40" height="32" rx="4" style="fill:var(--ac2)"/>
+      <path d="M8 8h32a4 4 0 0 1 4 4v4H4v-4a4 4 0 0 1 4-4z" style="fill:var(--ac)"/>
+      <rect x="4" y="8" width="40" height="32" rx="4"/>
+      <path d="M4 16h40M18 22l-6 5 6 5M30 22l6 5-6 5M26 20l-4 15"/>
+    </symbol>
+    <symbol id="i-caja" viewBox="0 0 48 48">
+      <rect x="5" y="7" width="11" height="9" rx="2" style="fill:var(--ac)"/>
+      <rect x="5" y="20" width="11" height="9" rx="2" style="fill:var(--ac)"/>
+      <rect x="5" y="33" width="11" height="9" rx="2" style="fill:var(--ac)"/>
+      <rect x="20" y="7" width="23" height="9" rx="2" style="fill:var(--ac2)"/>
+      <rect x="5" y="7" width="11" height="9" rx="2"/><rect x="5" y="20" width="11" height="9" rx="2"/><rect x="5" y="33" width="11" height="9" rx="2"/>
+      <rect x="20" y="7" width="23" height="9" rx="2"/><rect x="20" y="20" width="23" height="9" rx="2"/><rect x="20" y="33" width="23" height="9" rx="2"/>
+    </symbol>
+    <symbol id="i-vueltas" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="15" style="fill:var(--ac2)"/>
+      <path d="M38 17a15 15 0 0 0-27-3M10 31a15 15 0 0 0 27 3"/>
+      <path d="M10 7v8h8M38 41v-8h-8"/>
+    </symbol>
+    <symbol id="i-reloj" viewBox="0 0 48 48">
+      <circle cx="24" cy="26" r="17" style="fill:var(--ac2)"/>
+      <circle cx="24" cy="26" r="17"/>
+      <path d="M24 16v10l7 5M19 4h10M24 4v5"/>
+    </symbol>
+    <symbol id="i-form" viewBox="0 0 48 48">
+      <rect x="7" y="4" width="34" height="40" rx="4" style="fill:var(--ac2)"/>
+      <rect x="7" y="4" width="34" height="40" rx="4"/>
+      <rect x="13" y="11" width="22" height="6" rx="1.5" style="fill:var(--blanco, #fff)"/>
+      <rect x="13" y="21" width="22" height="6" rx="1.5" style="fill:var(--blanco, #fff)"/>
+      <rect x="13" y="11" width="22" height="6" rx="1.5"/><rect x="13" y="21" width="22" height="6" rx="1.5"/>
+      <rect x="22" y="32" width="13" height="6" rx="3" style="fill:var(--ac)"/>
+    </symbol>
+    <symbol id="i-escudo" viewBox="0 0 48 48">
+      <path d="M24 4l16 6v12c0 10-7 18-16 22C15 40 8 32 8 22V10z" style="fill:var(--ac2)"/>
+      <path d="M17 24l5 5 9-10"/>
+    </symbol>
+    <symbol id="i-piezas" viewBox="0 0 48 48">
+      <rect x="6" y="5" width="36" height="9" rx="2" style="fill:var(--ac)"/>
+      <rect x="6" y="18" width="36" height="16" rx="2" style="fill:var(--ac2)"/>
+      <rect x="6" y="38" width="36" height="6" rx="2" style="fill:var(--ac)"/>
+      <rect x="6" y="5" width="36" height="9" rx="2"/><rect x="6" y="18" width="36" height="16" rx="2"/><rect x="6" y="38" width="36" height="6" rx="2"/>
+    </symbol>
+    <symbol id="i-impresora" viewBox="0 0 48 48">
+      <rect x="13" y="4" width="22" height="12" rx="1.5"/>
+      <rect x="5" y="16" width="38" height="18" rx="4" style="fill:var(--ac)"/>
+      <rect x="13" y="28" width="22" height="16" rx="1.5" style="fill:var(--ac2)"/>
+      <rect x="5" y="16" width="38" height="18" rx="4"/><rect x="13" y="28" width="22" height="16" rx="1.5"/>
+      <path d="M18 34h12M18 39h8M36 22h2"/>
+    </symbol>
+    <symbol id="i-base" viewBox="0 0 48 48">
+      <ellipse cx="24" cy="10" rx="15" ry="5" style="fill:var(--ac)"/>
+      <path d="M9 10v28c0 2.8 6.7 5 15 5s15-2.2 15-5V10" style="fill:var(--ac2)"/>
+      <ellipse cx="24" cy="10" rx="15" ry="5"/>
+      <path d="M9 10v28c0 2.8 6.7 5 15 5s15-2.2 15-5V10M9 19c0 2.8 6.7 5 15 5s15-2.2 15-5M9 28.5c0 2.8 6.7 5 15 5s15-2.2 15-5"/>
+    </symbol>
+    <symbol id="i-candado" viewBox="0 0 48 48">
+      <rect x="9" y="21" width="30" height="22" rx="4" style="fill:var(--ac2)"/>
+      <rect x="9" y="21" width="30" height="22" rx="4"/>
+      <path d="M16 21v-6a8 8 0 0 1 16 0v6"/>
+      <circle cx="24" cy="31" r="3" style="fill:var(--ac)"/>
+      <path d="M24 34v4"/>
+    </symbol>
+    <symbol id="i-llave" viewBox="0 0 48 48">
+      <circle cx="15" cy="24" r="9" style="fill:var(--ac2)"/>
+      <circle cx="15" cy="24" r="9"/>
+      <circle cx="15" cy="24" r="3" style="fill:var(--ac)"/>
+      <path d="M24 24h20M36 24v7M42 24v5"/>
+    </symbol>
+    <symbol id="i-tabla" viewBox="0 0 48 48">
+      <rect x="5" y="8" width="38" height="32" rx="3" style="fill:var(--ac2)"/>
+      <rect x="5" y="8" width="38" height="9" rx="3" style="fill:var(--ac)"/>
+      <rect x="5" y="8" width="38" height="32" rx="3"/>
+      <path d="M5 17h38M5 25h38M5 33h38M19 17v23"/>
+    </symbol>
+    <symbol id="i-navegador" viewBox="0 0 48 48">
+      <rect x="4" y="7" width="40" height="34" rx="4" style="fill:var(--ac2)"/>
+      <path d="M8 7h32a4 4 0 0 1 4 4v5H4v-5a4 4 0 0 1 4-4z" style="fill:var(--ac)"/>
+      <rect x="4" y="7" width="40" height="34" rx="4"/>
+      <path d="M4 16h40M10 11.5h.5M15 11.5h.5M20 11.5h.5M12 25h16M12 32h10"/>
+    </symbol>
+    <symbol id="i-arbol" viewBox="0 0 48 48">
+      <rect x="17" y="4" width="14" height="9" rx="2" style="fill:var(--ac)"/>
+      <rect x="4" y="34" width="12" height="9" rx="2" style="fill:var(--ac2)"/>
+      <rect x="18" y="34" width="12" height="9" rx="2" style="fill:var(--ac2)"/>
+      <rect x="32" y="34" width="12" height="9" rx="2" style="fill:var(--ac2)"/>
+      <rect x="17" y="4" width="14" height="9" rx="2"/><rect x="4" y="34" width="12" height="9" rx="2"/><rect x="18" y="34" width="12" height="9" rx="2"/><rect x="32" y="34" width="12" height="9" rx="2"/>
+      <path d="M24 13v10M10 34v-6h28v6M24 23v11"/>
+    </symbol>
+    <symbol id="i-lupa" viewBox="0 0 48 48">
+      <circle cx="20" cy="20" r="13" style="fill:var(--ac2)"/>
+      <circle cx="20" cy="20" r="13"/>
+      <path d="M30 30l13 13" style="stroke-width:5"/>
+      <path d="M13 17a8 8 0 0 1 7-5"/>
+    </symbol>
+    <symbol id="i-llaves" viewBox="0 0 48 48">
+      <rect x="6" y="6" width="36" height="36" rx="6" style="fill:var(--ac2)"/>
+      <rect x="6" y="6" width="36" height="36" rx="6"/>
+      <path d="M19 14c-3 0-4 1.5-4 4v3c0 2-1 3-3 3 2 0 3 1 3 3v3c0 2.5 1 4 4 4M29 14c3 0 4 1.5 4 4v3c0 2 1 3 3 3-2 0-3 1-3 3v3c0 2.5-1 4-4 4"/>
+    </symbol>
+    <symbol id="i-carpeta" viewBox="0 0 48 48">
+      <path d="M4 12a3 3 0 0 1 3-3h11l4 5h19a3 3 0 0 1 3 3v21a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z" style="fill:var(--ac2)"/>
+      <path d="M4 12a3 3 0 0 1 3-3h11l4 5h19a3 3 0 0 1 3 3v21a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/>
+      <rect x="15" y="22" width="18" height="11" rx="2" style="fill:var(--ac)"/>
+      <rect x="15" y="22" width="18" height="11" rx="2"/>
+    </symbol>
+    <symbol id="i-rama" viewBox="0 0 48 48">
+      <circle cx="13" cy="9" r="5" style="fill:var(--ac)"/><circle cx="13" cy="39" r="5" style="fill:var(--ac)"/><circle cx="35" cy="17" r="5" style="fill:var(--ac2)"/>
+      <circle cx="13" cy="9" r="5"/><circle cx="13" cy="39" r="5"/><circle cx="35" cy="17" r="5"/>
+      <path d="M13 14v20M35 22c0 9-12 8-19 14"/>
+    </symbol>
+    <symbol id="i-camara" viewBox="0 0 48 48">
+      <path d="M5 16a3 3 0 0 1 3-3h7l3-5h12l3 5h7a3 3 0 0 1 3 3v21a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z" style="fill:var(--ac2)"/>
+      <path d="M5 16a3 3 0 0 1 3-3h7l3-5h12l3 5h7a3 3 0 0 1 3 3v21a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/>
+      <circle cx="24" cy="26" r="8" style="fill:var(--ac)"/><circle cx="24" cy="26" r="8"/>
+    </symbol>
+  </defs>
+</svg>
+
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="barra">
+  <div class="barra__fila">
+    <a class="boton" href="../index.html"><svg aria-hidden="true" focusable="false"><use href="#i-atras"/></svg><span>Índice</span></a>
+    <span class="barra__titulo">Día 7 — Linux admin + archivos</span>
+    <button class="boton" type="button" data-imprimir aria-label="Guardar en PDF">
+      <svg aria-hidden="true" focusable="false"><use href="#i-descarga"/></svg><span><span class="boton__largo">Guardar </span>PDF</span>
+    </button>
+  </div>
+  <nav class="partes" aria-label="Partes del Día 7">
+    <a href="#pag-71">71 · El día</a>
+    <a href="#pag-72">72 · Permisos</a>
+    <a href="#pag-73">73 · setgid y umask</a>
+    <a href="#pag-74">74 · systemctl</a>
+    <a href="#pag-75">75 · Logs</a>
+    <a href="#pag-76">76 · Backup a mano</a>
+    <a href="#pag-77">77 · backup.sh</a>
+    <a href="#pag-78">78 · cron</a>
+    <a href="#pag-79">79 · Restaurar</a>
+    <a href="#pag-80">80 · ufw</a>
+    <a href="#pag-81">81 · Samba</a>
+    <a href="#pag-82">82 · Desde Windows</a>
+    <a href="#pag-83">83 · NTFS</a>
+    <a href="#profundizar">Para profundizar</a>
+    <a href="#repaso">Desafío</a>
+    <a href="#preguntas">Preguntas</a>
+    <a href="#resumen">Resumen</a>
+  </nav>
+</header>
+
+<main id="contenido" class="laminas">
+  <h1 class="sr-only">Día 7 — Linux admin + archivos</h1>
+
+  <!-- =================== LÁMINA 71 =================== -->
+  <article class="lamina" id="pag-71" aria-labelledby="t71">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 7</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t71"><span class="tit__num">71.</span> Linux admin + archivos: el servidor, administrado</h2>
+      <p class="tit__sub">Permisos, servicios, backup, firewall y carpetas compartidas</p>
+    </div>
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-servidor"/></svg>
+      <p>Hasta ahora construimos los sistemas. Hoy los <strong>administramos</strong>: quién puede leer y escribir cada carpeta, cómo se controlan los servicios, dónde mirar cuando algo falla, una <strong>copia de seguridad automática</strong> de la base que se restaura de verdad, un <strong>firewall</strong> que deja pasar solo lo necesario y una <strong>carpeta compartida</strong> para las PC con Windows, con permisos por usuario.</p>
+    </div>
+    <div class="par">
+      <div class="verif">    <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Lo que se hizo en el servidor</caption>
+            <thead><tr><th scope="col">Tema</th><th scope="col">Para qué sirve</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Usuarios, grupos y permisos</th><td>que cada uno lea o escriba solo lo suyo (<code>chmod</code>, <code>chown</code>, setgid, <code>umask</code>)</td></tr>
+              <tr><th scope="row"><code>systemctl</code> y logs</th><td>controlar Apache y Samba, y saber qué pasó (<code>access.log</code>, <code>error.log</code>, <code>journalctl</code>)</td></tr>
+              <tr class="clave"><th scope="row">Backup con cron</th><td><code>scripts/backup.sh</code>: una copia por día de la base <code>escuela</code>, comprimida y con rotación</td></tr>
+              <tr><th scope="row">Restaurar</th><td>cargar la copia en una base de prueba y comparar: un backup sin probar no sirve</td></tr>
+              <tr><th scope="row"><code>ufw</code></th><td>el firewall: todo lo que entra se niega, salvo SSH, la web y Samba desde la red</td></tr>
+              <tr><th scope="row">Samba</th><td>carpetas del servidor que Windows ve como <code>\\192.168.1.29\docentes</code></td></tr>
+              <tr><th scope="row">Windows</th><td>permisos de compartido contra NTFS: <strong>gana el más restrictivo</strong></td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      <div class="verif">    <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Dónde quedó cada cosa</caption>
+            <thead><tr><th scope="col">Qué</th><th scope="col">Dónde</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">El script (fuente)</th><td><code class="cod-ruta">scripts/backup.sh</code> en <code>sistema-gestion-full</code></td></tr>
+              <tr><th scope="row">El script que corre cron</th><td><code class="cod-ruta">/usr/local/sbin/backup-escuela.sh</code> (de root, 755)</td></tr>
+              <tr><th scope="row">Las copias</th><td><code class="cod-ruta">/var/backups/escuela/</code> (solo root, 700)</td></tr>
+              <tr><th scope="row">La programación</th><td>crontab de root: <code>30 2 * * *</code></td></tr>
+              <tr><th scope="row">Las carpetas compartidas</th><td><code class="cod-ruta">/srv/samba/docentes</code> y <code class="cod-ruta">/srv/samba/secretaria</code></td></tr>
+              <tr><th scope="row">La configuración de Samba</th><td><code class="cod-ruta">/etc/samba/smb.conf</code> (el original en <code class="cod-ruta">smb.conf.original</code>)</td></tr>
+              <tr><th scope="row">Las reglas del firewall</th><td><code>sudo ufw status verbose</code></td></tr>
+            </tbody>
+          </table>
+        </div></div>
+    </div>
+    <div class="g2 par--igual">
+    <div class="nota">
+          <h3>Un commit en el sistema completo</h3>
+          <p>El backup es parte del proyecto: <a href="https://github.com/Prof-NkoCussi/sistema-gestion-full"><code>sistema-gestion-full</code></a> sumó <code class="cod-ruta">scripts/backup.sh</code> y una sección del README con la instalación, el cron y cómo restaurar (commit <code>06a6ad1</code>, hecho y subido desde la VM).</p>
+        </div>
+    <div class="nota">
+          <h3>Lo demás es del servidor</h3>
+          <p>Los permisos, el firewall y Samba no van en ningún repositorio: son configuración de <code>gestion-srv</code>. Por eso cada comando y su salida quedan en estas láminas, para poder repetirlos en otro servidor.</p>
+        </div>
+    </div>
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Además de programar los sistemas, administro el servidor donde corren: los permisos de cada carpeta, los servicios con systemctl, los logs, un backup diario de la base que probé restaurando, el firewall y una carpeta compartida con Samba para las PC con Windows.”</p>
+    </aside>
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> un servidor bien administrado <strong>deja hacer solo lo necesario</strong>, <strong>avisa</strong> lo que pasa y <strong>se puede recuperar</strong>.</p>
+    </aside>
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">71</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 72 =================== -->
+  <article class="lamina" id="pag-72" aria-labelledby="t72">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 7</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t72"><span class="tit__num">72.</span> Usuarios, grupos y permisos</h2>
+      <p class="tit__sub">Dueño, grupo y el resto: rwx con números</p>
+    </div>
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-candado"/></svg>
+      <p>En Linux todo proceso corre como un <strong>usuario</strong>: vos sos <code>nkocussi</code>, Apache atiende como <code>www-data</code>, Samba guarda los archivos a nombre de quien entró. Un <strong>grupo</strong> junta usuarios para darles permisos en bloque. Cada archivo tiene un <strong>dueño</strong>, un <strong>grupo</strong> y tres juegos de permisos.</p>
+    </div>
+    <div class="par">
+      <div class="verif">    <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Qué permite cada letra</caption>
+            <thead><tr><th scope="col">Letra</th><th scope="col">Valor</th><th scope="col">En un archivo</th><th scope="col">En una carpeta</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>r</code></th><td>4</td><td>leerlo</td><td>ver la lista de lo que tiene</td></tr>
+              <tr><th scope="row"><code>w</code></th><td>2</td><td>modificarlo</td><td>crear, renombrar o borrar archivos adentro</td></tr>
+              <tr><th scope="row"><code>x</code></th><td>1</td><td>ejecutarlo</td><td>entrar (<code>cd</code>) y llegar a lo de adentro</td></tr>
+            </tbody>
+          </table>
+        </div>
+    <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Los números de hoy</caption>
+            <thead><tr><th scope="col">Modo</th><th scope="col">Se ve</th><th scope="col">Dónde</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>640</code></th><td><code>rw-r-----</code></td><td><code class="cod-ruta">config.php</code>: lo editás vos, Apache lo lee, nadie más</td></tr>
+              <tr><th scope="row"><code>600</code></th><td><code>rw-------</code></td><td>un backup en tu carpeta: tiene los hashes de las contraseñas</td></tr>
+              <tr><th scope="row"><code>755</code></th><td><code>rwxr-xr-x</code></td><td>el script de root en <code class="cod-ruta">/usr/local/sbin</code></td></tr>
+              <tr><th scope="row"><code>2755</code></th><td><code>rwxr-sr-x</code></td><td>las carpetas de los clones, con grupo <code>www-data</code></td></tr>
+              <tr class="clave"><th scope="row"><code>2770</code></th><td><code>rwxrws---</code></td><td>una carpeta compartida: el grupo todo, el resto nada</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      <div class="verif">    <figure class="terminal">
+          <figcaption><span class="terminal__titulo">gestion-srv · quién soy y en qué grupos estoy</span></figcaption>
+          <pre tabindex="0" aria-label="gestion-srv · quién soy y en qué grupos estoy"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>id</span>
+uid=1000(nkocussi) gid=1000(nkocussi) groups=1000(nkocussi),4(adm),24(cdrom),27(sudo),30(dip),46(plugdev),100(users),101(lxd)
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>ls -ld /var/www/html/gestion</span>
+drwxr-sr-x 4 nkocussi www-data 4096 Nov 26 01:48 /var/www/html/gestion
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>ls -l /var/www/html/gestion/config.php</span>
+-rw-r----- 1 nkocussi www-data 638 Nov 24 23:16 /var/www/html/gestion/config.php</code></pre>
+          <p class="terminal__nota"><code>sudo</code>: puede hacer tareas de root. <code>adm</code>: puede leer los logs de <code class="cod-ruta">/var/log</code> sin <code>sudo</code>. No está en <code>www-data</code>, y no hace falta: escribe como <strong>dueño</strong> y Apache lee por el <strong>grupo</strong>.</p>
+        </figure></div>
+    </div>
+    <figure class="sim-marco d7-sim" data-permisos aria-labelledby="perm-t">
+      <div class="sim-marco__cab">
+        <span class="sim-etq sim-etq--red">Simulador</span>
+        <h3 id="perm-t">Calculadora de permisos</h3>
+      </div>
+      <div class="perm__juego d7-viva">
+        <div class="perm__grilla" role="group" aria-label="Permisos de una carpeta">
+          <span></span><b>r</b><b>w</b><b>x</b>
+          <span>dueño (<code>root</code>)</span><input type="checkbox" data-p="u4" aria-label="dueño: leer" checked><input type="checkbox" data-p="u2" aria-label="dueño: escribir" checked><input type="checkbox" data-p="u1" aria-label="dueño: entrar" checked>
+          <span>grupo (<code>docentes</code>)</span><input type="checkbox" data-p="g4" aria-label="grupo: leer" checked><input type="checkbox" data-p="g2" aria-label="grupo: escribir" checked><input type="checkbox" data-p="g1" aria-label="grupo: entrar" checked>
+          <span>el resto</span><input type="checkbox" data-p="o4" aria-label="el resto: leer"><input type="checkbox" data-p="o2" aria-label="el resto: escribir"><input type="checkbox" data-p="o1" aria-label="el resto: entrar">
+        </div>
+        <label class="perm__sgid"><input type="checkbox" data-p="s" checked> setgid (el <code>2</code> de adelante): lo nuevo hereda el grupo de la carpeta</label>
+        <div class="perm__salida">
+          <p><span>chmod</span> <code data-perm-num>2770</code></p>
+          <p><span>ls -ld</span> <code data-perm-ls>drwxrws---</code></p>
+        </div>
+        <ul class="perm__quien" data-perm-quien aria-live="polite"></ul>
+      </div>
+      <div class="d7-fija tabla-scroll">
+        <table class="tabla">
+          <caption class="sr-only">Quién puede qué en una carpeta 2770 y en una 2775</caption>
+          <thead><tr><th scope="col">Carpeta</th><th scope="col">docente1 (grupo docentes)</th><th scope="col">secretaria1 (el resto)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>2770</code> · <code>drwxrws---</code></th><td>entra, lista y crea archivos</td><td>no entra</td></tr>
+            <tr><th scope="row"><code>2775</code> · <code>drwxrwsr-x</code></th><td>entra, lista y crea archivos</td><td>entra y lista; no crea</td></tr>
+            <tr><th scope="row"><code>2750</code> · <code>drwxr-s---</code></th><td>entra y lista; no crea</td><td>no entra</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Cada archivo tiene dueño, grupo y permisos para el dueño, el grupo y el resto: leer vale 4, escribir 2 y entrar o ejecutar 1. config.php está en 640: lo edito yo, Apache lo lee por el grupo www-data y nadie más ve la contraseña.”</p>
+    </aside>
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> se piensa <strong>quién necesita qué</strong> y se da eso, ni un permiso más: <code>640</code> para un secreto, <code>2770</code> para la carpeta de un grupo.</p>
+    </aside>
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">72</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 73 =================== -->
+  <article class="lamina" id="pag-73" aria-labelledby="t73">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 7</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t73"><span class="tit__num">73.</span> setgid y umask: lo que pasa de verdad</h2>
+      <p class="tit__sub">El sistema de docentes, ahora también como clon</p>
+    </div>
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-servidor"/></svg>
+      <p>El sistema de docentes vivía en <code class="cod-ruta">/var/www/html/gestion</code>, copiado a mano. Se lo pasó a un <strong>clon de Git</strong> en <code class="cod-ruta">/var/www/gestion-legajos-php</code>, publicado con un Alias, igual que <code>/escuela</code>. Al armarlo aparecieron las dos trampas de los permisos: la <strong>umask</strong> y el <strong>setgid que borra el kernel</strong>.</p>
+    </div>
+    <div class="par">
+      <div class="verif">    <figure class="terminal">
+          <figcaption><span class="terminal__titulo">gestion-srv · la carpeta del clon, de vos y con grupo www-data</span></figcaption>
+          <pre tabindex="0" aria-label="gestion-srv · la carpeta del clon, de vos y con grupo www-data"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo mkdir /var/www/gestion-legajos-php</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo chown nkocussi:www-data /var/www/gestion-legajos-php</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo chmod 2755 /var/www/gestion-legajos-php</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>git clone https://github.com/Prof-NkoCussi/gestion-legajos-php.git /var/www/gestion-legajos-php</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>ls -l /var/www/gestion-legajos-php</span>
+-rw-rw-r-- 1 nkocussi www-data 13807 Nov 26 15:13 README.md
+drwxrwsr-x 2 nkocussi www-data  4096 Nov 26 15:13 config
+<span class="t-mal">drwxrwsr-x 3 nkocussi www-data  4096 Nov 26 15:13 public</span>
+…
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>umask</span>
+<span class="t-mal">0002</span></code></pre>
+          <p class="terminal__nota">El setgid anduvo: todo con grupo <code>www-data</code> y las carpetas con <code>s</code>. Pero la <code>w</code> del grupo deja que <strong>Apache modifique el código</strong>. La causa: la <strong>umask</strong> <code>002</code> de Ubuntu, que a lo nuevo solo le saca la escritura del resto (archivos <code>664</code>, carpetas <code>775</code>; con <code>022</code> serían <code>644</code> y <code>755</code>).</p>
+        </figure></div>
+      <div class="verif">    <figure class="terminal">
+          <figcaption><span class="terminal__titulo">gestion-srv · sacar la escritura del grupo… y perder la s</span></figcaption>
+          <pre tabindex="0" aria-label="gestion-srv · sacar la escritura del grupo… y perder la s"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>chmod -R g-w /var/www/gestion-legajos-php</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>ls -ld /var/www/gestion-legajos-php/public</span>
+<span class="t-mal">drwxr-xr-x 3 nkocussi www-data 4096 Nov 26 15:13 /var/www/gestion-legajos-php/public</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>find /var/www/gestion-legajos-php -type d -exec chmod g+s {} +</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>ls -ld /var/www/gestion-legajos-php/public</span>
+<span class="t-mal">drwxr-xr-x 3 nkocussi www-data 4096 Nov 26 15:13 /var/www/gestion-legajos-php/public</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo find /var/www/gestion-legajos-php -type d -exec chmod g+s {} +</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>ls -ld /var/www/gestion-legajos-php/public</span>
+<span class="t-ok">drwxr-sr-x 3 nkocussi www-data 4096 Nov 26 15:13 /var/www/gestion-legajos-php/public</span></code></pre>
+          <p class="terminal__nota">Regla del kernel: un usuario que <strong>no es miembro</strong> del grupo de una carpeta no puede dejarle el setgid. Si le cambia los permisos, el kernel saca la <code>s</code> sin avisar, y <code>g+s</code> no la pone. Root sí puede: <code>sudo</code>.</p>
+        </figure></div>
+    </div>
+    <div class="par">
+      <div class="verif">    <figure class="terminal">
+          <figcaption><span class="terminal__titulo">gestion-srv · config.php fuera de Git y el Alias de /gestion</span></figcaption>
+          <pre tabindex="0" aria-label="gestion-srv · config.php fuera de Git y el Alias de /gestion"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>cp /var/www/html/gestion/config.php /var/www/gestion-legajos-php/config/config.php</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>ls -l /var/www/gestion-legajos-php/config/</span>
+-rw-r--r-- 1 nkocussi www-data 669 Nov 26 15:13 config.ejemplo.php
+<span class="t-ok">-rw-r----- 1 nkocussi www-data 638 Nov 26 15:16 config.php</span>
+-rw-r--r-- 1 nkocussi www-data 671 Nov 26 15:13 config.xampp.php
+-rw-r--r-- 1 nkocussi www-data 748 Nov 26 15:13 gestion.conf
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>git -C /var/www/gestion-legajos-php status</span>
+nothing to commit, working tree clean
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>curl -s -o /dev/null -w &#x27;%{http_code}\n&#x27; http://localhost/gestion/login.php</span>
+<span class="t-ok">200</span></code></pre>
+          <p class="terminal__nota"><code>cp</code> conserva el <code>640</code> y el grupo lo hereda por el setgid: <strong>heredar</strong> el grupo no necesita ser miembro; <strong>poner</strong> la <code>s</code>, sí. <code>config.php</code> está en <code>.gitignore</code>: <code>git status</code> no lo ve.</p>
+        </figure></div>
+      <div class="verif">    <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Las tres reglas de hoy</caption>
+            <thead><tr><th scope="col">Regla</th><th scope="col">Qué hacer</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><strong>umask</strong> <code>002</code>: lo nuevo nace con escritura para el grupo</th><td>revisar con <code>ls -l</code> después de clonar o crear; <code>chmod g-w</code> donde el grupo es Apache</td></tr>
+              <tr class="clave"><th scope="row"><strong>setgid</strong>: lo pone root</th><td><code>sudo chmod 2755 carpeta</code> o <code>sudo find … -type d -exec chmod g+s {} +</code></td></tr>
+              <tr><th scope="row"><strong>Si cambiás permisos sin ser del grupo</strong>, la <code>s</code> se va</th><td>volver a mirar <code>ls -ld</code> después de cada <code>chmod</code></td></tr>
+              <tr><th scope="row"><strong>Ruta absoluta</strong> en <code>git clone … /var/www/…</code></th><td>el clon va a esa carpeta, esté donde esté parada la terminal</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+    </div>
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Las carpetas del sistema son mías con grupo www-data y setgid, para que todo lo nuevo herede ese grupo. Ubuntu crea los archivos con umask 002, así que le saqué la escritura al grupo: Apache lee, no modifica. Y el setgid lo pongo con sudo, porque el kernel se lo saca a quien no es del grupo.”</p>
+    </aside>
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> después de cada <code>clone</code> o <code>chmod</code>, un <code>ls -l</code>: los permisos se <strong>comprueban</strong>, no se suponen.</p>
+    </aside>
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">73</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 74 =================== -->
+  <article class="lamina" id="pag-74" aria-labelledby="t74">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 7</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t74"><span class="tit__num">74.</span> Servicios con systemctl</h2>
+      <p class="tit__sub">status, reload, restart y probar antes de aplicar</p>
+    </div>
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-vueltas"/></svg>
+      <p>Apache, MySQL, SSH, cron y Samba son <strong>servicios</strong>: programas que arrancan con el servidor y quedan esperando. <code>systemctl</code> los maneja. Antes de aplicar un cambio de configuración, se <strong>prueba</strong>: si tiene un error, el servicio sigue con la configuración anterior.</p>
+    </div>
+    <div class="par">
+      <div class="verif">    <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>systemctl</caption>
+            <thead><tr><th scope="col">Comando</th><th scope="col">Qué hace</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>systemctl status apache2</code></th><td>estado, si arranca solo, PID y últimas líneas del log</td></tr>
+              <tr class="clave"><th scope="row"><code>sudo systemctl reload apache2</code></th><td>relee la configuración <strong>sin cortar</strong> a nadie (<em>graceful</em>)</td></tr>
+              <tr><th scope="row"><code>sudo systemctl restart apache2</code></th><td>lo apaga y lo prende: corta lo que esté abierto</td></tr>
+              <tr><th scope="row"><code>sudo systemctl enable apache2</code></th><td>que arranque solo al prender el servidor (<code>disable</code>: que no)</td></tr>
+              <tr class="clave"><th scope="row"><code>sudo apache2ctl configtest</code></th><td>revisa la configuración <strong>sin aplicarla</strong></td></tr>
+              <tr><th scope="row"><code>testparm -s</code></th><td>lo mismo para Samba (<code class="cod-ruta">smb.conf</code>)</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      <div class="verif">    <figure class="terminal terminal--ancha">
+          <figcaption><span class="terminal__titulo">gestion-srv · el estado de Apache</span></figcaption>
+          <pre tabindex="0" aria-label="gestion-srv · el estado de Apache"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>systemctl status apache2 --no-pager</span>
+● apache2.service - The Apache HTTP Server
+     Loaded: loaded (/usr/lib/systemd/system/apache2.service; enabled; preset: enabled)
+<span class="t-ok">     Active: active (running) since Thu 2026-11-26 14:40:46 -03; 36min ago</span>
+   Main PID: 1025 (apache2)
+     Status: &quot;Total requests: 13; Idle/Busy workers 100/0;…&quot;
+     CGroup: /system.slice/apache2.service
+             ├─1025 /usr/sbin/apache2 -k start -DFOREGROUND
+             ├─1216 /usr/sbin/apache2 -k start -DFOREGROUND
+             └─2114 /usr/sbin/apache2 -k start -DFOREGROUND
+nov 26 14:40:46 gestion-srv apachectl[1025]: AH00558: apache2: Could not reliably determine the server&#x27;s fully qual…</code></pre>
+          <p class="terminal__nota"><code>enabled</code>: arranca solo. El PID 1025 es el padre, como root (abre el puerto 80); los hijos atienden los pedidos como <code>www-data</code>. <code>AH00558</code> es un aviso: no hay un <code>ServerName</code> global.</p>
+        </figure></div>
+    </div>
+    <div class="par">
+      <div class="verif">    <figure class="terminal">
+          <figcaption><span class="terminal__titulo">gestion-srv · activar el Alias de /gestion</span></figcaption>
+          <pre tabindex="0" aria-label="gestion-srv · activar el Alias de /gestion"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo cp /var/www/gestion-legajos-php/config/gestion.conf /etc/apache2/conf-available/</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo a2enconf gestion</span>
+Enabling conf gestion.
+To activate the new configuration, you need to run:
+  systemctl reload apache2
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo apache2ctl configtest</span>
+<span class="t-ok">Syntax OK</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo systemctl reload apache2</span></code></pre>
+          <p class="terminal__nota">El <code>Syntax OK</code> es la salida esperada de <code>configtest</code>. <code>a2enconf</code> crea el enlace en <code class="cod-ruta">conf-enabled/</code>. Si una URL coincide con un Alias, Apache usa el Alias antes que el <code>DocumentRoot</code>: <code>/gestion</code> ya no sale de <code class="cod-ruta">/var/www/html/gestion</code>.</p>
+        </figure></div>
+      <div class="verif">    <figure class="terminal">
+          <figcaption><span class="terminal__titulo">gestion-srv · Samba es otro servicio</span></figcaption>
+          <pre tabindex="0" aria-label="gestion-srv · Samba es otro servicio"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>systemctl status smbd --no-pager</span>
+● smbd.service - Samba SMB Daemon
+     Loaded: loaded (/usr/lib/systemd/system/smbd.service; enabled; preset: enabled)
+<span class="t-ok">     Active: active (running) since Thu 2026-11-26 16:21:18 -03; 33s ago</span>
+     Status: &quot;smbd: ready to serve connections...&quot;</code></pre>
+          <p class="terminal__nota">Los mismos comandos sirven para cualquier servicio: <code>apache2</code>, <code>mysql</code>, <code>ssh</code>, <code>cron</code>, <code>smbd</code>. Las dos líneas de AppArmor que salen la primera vez (<code>No such file or directory</code>) son normales: todavía no había carpetas compartidas.</p>
+        </figure></div>
+    </div>
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Con systemctl status veo si un servicio anda, si arranca solo y desde cuándo. Después de cambiar la configuración, primero la pruebo con apache2ctl configtest o testparm, y recién ahí hago reload, que la relee sin cortar a los que están conectados.”</p>
+    </aside>
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> <strong>probar, recargar, comprobar</strong>: <code>configtest</code> → <code>reload</code> → <code>curl</code>.</p>
+    </aside>
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">74</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 75 =================== -->
+  <article class="lamina" id="pag-75" aria-labelledby="t75">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 7</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t75"><span class="tit__num">75.</span> Logs: dónde mirar cuando algo falla</h2>
+      <p class="tit__sub">access.log, error.log y journalctl</p>
+    </div>
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-reloj"/></svg>
+      <p>Cuando algo no anda, la respuesta casi siempre está escrita en un <strong>log</strong>. Apache escribe uno por cada pedido y otro con los errores (incluidos los de PHP); <code>systemd</code> junta los mensajes de todos los servicios en el <strong>journal</strong>, que se lee con <code>journalctl</code>.</p>
+    </div>
+    <div class="par">
+      <div class="verif">    <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Dónde mirar</caption>
+            <thead><tr><th scope="col">Log</th><th scope="col">Qué tiene</th><th scope="col">Cómo se lee</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code class="cod-ruta">/var/log/apache2/access.log</code></th><td>cada pedido: IP, fecha, URL, código, bytes, navegador</td><td><code>tail -n 5 …</code></td></tr>
+              <tr><th scope="row"><code class="cod-ruta">/var/log/apache2/error.log</code></th><td>errores de Apache y de PHP; los <code>reload</code></td><td><code>tail -n 5 …</code></td></tr>
+              <tr><th scope="row">journal de un servicio</th><td>lo que escribió, por ejemplo, cron</td><td><code>journalctl -u cron</code></td></tr>
+              <tr class="clave"><th scope="row">journal por etiqueta</th><td>lo que dejó un script con <code>logger</code></td><td><code>journalctl -t backup-escuela</code></td></tr>
+              <tr><th scope="row"><code class="cod-ruta">/var/log/samba/</code></th><td>un log por equipo que se conecta</td><td><code>sudo ls /var/log/samba</code></td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      <div class="verif">    <figure class="terminal">
+          <figcaption><span class="terminal__titulo">gestion-srv · el journal del backup</span></figcaption>
+          <pre tabindex="0" aria-label="gestion-srv · el journal del backup"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>journalctl -t backup-escuela --no-pager</span>
+<span class="t-ok">nov 26 15:29:35 gestion-srv backup-escuela[4783]: OK: /var/backups/escuela/escuela_2026-11-26_1529.sql.gz (4,0K)</span>
+<span class="t-ok">nov 26 15:34:01 gestion-srv backup-escuela[5521]: OK: /var/backups/escuela/escuela_2026-11-26_1534.sql.gz (4,0K)</span></code></pre>
+          <p class="terminal__nota">La primera línea es la corrida a mano; la segunda, la de cron (el <code>:01</code> es cron arrancando apenas empieza el minuto). Con <code>-p err</code> se ven solo los errores.</p>
+        </figure></div>
+    </div>
+    <figure class="terminal terminal--ancha">
+          <figcaption><span class="terminal__titulo">gestion-srv · los dos logs de Apache</span></figcaption>
+          <pre tabindex="0" aria-label="gestion-srv · los dos logs de Apache"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>tail -n 3 /var/log/apache2/access.log</span>
+192.168.1.25 - - [26/Nov/2026:15:18:38 -0300] &quot;GET /gestion/alta.php HTTP/1.1&quot; 200 1625 &quot;http://192.168.1.29/gestion/index.php&quot; &quot;Mozilla/5.0 (Windows NT 10.0; …) … Edg/158.0.0.0&quot;
+192.168.1.25 - - [26/Nov/2026:15:18:39 -0300] &quot;GET /gestion/index.php HTTP/1.1&quot; 200 2086 &quot;http://192.168.1.29/gestion/alta.php&quot; &quot;Mozilla/5.0 (Windows NT 10.0; …) … Edg/158.0.0.0&quot;
+192.168.1.25 - - [26/Nov/2026:15:19:30 -0300] &quot;-&quot; 408 0 &quot;-&quot; &quot;-&quot;
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>tail -n 4 /var/log/apache2/error.log</span>
+[Thu Nov 26 15:17:41.356876 2026] [mpm_prefork:notice] [pid 1025:tid 1025] AH00171: Graceful restart requested, doing restart
+AH00558: apache2: Could not reliably determine the server&#x27;s fully qualified domain name, using 127.0.1.1. …
+<span class="t-ok">[Thu Nov 26 15:17:41.435941 2026] [mpm_prefork:notice] [pid 1025:tid 1025] AH00163: Apache/2.4.66 (Ubuntu) configured -- resuming normal operations</span>
+[Thu Nov 26 15:17:41.435970 2026] [core:notice] [pid 1025:tid 1025] AH00094: Command line: &#x27;/usr/sbin/apache2 -D FOREGROUND&#x27;</code></pre>
+          <p class="terminal__nota"><code>access.log</code>: la PC <code>192.168.1.25</code> entrando a <code>/gestion</code> con Edge, todo <code>200</code>. El <code>408</code> es una conexión que el navegador abrió por las dudas y no usó. <code>error.log</code>: <code>AH00171</code> es el <code>reload</code> de las 15:17:41, y <code>resuming normal operations</code> confirma que siguió andando.</p>
+        </figure>
+    <div class="g2 par--igual">
+    <div class="nota">
+          <h3>Leer sin sudo</h3>
+          <p>Los logs de <code class="cod-ruta">/var/log/apache2</code> son del grupo <code>adm</code>, y <code>nkocussi</code> está en ese grupo. Para el journal completo del sistema también alcanza con <code>adm</code>.</p>
+        </div>
+    <div class="nota">
+          <h3>Un 500 en el navegador</h3>
+          <p>El usuario ve «Error interno». La explicación (archivo, línea, qué falló) está en <code class="cod-ruta">error.log</code>: <code>tail -f</code> lo muestra en vivo mientras se repite el error.</p>
+        </div>
+    </div>
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Cuando algo falla, miro los logs. En access.log veo cada pedido con su IP y su código, en error.log los errores de Apache y PHP, y con journalctl lo de los servicios. Mi script de backup deja su resultado en el journal con logger, y lo leo con journalctl -t backup-escuela.”</p>
+    </aside>
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> el usuario ve <strong>«no anda»</strong>; el log dice <strong>qué, dónde y cuándo</strong>.</p>
+    </aside>
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">75</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 76 =================== -->
+  <article class="lamina" id="pag-76" aria-labelledby="t76">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 7</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t76"><span class="tit__num">76.</span> Backup: primero a mano, y una base que sirva en los dos motores</h2>
+      <p class="tit__sub">mysqldump y la intercalación utf8mb4_unicode_ci</p>
+    </div>
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-caja"/></svg>
+      <p><strong>mysqldump</strong> escribe toda la base como sentencias SQL (<code>CREATE TABLE</code>, <code>INSERT</code>) en un archivo de texto; restaurar es pasarle ese archivo a <code>mysql</code>. Antes de cambiar la estructura de una base, siempre una copia. Y antes del primer backup automático, había que resolver un problema: la <strong>intercalación</strong>.</p>
+    </div>
+    <div class="par">
+      <div class="verif">    <figure class="terminal">
+          <figcaption><span class="terminal__titulo">gestion-srv · copia a mano, antes de tocar nada</span></figcaption>
+          <pre tabindex="0" aria-label="gestion-srv · copia a mano, antes de tocar nada"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo mysqldump --single-transaction escuela &gt; ~/escuela_antes_de_convertir.sql</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>chmod 600 ~/escuela_antes_de_convertir.sql</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>ls -l ~/escuela_antes_de_convertir.sql &amp;&amp; tail -n 1 ~/escuela_antes_de_convertir.sql</span>
+-rw------- 1 nkocussi nkocussi 8327 Nov 26 15:25 /home/nkocussi/escuela_antes_de_convertir.sql
+<span class="t-ok">-- Dump completed on 2026-11-26 15:25:38</span></code></pre>
+          <p class="terminal__nota"><code>--single-transaction</code>: copia las tablas InnoDB en un estado consistente sin bloquear el sistema. El archivo lo crea tu shell con umask <code>002</code>: el <code>chmod 600</code> lo deja solo para vos (tiene los hashes de las contraseñas). <code>-- Dump completed</code> aparece solo si la copia terminó entera.</p>
+        </figure></div>
+      <div class="verif">    <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Intercalación: la regla para comparar texto</caption>
+            <thead><tr><th scope="col"></th><th scope="col">MySQL 8 (gestion-srv)</th><th scope="col">MariaDB (XAMPP)</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>utf8mb4_0900_ai_ci</code></th><td>✅ la que tenía la base</td><td>❌ <code>ERROR 1273 Unknown collation</code></td></tr>
+              <tr class="clave"><th scope="row"><code>utf8mb4_unicode_ci</code></th><td>✅</td><td>✅</td></tr>
+              <tr><th scope="row">«gutierrez» = «Gutiérrez»</th><td>con las dos</td><td>con <code>unicode_ci</code></td></tr>
+            </tbody>
+          </table>
+        </div></div>
+    </div>
+    <div class="par">
+      <div class="verif">    <figure class="terminal terminal--ancha">
+          <figcaption><span class="terminal__titulo">gestion-srv · antes y después</span></figcaption>
+          <pre tabindex="0" aria-label="gestion-srv · antes y después"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo mysql -e &quot;SELECT TABLE_NAME, TABLE_COLLATION FROM information_schema.TABLES WHERE TABLE_SCHEMA=&#x27;escuela&#x27;&quot;</span>
++------------+--------------------+
+| TABLE_NAME | TABLE_COLLATION    |
++------------+--------------------+
+| alumnos    | utf8mb4_0900_ai_ci |
+| cursos     | utf8mb4_0900_ai_ci |
+| materias   | utf8mb4_0900_ai_ci |
+| notas      | utf8mb4_0900_ai_ci |
+| usuarios   | utf8mb4_0900_ai_ci |
++------------+--------------------+
+<span class="t-cmd"><span class="t-u" aria-hidden="true">mysql&gt; </span>ALTER DATABASE escuela CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;</span>
+Query OK, 1 row affected (0,01 sec)
+<span class="t-cmd"><span class="t-u" aria-hidden="true">mysql&gt; </span>ALTER TABLE escuela.usuarios CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;</span>
+Query OK, 3 rows affected (0,12 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+   … cursos: 0 rows · alumnos: 16 rows · materias: 12 rows · notas: 0 rows</code></pre>
+          <p class="terminal__nota"><code>ALTER DATABASE</code> cambia el valor por defecto para las tablas <strong>nuevas</strong>; <code>ALTER TABLE … CONVERT TO</code> reescribe las que ya existen, <strong>sin perder datos</strong>. Las tablas con un índice <code>UNIQUE</code> sobre texto (<code>usuario</code>, <code>dni</code>, <code>nombre</code>) se copian fila por fila; <code>cursos</code> se cambió en el lugar y <code>notas</code> no tiene texto: por eso dicen 0.</p>
+        </figure></div>
+      <div class="verif">    <figure class="terminal terminal--ancha">
+          <figcaption><span class="terminal__titulo">gestion-srv · las 8 columnas de texto, convertidas</span></figcaption>
+          <pre tabindex="0" aria-label="gestion-srv · las 8 columnas de texto, convertidas"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">mysql&gt; </span>SELECT TABLE_NAME, COLUMN_NAME, COLLATION_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=&#x27;escuela&#x27; AND COLLATION_NAME IS NOT NULL;</span>
++------------+---------------+--------------------+
+| TABLE_NAME | COLUMN_NAME   | COLLATION_NAME     |
++------------+---------------+--------------------+
+| alumnos    | dni           | utf8mb4_unicode_ci |
+| alumnos    | apellido      | utf8mb4_unicode_ci |
+| alumnos    | nombre        | utf8mb4_unicode_ci |
+| cursos     | nombre        | utf8mb4_unicode_ci |
+| materias   | nombre        | utf8mb4_unicode_ci |
+| usuarios   | usuario       | utf8mb4_unicode_ci |
+| usuarios   | password_hash | utf8mb4_unicode_ci |
+| usuarios   | rol           | utf8mb4_unicode_ci |
++------------+---------------+--------------------+
+<span class="t-ok">8 rows in set (0,01 sec)</span></code></pre>
+          <p class="terminal__nota">Ahora la base de la VM usa la misma intercalación que <code class="cod-ruta">database/escuela.sql</code>, y sus copias se pueden cargar también en XAMPP. Las claves foráneas son de números: la conversión no las toca.</p>
+        </figure></div>
+    </div>
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Antes de cambiar la estructura de la base hice una copia con mysqldump y comprobé que terminara entera. Después la pasé de utf8mb4_0900_ai_ci a utf8mb4_unicode_ci con ALTER TABLE CONVERT TO, sin perder datos, para que las copias también se puedan restaurar en MariaDB, la base de XAMPP.”</p>
+    </aside>
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> <strong>antes de tocar, copiar</strong>; y elegir lo que entienden <strong>los dos motores</strong>.</p>
+    </aside>
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">76</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 77 =================== -->
+  <article class="lamina" id="pag-77" aria-labelledby="t77">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 7</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t77"><span class="tit__num">77.</span> scripts/backup.sh</h2>
+      <p class="tit__sub">La copia, la comprobación, la rotación y el registro</p>
+    </div>
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-codigo"/></svg>
+      <p>El script hace la copia, la comprime, comprueba que el comprimido esté sano, le pone su nombre definitivo, borra las copias de más de 7 días y deja el resultado en el journal. Si cualquier paso falla, se corta, avisa y no deja una copia a medio hacer.</p>
+    </div>
+    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">scripts/backup.sh · sistema-gestion-full (commit 06a6ad1)</span></figcaption>
+        <pre tabindex="0" aria-label="scripts/backup.sh completo"><code><span class="c-com">#!/usr/bin/env bash</span>
+<span class="c-com"># scripts/backup.sh: copia de seguridad de la base escuela con mysqldump</span>
+<span class="c-com"># Corre como root: root entra a MySQL por el socket (auth_socket), sin contraseña en ningún archivo.</span>
+<span class="c-com"># Instalación en el servidor (copia de root, que solo root puede modificar):</span>
+<span class="c-com">#   sudo install -m 755 -o root -g root scripts/backup.sh /usr/local/sbin/backup-escuela.sh</span>
+<span class="c-com"># Programación con sudo crontab -e (todos los días a las 2:30):</span>
+<span class="c-com">#   30 2 * * * /usr/local/sbin/backup-escuela.sh</span>
+<span class="c-com"># Resultado de cada copia, en el registro del sistema:</span>
+<span class="c-com">#   journalctl -t backup-escuela</span>
+
+<span class="c-com"># -e: si un comando falla, el script se corta ahí</span>
+<span class="c-com"># -u: usar una variable que no existe es un error (evita rutas vacías)</span>
+<span class="c-com"># -o pipefail: en mysqldump | gzip, si falla mysqldump falla toda la tubería</span>
+<span class="c-fun">set</span> -euo pipefail
+
+<span class="c-com"># cron arranca con un PATH mínimo: lo fijamos para encontrar mysqldump, gzip y find</span>
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+<span class="c-com"># Configuración</span>
+BASE=<span class="c-str">&quot;escuela&quot;</span>                           <span class="c-com"> # la base que se copia</span>
+DESTINO=<span class="c-str">&quot;/var/backups/escuela&quot;</span>           <span class="c-com"> # carpeta de las copias</span>
+DIAS=<span class="c-num">7</span>                                   <span class="c-com"> # las copias de más de 7 días se borran</span>
+FECHA=<span class="c-str">&quot;$(date +%Y-%m-%d_%H%M)&quot;</span>           <span class="c-com"> # ejemplo: 2026-11-27_0230</span>
+ARCHIVO=<span class="c-str">&quot;$DESTINO/${BASE}_${FECHA}.sql.gz&quot;</span>
+ETIQUETA=<span class="c-str">&quot;backup-escuela&quot;</span>                <span class="c-com"> # nombre con el que aparece en el registro</span>
+
+<span class="c-com"># id -u: el número del usuario que corre el script; root es el 0</span>
+<span class="c-fun">if</span> [ <span class="c-str">&quot;$(id -u)&quot;</span> -ne <span class="c-num">0</span> ]; <span class="c-fun">then</span>
+    <span class="c-fun">echo</span> <span class="c-str">&quot;Este script se corre como root: sudo $0&quot;</span> &gt;&amp;<span class="c-num">2</span>
+    <span class="c-fun">exit</span> <span class="c-num">1</span>
+<span class="c-fun">fi</span>
+
+<span class="c-com"># umask 077: todo lo que cree el script queda solo para root (carpeta 700, archivos 600)</span>
+<span class="c-fun">umask</span> <span class="c-num">077</span>
+
+<span class="c-com"># trap ... ERR: si un comando falla, deja el error en el registro y borra la copia a medio hacer</span>
+<span class="c-fun">trap</span> <span class="c-str">&#x27;logger -t &quot;$ETIQUETA&quot; -p user.err &quot;ERROR: falló el backup de $BASE&quot;; rm -f &quot;$ARCHIVO.tmp&quot;&#x27;</span> ERR
+
+<span class="c-com"># -p: crea la carpeta si no existe (y no da error si ya está)</span>
+<span class="c-fun">mkdir</span> -p <span class="c-str">&quot;$DESTINO&quot;</span>
+
+<span class="c-com"># mysqldump escribe la base como sentencias SQL; gzip la comprime al vuelo</span>
+<span class="c-com">#   --single-transaction: copia consistente de las tablas InnoDB, sin bloquear el sistema</span>
+<span class="c-com">#   --no-tablespaces: no pide el privilegio PROCESS (no lo necesita esta base)</span>
+<span class="c-com">#   sin --databases: el archivo no trae CREATE DATABASE ni USE, así se puede</span>
+<span class="c-com">#   restaurar en otra base (por ejemplo escuela_prueba) sin tocar la real</span>
+<span class="c-fun">mysqldump</span> --single-transaction --no-tablespaces --default-character-<span class="c-fun">set</span>=utf8mb4 <span class="c-str">&quot;$BASE&quot;</span> \
+    | <span class="c-fun">gzip</span> &gt; <span class="c-str">&quot;$ARCHIVO.tmp&quot;</span>
+
+<span class="c-com"># gzip -t: comprueba que el comprimido esté sano antes de darlo por bueno</span>
+<span class="c-fun">gzip</span> -t <span class="c-str">&quot;$ARCHIVO.tmp&quot;</span>
+
+<span class="c-com"># Recién cuando todo salió bien, la copia toma su nombre definitivo</span>
+<span class="c-fun">mv</span> <span class="c-str">&quot;$ARCHIVO.tmp&quot;</span> <span class="c-str">&quot;$ARCHIVO&quot;</span>
+
+<span class="c-com"># Rotación: borra las copias de esta base con más de $DIAS días (-mtime +7)</span>
+<span class="c-fun">find</span> <span class="c-str">&quot;$DESTINO&quot;</span> -name <span class="c-str">&quot;${BASE}_*.sql.gz&quot;</span> -mtime +<span class="c-str">&quot;$DIAS&quot;</span> -delete
+
+<span class="c-com"># du -h: el tamaño de la copia en formato legible (8,0K); cut -f1 se queda con el número</span>
+TAMANIO=<span class="c-str">&quot;$(du -h &quot;</span><span class="c-atr">$ARCHIVO</span><span class="c-str">&quot; | cut -f1)&quot;</span>
+<span class="c-fun">logger</span> -t <span class="c-str">&quot;$ETIQUETA&quot;</span> <span class="c-str">&quot;OK: $ARCHIVO ($TAMANIO)&quot;</span>
+
+<span class="c-com"># -t 1: la salida es una terminal (corrida a mano); con cron no muestra nada</span>
+<span class="c-fun">if</span> [ -t <span class="c-num">1</span> ]; <span class="c-fun">then</span>
+    <span class="c-fun">echo</span> <span class="c-str">&quot;Backup OK: $ARCHIVO ($TAMANIO)&quot;</span>
+<span class="c-fun">fi</span></code></pre>
+      </figure>
+    <div class="par">
+      <div class="verif">    <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Las piezas que más importan</caption>
+            <thead><tr><th scope="col">Línea</th><th scope="col">Por qué está</th></tr></thead>
+            <tbody>
+              <tr class="clave"><th scope="row"><code>set -euo pipefail</code></th><td>sin esto, si <code>mysqldump</code> falla, <code>gzip</code> igual crea un archivo y el backup «parece» bueno</td></tr>
+              <tr><th scope="row"><code>PATH=…</code></th><td>cron arranca con un <code>PATH</code> mínimo; así encuentra <code>mysqldump</code></td></tr>
+              <tr><th scope="row"><code>id -u</code> ≠ 0 → <code>exit 1</code></th><td>corre solo como root (lo usa para entrar a MySQL sin contraseña)</td></tr>
+              <tr><th scope="row"><code>umask 077</code></th><td>carpeta <code>700</code> y archivos <code>600</code>: los backups son solo de root</td></tr>
+              <tr><th scope="row"><code>trap … ERR</code></th><td>si algo falla: línea de error en el journal y se borra el <code>.tmp</code></td></tr>
+              <tr><th scope="row"><code>mysqldump … | gzip &gt; ….tmp</code></th><td>copia consistente y comprimida, primero con nombre temporal</td></tr>
+              <tr><th scope="row"><code>gzip -t</code> y <code>mv</code></th><td>recién comprobada, toma su nombre: nunca queda un <code>.sql.gz</code> roto</td></tr>
+              <tr class="clave"><th scope="row"><code>find … -mtime +7 -delete</code></th><td>la rotación: borra las de más de 7 días</td></tr>
+              <tr><th scope="row"><code>logger -t backup-escuela</code></th><td>el resultado, en el journal: <code>journalctl -t backup-escuela</code></td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      <div class="verif">    <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Sin --databases, a propósito</caption>
+            <thead><tr><th scope="col"></th><th scope="col">Con <code>--databases escuela</code></th><th scope="col">Sin (como en el script)</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">El archivo trae</th><td><code>CREATE DATABASE</code> y <code>USE escuela</code></td><td>solo las tablas y los datos</td></tr>
+              <tr><th scope="row">Al restaurar</th><td>pisa siempre la base <code>escuela</code></td><td>va a la base que se elija</td></tr>
+              <tr><th scope="row">Para probar</th><td>hay que editar el archivo</td><td><code>mysql escuela_prueba &lt; …</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+    <div class="nota">
+          <h3>Sin contraseña en ningún archivo</h3>
+          <p>En Ubuntu, el root de MySQL entra por el <strong>socket</strong> con <code>auth_socket</code>: MySQL le cree al sistema que el que pide es root. Como el script corre como root, no hace falta guardar ninguna contraseña.</p>
+        </div></div>
+    </div>
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“El script usa set -euo pipefail para cortar ante cualquier error, incluso si falla mysqldump en la tubería con gzip. Hace la copia con single-transaction, la comprueba con gzip -t, recién ahí le pone su nombre, borra las de más de 7 días con find y deja el resultado en el journal con logger.”</p>
+    </aside>
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> un backup que puede fallar <strong>en silencio</strong> es peor que no tener backup: el script <strong>avisa</strong> o <strong>no deja nada</strong>.</p>
+    </aside>
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">77</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 78 =================== -->
+  <article class="lamina" id="pag-78" aria-labelledby="t78">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 7</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t78"><span class="tit__num">78.</span> cron: el backup, todos los días a las 2:30</h2>
+      <p class="tit__sub">Una copia de root, la línea del crontab y la rotación</p>
+    </div>
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-reloj"/></svg>
+      <p>cron es el reloj del sistema: corre comandos solos a la hora indicada. El script corre como <strong>root</strong>, así que root corre una <strong>copia de root</strong>, que solo root puede modificar; el archivo del repo es la fuente.</p>
+    </div>
+    <div class="par">
+      <div class="verif">    <figure class="terminal">
+          <figcaption><span class="terminal__titulo">gestion-srv · instalar y probar a mano</span></figcaption>
+          <pre tabindex="0" aria-label="gestion-srv · instalar y probar a mano"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo install -m 755 -o root -g root scripts/backup.sh /usr/local/sbin/backup-escuela.sh</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>ls -l /usr/local/sbin/backup-escuela.sh</span>
+-rwxr-xr-x 1 root root 3101 Nov 26 15:29 /usr/local/sbin/backup-escuela.sh
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>/usr/local/sbin/backup-escuela.sh</span>
+<span class="t-mal">Este script se corre como root: sudo /usr/local/sbin/backup-escuela.sh</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo /usr/local/sbin/backup-escuela.sh</span>
+<span class="t-ok">Backup OK: /var/backups/escuela/escuela_2026-11-26_1529.sql.gz (4,0K)</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo ls -la /var/backups/escuela</span>
+drwx------ 2 root root 4096 Nov 26 15:29 .
+drwxr-xr-x 3 root root 4096 Nov 26 15:29 ..
+-rw------- 1 root root 2453 Nov 26 15:29 escuela_2026-11-26_1529.sql.gz</code></pre>
+          <p class="terminal__nota"><code>install</code> = <code>cp</code> + <code>chown</code> + <code>chmod</code> en un comando. Si cron corriera el archivo del repo, que es de <code>nkocussi</code>, quien pudiera editarlo haría que root ejecute cualquier cosa.</p>
+        </figure></div>
+      <div class="verif">    <figure class="anatomia-cron">
+          <figcaption class="subtitulo">Una línea del crontab</figcaption>
+          <pre class="cron__linea" aria-label="30 2 * * * /usr/local/sbin/backup-escuela.sh"><code><b>30</b>  <b>2</b>   <b>*</b>   <b>*</b>   <b>*</b>   /usr/local/sbin/backup-escuela.sh
+│   │   │   │   └── día de la semana (0-7; 0 y 7 = domingo)
+│   │   │   └────── mes (1-12)
+│   │   └────────── día del mes (1-31)
+│   └────────────── hora (0-23)
+└────────────────── minuto (0-59)</code></pre>
+          <p class="texto">Se edita con <code>sudo crontab -e</code> (el de <strong>root</strong>) y se ve con <code>sudo crontab -l</code>. El archivo tiene que terminar con un salto de línea: cron puede ignorar una última línea sin él.</p>
+        </figure></div>
+    </div>
+    <div class="par">
+      <div class="verif">    <figure class="terminal terminal--ancha">
+          <figcaption><span class="terminal__titulo">gestion-srv · cron de prueba (15:34) y después el definitivo</span></figcaption>
+          <pre tabindex="0" aria-label="gestion-srv · cron de prueba (15:34) y después el definitivo"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo crontab -e</span>
+34 15 * * * /usr/local/sbin/backup-escuela.sh      ← la línea agregada al final
+crontab: installing new crontab
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>date</span>
+jue 26 nov 2026 15:34:45 -03
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>journalctl -t backup-escuela --no-pager</span>
+nov 26 15:29:35 gestion-srv backup-escuela[4783]: OK: /var/backups/escuela/escuela_2026-11-26_1529.sql.gz (4,0K)
+<span class="t-ok">nov 26 15:34:01 gestion-srv backup-escuela[5521]: OK: /var/backups/escuela/escuela_2026-11-26_1534.sql.gz (4,0K)</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo crontab -e</span>
+30 2 * * * /usr/local/sbin/backup-escuela.sh      ← todos los días a las 2:30
+crontab: installing new crontab</code></pre>
+          <p class="terminal__nota">Primero a 3 minutos, para verlo andar; después a las 2:30, cuando nadie usa el sistema. La primera vez <code>crontab -e</code> pregunta el editor: <code>1</code> (nano).</p>
+        </figure></div>
+      <div class="verif">    <figure class="terminal terminal--ancha">
+          <figcaption><span class="terminal__titulo">gestion-srv · la rotación, sin esperar una semana</span></figcaption>
+          <pre tabindex="0" aria-label="gestion-srv · la rotación, sin esperar una semana"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo touch -d &#x27;10 days ago&#x27; /var/backups/escuela/escuela_2026-11-16_0230.sql.gz</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo ls -l /var/backups/escuela</span>
+<span class="t-mal">-rw-r--r-- 1 root root    0 Nov 16 15:36 escuela_2026-11-16_0230.sql.gz</span>
+-rw------- 1 root root 2453 Nov 26 15:29 escuela_2026-11-26_1529.sql.gz
+-rw------- 1 root root 2453 Nov 26 15:34 escuela_2026-11-26_1534.sql.gz
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo /usr/local/sbin/backup-escuela.sh</span>
+<span class="t-ok">Backup OK: /var/backups/escuela/escuela_2026-11-26_1537.sql.gz (4,0K)</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo ls -l /var/backups/escuela</span>
+-rw------- 1 root root 2453 Nov 26 15:29 escuela_2026-11-26_1529.sql.gz
+-rw------- 1 root root 2453 Nov 26 15:34 escuela_2026-11-26_1534.sql.gz
+-rw------- 1 root root 2453 Nov 26 15:37 escuela_2026-11-26_1537.sql.gz</code></pre>
+          <p class="terminal__nota"><code>touch -d</code> le pone una fecha vieja a un archivo (y lo crea vacío). <code>find -mtime +7</code> mira esa fecha: el falso del 16/11 desapareció. Con una copia por día quedan unas 8.</p>
+        </figure></div>
+    </div>
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Instalé el script como root en /usr/local/sbin con install, porque cron lo corre como root y no tiene que poder modificarlo nadie más. Lo programé en el crontab de root a las 2:30, lo probé primero a tres minutos y vi la línea OK en el journal. La rotación la probé con un archivo con fecha vieja.”</p>
+    </aside>
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> cron <strong>no avisa</strong> si algo sale mal: por eso el script deja su línea en el journal, y se <strong>mira</strong>.</p>
+    </aside>
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">78</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 79 =================== -->
+  <article class="lamina" id="pag-79" aria-labelledby="t79">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 7</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t79"><span class="tit__num">79.</span> Restaurar: la prueba de que el backup sirve</h2>
+      <p class="tit__sub">Una base de prueba y CHECKSUM TABLE</p>
+    </div>
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-escudo"/></svg>
+      <p>Un backup que nunca se restauró <strong>no está comprobado</strong>. La copia se carga en una base <strong>nueva</strong>, <code>escuela_prueba</code>, para no tocar la real, y se comparan las dos con <code>CHECKSUM TABLE</code>, que calcula un número a partir del contenido de cada fila.</p>
+    </div>
+    <div class="par">
+      <div class="verif">    <figure class="terminal terminal--ancha">
+          <figcaption><span class="terminal__titulo">gestion-srv · restaurar en una base de prueba y comparar</span></figcaption>
+          <pre tabindex="0" aria-label="gestion-srv · restaurar en una base de prueba y comparar"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo mysql -e &quot;CREATE DATABASE escuela_prueba CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci&quot;</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo gunzip -c /var/backups/escuela/escuela_2026-11-26_1537.sql.gz | sudo mysql escuela_prueba</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo mysql -e &quot;CHECKSUM TABLE escuela.alumnos, escuela_prueba.alumnos, escuela.notas, escuela_prueba.notas&quot;</span>
++------------------------+------------+
+| Table                  | Checksum   |
++------------------------+------------+
+<span class="t-ok">| escuela.alumnos        | 3692363125 |</span>
+<span class="t-ok">| escuela_prueba.alumnos | 3692363125 |</span>
+<span class="t-ok">| escuela.notas          | 3581177464 |</span>
+<span class="t-ok">| escuela_prueba.notas   | 3581177464 |</span>
++------------------------+------------+
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo mysql -e &quot;DROP DATABASE escuela_prueba&quot;</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo mysql -e &quot;DROP DATABASE escuela_prueba&quot;</span>
+<span class="t-mal">ERROR 1008 (HY000) at line 1: Can&#x27;t drop database &#x27;escuela_prueba&#x27;; database doesn&#x27;t exist</span></code></pre>
+          <p class="terminal__nota"><code>gunzip -c</code> descomprime hacia la tubería, sin dejar un <code>.sql</code> en el disco. Van dos <code>sudo</code>: cada lado de la tubería es un comando aparte. El primer <code>DROP</code> la borró (pidió la contraseña de <code>sudo</code> y no dijo nada); el segundo da <code>1008</code> porque ya no existe.</p>
+        </figure></div>
+      <div class="verif">    <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Restaurar de verdad (si la base se rompiera)</caption>
+            <thead><tr><th scope="col">Paso</th><th scope="col">Comando</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">1. Copia de lo que haya</th><td><code>sudo /usr/local/sbin/backup-escuela.sh</code></td></tr>
+              <tr><th scope="row">2. Base vacía</th><td><code>sudo mysql -e "DROP DATABASE escuela; CREATE DATABASE escuela CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"</code></td></tr>
+              <tr><th scope="row">3. Cargar la copia</th><td><code>sudo gunzip -c /var/backups/escuela/escuela_AAAA-MM-DD_HHMM.sql.gz | sudo mysql escuela</code></td></tr>
+              <tr><th scope="row">4. Comprobar</th><td>contar filas, entrar al sistema</td></tr>
+            </tbody>
+          </table>
+        </div>
+    <div class="nota">
+          <h3>En XAMPP (MariaDB)</h3>
+          <p>En la copia de prueba, un backup de la base con <code>0900_ai_ci</code> cargado en MariaDB dio <code>ERROR 1273 (HY000) at line 25: Unknown collation: 'utf8mb4_0900_ai_ci'</code>. Con la base convertida entra sin errores. En Windows: <strong>phpMyAdmin → Importar</strong> acepta el <code>.sql.gz</code> tal cual, en una base creada antes con <code>utf8mb4_unicode_ci</code>.</p>
+        </div></div>
+    </div>
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Probé el backup restaurándolo en una base nueva, escuela_prueba, sin tocar la real. CHECKSUM TABLE dio el mismo número en las dos bases para alumnos y para notas: la copia tiene exactamente los mismos datos. Después borré la base de prueba para no dejar una copia suelta.”</p>
+    </aside>
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> un backup <strong>se prueba restaurándolo</strong>, en un lugar donde no se pueda romper nada.</p>
+    </aside>
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">79</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 80 =================== -->
+  <article class="lamina" id="pag-80" aria-labelledby="t80">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 7</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t80"><span class="tit__num">80.</span> Firewall con ufw</h2>
+      <p class="tit__sub">Negar todo lo que entra y abrir solo lo necesario</p>
+    </div>
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-escudo"/></svg>
+      <p>Un <strong>firewall</strong> decide qué conexiones <strong>entrantes</strong> acepta el servidor, según el puerto: <strong>22</strong> SSH, <strong>80</strong> la web, <strong>445</strong> Samba. La política segura: <strong>negar todo lo que entra y abrir solo lo necesario</strong>, y si se puede, solo para la red de la escuela. <code>ufw</code> (<em>Uncomplicated Firewall</em>) es la forma simple de hacerlo en Ubuntu.</p>
+    </div>
+    <div class="par">
+      <div class="verif">    <figure class="terminal">
+          <figcaption><span class="terminal__titulo">gestion-srv · las reglas, antes de activarlo</span></figcaption>
+          <pre tabindex="0" aria-label="gestion-srv · las reglas, antes de activarlo"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo ufw status verbose</span>
+<span class="t-mal">Status: inactive</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo ufw allow from 192.168.1.0/24 to any port 22 proto tcp</span>
+Rules updated
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo ufw allow from 192.168.1.0/24 to any app Apache</span>
+Rules updated
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo ufw enable</span>
+Command may disrupt existing ssh connections. Proceed with operation (y|n)? y
+<span class="t-ok">Firewall is active and enabled on system startup</span></code></pre>
+          <p class="terminal__nota">⚠️ <strong>SSH antes de <code>enable</code></strong>: si no, se corta la conexión de VS Code y solo se vuelve a entrar por la consola de VirtualBox (<code>sudo ufw disable</code>). <code>192.168.1.0/24</code> es la red de la escuela: de <code>192.168.1.1</code> a <code>.254</code>.</p>
+        </figure></div>
+      <div class="verif">    <figure class="terminal">
+          <figcaption><span class="terminal__titulo">gestion-srv · cómo quedó (y Samba, más tarde)</span></figcaption>
+          <pre tabindex="0" aria-label="gestion-srv · cómo quedó (y Samba, más tarde)"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo ufw status verbose</span>
+<span class="t-ok">Status: active</span>
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), disabled (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+22/tcp                     ALLOW IN    192.168.1.0/24
+80/tcp (Apache)            ALLOW IN    192.168.1.0/24
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo ufw allow from 192.168.1.0/24 to any app Samba</span>
+Rule added</code></pre>
+          <p class="terminal__nota"><code>deny (incoming)</code>: todo lo que entra se niega salvo las reglas. Con ufw apagado, <code>allow</code> dice <code>Rules updated</code> (se guarda para cuando se active); con ufw activo, <code>Rule added</code> (vale desde ese momento). El perfil <code>Samba</code> abre 137, 138, 139 y 445.</p>
+        </figure></div>
+    </div>
+    <div class="g2 par--igual">
+    <div class="nota">
+          <h3>Qué queda afuera</h3>
+          <p>MySQL (3306) no tiene regla: solo lo usan PHP y los scripts desde el mismo servidor. Y nada se abre a internet: solo a la red <code>192.168.1.0/24</code>.</p>
+        </div>
+    <div class="nota">
+          <h3>Probar que la web sigue</h3>
+          <p>Desde la PC, recargar <code>http://192.168.1.29/escuela/</code>. Desde el propio servidor, <code>curl http://localhost/…</code> siempre anda: el tráfico local no pasa por estas reglas.</p>
+        </div>
+    </div>
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Configuré el firewall con ufw: por defecto niega todo lo que entra. Abrí SSH, la web y Samba solo para la red de la escuela, 192.168.1.0/24, y permití SSH antes de activarlo para no cortar mi propia conexión. MySQL no tiene regla: solo se usa desde el mismo servidor.”</p>
+    </aside>
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> el firewall abre <strong>puertos</strong> y elige <strong>desde dónde</strong>: lo que no hace falta, <strong>cerrado</strong>.</p>
+    </aside>
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">80</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 81 =================== -->
+  <article class="lamina" id="pag-81" aria-labelledby="t81">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 7</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t81"><span class="tit__num">81.</span> Samba: una carpeta del servidor para Windows</h2>
+      <p class="tit__sub">Grupos, usuarios sin login y dos carpetas compartidas</p>
+    </div>
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-carpeta"/></svg>
+      <p><strong>Samba</strong> hace que Linux comparta carpetas con el protocolo de Windows (<strong>SMB</strong>). Se instala <strong>en el servidor</strong>; Windows ya trae SMB y no necesita nada. Cada usuario de Samba existe también en Linux, pero <strong>sin login</strong>: entra a la carpeta compartida y no puede abrir una sesión en el servidor.</p>
+    </div>
+    <div class="par">
+      <div class="verif">    <figure class="terminal">
+          <figcaption><span class="terminal__titulo">gestion-srv · grupos, usuarios y contraseñas de Samba</span></figcaption>
+          <pre tabindex="0" aria-label="gestion-srv · grupos, usuarios y contraseñas de Samba"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo apt install -y samba</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo groupadd docentes</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo groupadd secretaria</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo useradd -M -s /usr/sbin/nologin -G docentes docente1</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo useradd -M -s /usr/sbin/nologin -G secretaria secretaria1</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>id docente1</span>
+uid=1001(docente1) gid=1003(docente1) groups=1003(docente1),1001(docentes)
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo smbpasswd -a docente1</span>
+New SMB password:
+Retype new SMB password:
+<span class="t-ok">Added user docente1.</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo smbpasswd docente1</span>
+<span class="t-mal">Unable to get new password.</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo smbpasswd -a secretaria1</span>
+<span class="t-ok">Added user secretaria1.</span></code></pre>
+          <p class="terminal__nota"><code>-M</code>: sin carpeta en <code class="cod-ruta">/home</code>. <code>-s /usr/sbin/nologin</code>: no entra por SSH. <code>-G</code>: el grupo. Samba tiene su <strong>propia</strong> base de contraseñas: <code>smbpasswd -a</code> agrega; sin <code>-a</code>, cambia. <code>Unable to get new password</code> aparece si la contraseña llega vacía.</p>
+        </figure></div>
+      <div class="verif">    <figure class="terminal">
+          <figcaption><span class="terminal__titulo">gestion-srv · las carpetas, de root y con grupo</span></figcaption>
+          <pre tabindex="0" aria-label="gestion-srv · las carpetas, de root y con grupo"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo mkdir -p /srv/samba/docentes /srv/samba/secretaria</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo chown root:docentes /srv/samba/docentes</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo chmod 2770 /srv/samba/docentes</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo chown root:secretaria /srv/samba/secretaria</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo chmod 2770 /srv/samba/secretaria</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>ls -l /srv/samba</span>
+drwxrws--- 2 root docentes   4096 Nov 26 16:28 docentes
+drwxrws--- 2 root secretaria 4096 Nov 26 16:28 secretaria
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo cp /etc/samba/smb.conf /etc/samba/smb.conf.original</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo nano /etc/samba/smb.conf</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>testparm -s</span>
+<span class="t-ok">Loaded services file OK.</span>
+Server role: ROLE_STANDALONE
+[docentes] … [secretaria] … [printers] … [print$]
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo systemctl reload smbd</span></code></pre>
+          <p class="terminal__nota"><code class="cod-ruta">/srv</code> es para los datos que sirve el servidor. De <strong>root</strong>, para que ningún usuario borre la carpeta ni le cambie los permisos. Esta vez la <code>s</code> quedó: el <code>chmod</code> lo hizo root. Salida de <code>ls -l</code> esperada (en la práctica se confirmó con «ok»).</p>
+        </figure></div>
+    </div>
+    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">/etc/samba/smb.conf · al final del archivo</span></figcaption>
+        <pre tabindex="0" aria-label="Las dos carpetas compartidas en smb.conf"><code><span class="c-com"># Carpeta de los docentes: el grupo docentes lee y escribe; secretaria solo lee</span>
+<span class="c-etq">[docentes]</span>
+   <span class="c-com"># texto que se ve en Windows al lado del nombre</span>
+<span class="c-atr">   comment </span>=<span class="c-str"> Material de los docentes</span>
+   <span class="c-com"># la carpeta real en el servidor</span>
+<span class="c-atr">   path </span>=<span class="c-str"> /srv/samba/docentes</span>
+   <span class="c-com"># quiénes pueden entrar (la @ indica un grupo de Linux)</span>
+<span class="c-atr">   valid users </span>=<span class="c-str"> @docentes @secretaria</span>
+   <span class="c-com"># por defecto, nadie escribe...</span>
+<span class="c-atr">   read only </span>=<span class="c-str"> yes</span>
+   <span class="c-com"># ...salvo los de esta lista</span>
+<span class="c-atr">   write list </span>=<span class="c-str"> @docentes</span>
+   <span class="c-com"># archivos nuevos: rw para el dueño y el grupo, r para el resto</span>
+<span class="c-atr">   create mask </span>=<span class="c-str"> 0664</span>
+   <span class="c-com"># permisos de las carpetas nuevas</span>
+<span class="c-atr">   directory mask </span>=<span class="c-str"> 0770</span>
+
+<span class="c-com"># Carpeta de secretaría: solo el grupo secretaria entra, lee y escribe</span>
+<span class="c-etq">[secretaria]</span>
+<span class="c-atr">   comment </span>=<span class="c-str"> Documentos de secretaria</span>
+<span class="c-atr">   path </span>=<span class="c-str"> /srv/samba/secretaria</span>
+<span class="c-atr">   valid users </span>=<span class="c-str"> @secretaria</span>
+<span class="c-atr">   read only </span>=<span class="c-str"> no</span>
+<span class="c-atr">   create mask </span>=<span class="c-str"> 0660</span>
+<span class="c-atr">   directory mask </span>=<span class="c-str"> 0770</span></code></pre>
+      </figure>
+    <div class="g2 par--igual">
+    <div class="nota">
+          <h3>Dos capas, como en Windows</h3>
+          <p><strong>La del recurso</strong>, en <code class="cod-ruta">smb.conf</code>: quién entra (<code>valid users</code>) y quién escribe (<code>read only</code>, <code>write list</code>). <strong>La del sistema de archivos</strong>: <code>chmod</code> y <code>chown</code>. Para hacer algo, las <strong>dos</strong> tienen que dejar.</p>
+        </div>
+    <div class="nota">
+          <h3>Comentarios en su renglón</h3>
+          <p>En <code class="cod-ruta">smb.conf</code> un comentario va solo en su línea, nunca después de un valor. <code>testparm</code> no los muestra, y tampoco los valores por defecto (por eso no aparece <code>read only = yes</code>).</p>
+        </div>
+    </div>
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Instalé Samba en el servidor. Creé los grupos docentes y secretaria y sus usuarios sin login, con contraseña de Samba. Cada carpeta compartida está en /srv/samba, es de root con el grupo que corresponde y setgid. En smb.conf digo quién entra y quién escribe, y lo pruebo con testparm antes del reload.”</p>
+    </aside>
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> en Samba hay <strong>dos capas</strong>: el recurso (<code>smb.conf</code>) y el sistema de archivos (<code>chmod</code>). <strong>Gana la más restrictiva.</strong></p>
+    </aside>
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">81</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 82 =================== -->
+  <article class="lamina" id="pag-82" aria-labelledby="t82">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 7</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t82"><span class="tit__num">82.</span> Desde Windows: mapear la unidad y probar las dos capas</h2>
+      <p class="tit__sub">net use, la firma SMB y el Acceso denegado de secretaria1</p>
+    </div>
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-navegador"/></svg>
+      <p>Desde Windows, la carpeta se abre como <code>\\192.168.1.29\docentes</code> o se <strong>mapea</strong> como una unidad (<code>Z:</code>), que queda en «Este equipo» como un disco más. Las pruebas, con los dos usuarios, mostraron la regla de las dos capas funcionando de las dos maneras.</p>
+    </div>
+    <div class="par">
+      <div class="verif">    <figure class="terminal">
+          <figcaption><span class="terminal__titulo">Windows · el primer intento, y el arreglo en el servidor</span></figcaption>
+          <pre tabindex="0" aria-label="Windows · el primer intento, y el arreglo en el servidor"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">C:\Users\Docente&gt;</span>\\192.168.1.29\docentes</span>
+<span class="t-mal">No puedes acceder a esta carpeta compartida porque el equipo está configurado para requerir la firma SMB. …</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo nano /etc/samba/smb.conf      (en [global]: map to guest = bad user → never)</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>testparm -s 2&gt;/dev/null | grep -i &quot;map to guest&quot;</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo systemctl reload smbd</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">C:\Users\Docente&gt;</span>net use Z: \\192.168.1.29\docentes /user:docente1</span>
+Escriba la contraseña de &quot;docente1&quot; para conectar a &quot;192.168.1.29&quot;:
+<span class="t-ok">Se ha completado el comando correctamente.</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">C:\Users\Docente&gt;</span>echo Planificacion de prueba &gt; Z:\planificacion.txt</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">C:\Users\Docente&gt;</span>net use Z: /delete</span>
+Z: se ha eliminado.</code></pre>
+          <p class="terminal__nota">Windows entra primero con <strong>su</strong> usuario, que no existe en Samba; con <code>map to guest = bad user</code> Samba lo deja pasar como <strong>invitado</strong>, y una sesión de invitado no se puede firmar. Windows 11 exige la firma SMB y corta. Con <code>never</code>, Samba lo rechaza y Windows pide usuario y contraseña. El <code>grep</code> no devuelve nada: <code>never</code> es el valor por defecto.</p>
+        </figure></div>
+      <div class="verif">    <figure class="terminal">
+          <figcaption><span class="terminal__titulo">Windows · secretaria1 en la carpeta de los docentes</span></figcaption>
+          <pre tabindex="0" aria-label="Windows · secretaria1 en la carpeta de los docentes"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">C:\Users\Docente&gt;</span>net use Z: \\192.168.1.29\docentes /user:secretaria1</span>
+Se ha completado el comando correctamente.
+<span class="t-cmd"><span class="t-u" aria-hidden="true">C:\Users\Docente&gt;</span>dir Z:</span>
+<span class="t-mal">Acceso denegado.</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo chmod 2775 /srv/samba/docentes</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:/var/www/sistema-gestion-full$ </span>sudo chmod 664 /srv/samba/docentes/planificacion.txt</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">C:\Users\Docente&gt;</span>type Z:\planificacion.txt</span>
+<span class="t-ok">Planificacion de prueba</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">C:\Users\Docente&gt;</span>echo Intento de secretaria &gt; Z:\secretaria.txt</span>
+<span class="t-mal">Acceso denegado.</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">C:\Users\Docente&gt;</span>net use Y: \\192.168.1.29\secretaria</span>
+Se ha completado el comando correctamente.
+<span class="t-cmd"><span class="t-u" aria-hidden="true">C:\Users\Docente&gt;</span>echo Constancia de prueba &gt; Y:\constancia.txt</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">C:\Users\Docente&gt;</span>net use * /delete</span></code></pre>
+          <p class="terminal__nota"><strong>1.</strong> Samba la deja entrar (está en <code>valid users</code>) pero Linux no: <code>2770</code>, el resto <code>---</code> → <code>dir</code> denegado. <strong>2.</strong> Con <code>2775</code> y <code>664</code> Linux deja leer → <code>type</code> anda. <strong>3.</strong> Escribir: Samba dice <code>read only</code> y no está en <code>write list</code> → denegado. En su carpeta, <code>secretaria</code>, escribe.</p>
+        </figure></div>
+    </div>
+    <figure class="sim-marco d7-sim" data-capas7="samba" aria-labelledby="cap7-t">
+      <div class="sim-marco__cab">
+        <span class="sim-etq sim-etq--red">Simulador</span>
+        <h3 id="cap7-t">Las dos capas de Samba</h3>
+      </div>
+      <div class="cap7__juego d7-viva">
+        <div class="cap7__controles">
+          <label class="d7-etq">Usuario
+            <select data-c7="usuario"><option value="docente1">docente1 (grupo docentes)</option><option value="secretaria1" selected>secretaria1 (grupo secretaria)</option></select></label>
+          <label class="d7-etq">Carpeta
+            <select data-c7="carpeta"><option value="docentes" selected>docentes</option><option value="secretaria">secretaria</option></select></label>
+          <label class="d7-etq">Quiere
+            <select data-c7="accion"><option value="leer" selected>leer (dir, type)</option><option value="escribir">escribir (echo &gt;)</option></select></label>
+          <label class="d7-etq">Linux, carpeta docentes
+            <select data-c7="modo"><option value="2770" selected>2770 · el resto ---</option><option value="2775">2775 · el resto r-x</option></select></label>
+        </div>
+        <div class="cap7__capas">
+          <div class="cap7__capa" data-c7-capa="samba"><b>Samba · smb.conf</b><span data-c7-estado></span><small data-c7-por></small></div>
+          <div class="cap7__capa" data-c7-capa="linux"><b>Linux · chmod</b><span data-c7-estado></span><small data-c7-por></small></div>
+          <div class="cap7__capa cap7__capa--final" data-c7-capa="final"><b>Resultado</b><span data-c7-estado></span><small data-c7-por></small></div>
+        </div>
+      </div>
+      <div class="d7-fija tabla-scroll">
+        <table class="tabla">
+          <caption class="sr-only">Resultado de cada prueba con las dos capas</caption>
+          <thead><tr><th scope="col">Prueba</th><th scope="col">Samba</th><th scope="col">Linux</th><th scope="col">Resultado</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">docente1 escribe en docentes</th><td>✅ write list</td><td>✅ grupo rwx</td><td>✅ escribe</td></tr>
+            <tr><th scope="row">secretaria1 lee docentes (2770)</th><td>✅ valid users</td><td>❌ el resto ---</td><td>❌ Acceso denegado</td></tr>
+            <tr><th scope="row">secretaria1 lee docentes (2775)</th><td>✅ valid users</td><td>✅ el resto r-x</td><td>✅ lee</td></tr>
+            <tr><th scope="row">secretaria1 escribe en docentes</th><td>❌ read only</td><td>❌ el resto sin w</td><td>❌ Acceso denegado</td></tr>
+            <tr><th scope="row">docente1 entra a secretaria</th><td>❌ no está en valid users</td><td>❌ el resto ---</td><td>❌ no entra</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Desde Windows mapeé la carpeta con net use Z:. Lo probé con los dos usuarios: secretaria1 pasaba la capa de Samba pero Linux no la dejaba leer; cuando Linux dejó leer, Samba no la dejó escribir. Gana siempre la más restrictiva. Y saqué el acceso de invitado, que además chocaba con la firma SMB de Windows 11.”</p>
+    </aside>
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> para que alguien pueda hacer algo, <strong>las dos capas tienen que decir que sí</strong>.</p>
+    </aside>
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">82</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 83 =================== -->
+  <article class="lamina" id="pag-83" aria-labelledby="t83">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 7</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t83"><span class="tit__num">83.</span> Windows: permisos de compartido contra NTFS</h2>
+      <p class="tit__sub">Gana el más restrictivo, y NTFS vale siempre</p>
+    </div>
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-escudo"/></svg>
+      <p>En Windows pasa <strong>exactamente lo mismo</strong>: una carpeta compartida tiene permisos de <strong>compartido</strong> y permisos <strong>NTFS</strong>. Por la red vale <strong>el más restrictivo</strong> de los dos; sentado frente a la PC, valen solo los NTFS.</p>
+    </div>
+    <div class="par">
+      <div class="verif">    <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Las dos capas de Windows</caption>
+            <thead><tr><th scope="col"></th><th scope="col">Compartido</th><th scope="col">NTFS</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Dónde</th><td>Propiedades → Compartir → Uso compartido avanzado → Permisos</td><td>Propiedades → <strong>Seguridad</strong></td></tr>
+              <tr><th scope="row">Opciones</th><td>Lectura, Cambiar, Control total</td><td>Lectura, Escritura, Modificar, Control total y más finos</td></tr>
+              <tr class="clave"><th scope="row">Cuándo valen</th><td><strong>solo</strong> por la red (<code>\\PC\carpeta</code>)</td><td><strong>siempre</strong>: por la red y en la PC</td></tr>
+              <tr><th scope="row">En Samba</th><td><code class="cod-ruta">smb.conf</code></td><td><code>chmod</code>, <code>chown</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+    <div class="tabla-scroll">
+          <table class="tabla">
+            <caption>Ejemplos</caption>
+            <thead><tr><th scope="col">Compartido</th><th scope="col">NTFS</th><th scope="col">Por la red</th><th scope="col">En la PC</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Todos: Lectura</th><td>Docentes: Modificar</td><td><strong>Lectura</strong></td><td>Modificar</td></tr>
+              <tr><th scope="row">Docentes: Control total</th><td>Docentes: Lectura</td><td><strong>Lectura</strong></td><td>Lectura</td></tr>
+              <tr><th scope="row">Docentes: Cambiar</th><td>Docentes: Modificar</td><td><strong>Modificar</strong></td><td>Modificar</td></tr>
+            </tbody>
+          </table>
+        </div>
+    <div class="nota">
+          <h3>Lo que se recomienda</h3>
+          <p>Compartido amplio (<em>Usuarios autenticados: Cambiar</em>) y el control fino en <strong>NTFS</strong>: un solo lugar donde mirar, que vale en la red y en la PC.</p>
+        </div></div>
+      <div class="verif">    <figure class="terminal terminal--ancha">
+          <figcaption><span class="terminal__titulo">Windows · qué comparte la PC y los permisos NTFS de una carpeta</span></figcaption>
+          <pre tabindex="0" aria-label="Windows · qué comparte la PC y los permisos NTFS de una carpeta"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">C:\Users\Docente&gt;</span>net share</span>
+Nombre       Recurso                         Descripción
+-------------------------------------------------------------------------------
+C$           C:\                             Recurso predeterminado
+D$           D:\                             Recurso predeterminado
+IPC$                                         IPC remota
+ADMIN$       C:\WINDOWS                      Admin remota
+   … (también E$ y J$, uno por disco)
+<span class="t-cmd"><span class="t-u" aria-hidden="true">C:\Users\Docente&gt;</span>icacls C:\Users\Public</span>
+C:\Users\Public BUILTIN\Administradores:(OI)(CI)(F)
+                CREATOR OWNER:(OI)(CI)(IO)(F)
+                NT AUTHORITY\SYSTEM:(OI)(CI)(F)
+                NT AUTHORITY\INTERACTIVE:(OI)(CI)(IO)(M,DC)
+                NT AUTHORITY\INTERACTIVE:(RX,WD,AD)
+                NT AUTHORITY\SERVICIO:(OI)(CI)(IO)(M,DC)
+                NT AUTHORITY\BATCH:(OI)(CI)(IO)(M,DC)
+   …
+Se procesaron correctamente 1 archivos; error al procesar 0 archivos</code></pre>
+          <p class="terminal__nota">Los que terminan en <code>$</code> son <strong>compartidos administrativos ocultos</strong>: los crea Windows y solo los usan los administradores. En <code>icacls</code>: <code>F</code> control total, <code>M</code> modificar, <code>RX</code> leer y ejecutar, <code>WD</code>/<code>AD</code> crear archivos y carpetas, <code>DC</code> borrar lo de adentro; <code>(OI)(CI)</code> se hereda, <code>(IO)</code> vale solo para lo de adentro. <code>INTERACTIVE</code> es quien inició sesión <strong>en la PC</strong>: alguien que entra por la red no lo es.</p>
+        </figure></div>
+    </div>
+    <figure class="sim-marco d7-sim" data-ntfs aria-labelledby="ntfs-t">
+      <div class="sim-marco__cab">
+        <span class="sim-etq sim-etq--red">Simulador</span>
+        <h3 id="ntfs-t">Compartido contra NTFS</h3>
+      </div>
+      <div class="ntfs__juego d7-viva">
+        <div class="cap7__controles">
+          <label class="d7-etq">Permiso de compartido
+            <select data-nt="comp"><option value="1">Lectura</option><option value="2" selected>Cambiar</option><option value="3">Control total</option></select></label>
+          <label class="d7-etq">Permiso NTFS
+            <select data-nt="ntfs"><option value="1" selected>Lectura</option><option value="2">Modificar</option><option value="3">Control total</option></select></label>
+          <label class="d7-etq">Desde
+            <select data-nt="desde"><option value="red" selected>la red (\\PC\carpeta)</option><option value="local">la misma PC</option></select></label>
+        </div>
+        <p class="ntfs__res" data-nt-res aria-live="polite"></p>
+      </div>
+      <div class="d7-fija">
+        <p class="texto"><strong>Por la red:</strong> el menor de los dos (Lectura &lt; Cambiar/Modificar &lt; Control total). <strong>En la misma PC:</strong> solo NTFS.</p>
+      </div>
+    </figure>
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Una carpeta compartida en Windows tiene dos capas: los permisos de compartido, que valen solo por la red, y los NTFS, que valen siempre. Por la red, el permiso efectivo es el más restrictivo de los dos. Por eso conviene un compartido amplio y el control fino en NTFS. Es la misma regla que vi con Samba y chmod.”</p>
+    </aside>
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> compartido y NTFS: <strong>por la red, el menor de los dos</strong>; en la PC, <strong>solo NTFS</strong>.</p>
+    </aside>
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">83</span></footer>
+  </article>
+
+  <article class="lamina" id="profundizar" aria-labelledby="t-profundizar">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 7</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t-profundizar">Para profundizar</h2>
+      <p class="tit__sub">Lo que te pueden preguntar en la defensa y lo que pasó en el laboratorio</p>
+    </div>
+    <div class="g2">
+      <section class="panel" aria-labelledby="pf1">
+        <h3 class="subtitulo" id="pf1">Preguntas que suelen aparecer</h3>
+        <ul class="vinetas">
+          <li><strong>¿Dónde guardás los backups?</strong> En <code class="cod-ruta">/var/backups/escuela</code>, solo para root. En una escuela real, además, una copia <strong>fuera</strong> del servidor (otro disco, otra máquina): si el disco se rompe, se lleva la base y las copias juntas. La regla 3-2-1: tres copias, en dos medios, una afuera.</li>
+          <li><strong>¿Cada cuánto?</strong> Depende de cuánto trabajo se puede perder. Una copia por día a las 2:30 pierde, como mucho, lo de ese día.</li>
+          <li><strong>¿Por qué no un backup copiando la carpeta de MySQL?</strong> Con el servidor andando, los archivos cambian mientras se copian y la copia queda inconsistente. <code>mysqldump --single-transaction</code> lee todo en un mismo instante.</li>
+          <li><strong>¿Qué es <code>auth_socket</code>?</strong> La forma en que root entra a MySQL en Ubuntu: MySQL le cree al sistema que el usuario es root. Sin contraseña guardada en ningún lado.</li>
+          <li><strong>¿Por qué usuarios sin login para Samba?</strong> Porque solo necesitan la carpeta. Si una contraseña se filtra, no sirve para abrir una sesión en el servidor.</li>
+          <li><strong>¿Y si Windows dice «no tiene permiso» y la contraseña es buena?</strong> Revisar las dos capas: el recurso (<code>smb.conf</code> o la pestaña Compartir) y el sistema de archivos (<code>ls -l</code> o la pestaña Seguridad).</li>
+          <li><strong>¿Qué es SMB1?</strong> La versión vieja del protocolo, insegura (la usó el ransomware WannaCry). Windows y Samba la traen apagada: se usan SMB2 y SMB3, con firma y cifrado.</li>
+        </ul>
+      </section>
+      <section class="panel" aria-labelledby="pf2">
+        <h3 class="subtitulo subtitulo--red" id="pf2">Errores típicos y qué significan</h3>
+        <ul class="vinetas">
+          <li><code>ERROR 1273 (HY000): Unknown collation: 'utf8mb4_0900_ai_ci'</code> → un backup de MySQL 8 cargado en MariaDB. Convertir la base a <code>utf8mb4_unicode_ci</code> antes de hacer la copia.</li>
+          <li><code>ERROR 1008 … database doesn't exist</code> → el <code>DROP</code> ya se había hecho.</li>
+          <li><strong>cron no corre la tarea</strong> → la hora ya había pasado, al archivo le falta el salto de línea final, o el script no encuentra un programa (el <code>PATH</code> de cron es mínimo). Mirar <code>journalctl -u cron</code>.</li>
+          <li><code>(CRON) info (No MTA installed, discarding output)</code> → la tarea escribió algo y cron lo quiso mandar por correo. El script no escribe nada si no hay una terminal (<code>[ -t 1 ]</code>).</li>
+          <li><code>Permission denied</code> en <code class="cod-ruta">/var/backups/escuela</code> → es <code>700</code> de root: <code>sudo ls</code>.</li>
+          <li><strong>«…requerir la firma SMB»</strong> → Samba aceptó al usuario de Windows como invitado. <code>map to guest = never</code>.</li>
+          <li><strong><code>Error de sistema 1219</code></strong> → Windows ya está conectado a ese servidor con otro usuario: <code>net use * /delete</code> y volver a conectar.</li>
+          <li><strong>Se cortó SSH al activar ufw</strong> → faltaba la regla del 22. Consola de VirtualBox: <code>sudo ufw allow …22…</code> o <code>sudo ufw disable</code>.</li>
+        </ul>
+      </section>
+      <section class="panel" aria-labelledby="pf3">
+        <h3 class="subtitulo" id="pf3">Lo que apareció y cómo se resolvió</h3>
+        <ul class="vinetas">
+          <li><strong>Los archivos del repo de XAMPP en el servidor</strong> → el <code>git pull</code> trajo <code>index.php</code> en la raíz, los <code>.htaccess</code>, el <code>.bat</code> y <code>demo_xampp.sql</code>. No afectan: Apache sirve solo <code class="cod-ruta">public/</code> (<code>/sistema-gestion-full/</code> da 404). <code>demo_xampp.sql</code> no se carga nunca en el servidor: pondría a <code>app_escuela</code> una contraseña pública.</li>
+          <li><strong>El clon nació con <code>rw-rw-r--</code></strong> → la umask <code>002</code> de Ubuntu deja escritura al grupo, y el grupo es Apache. <code>chmod -R g-w</code>.</li>
+          <li><strong>Otra vez desapareció el setgid</strong> (como en el Día 6) → <code>nkocussi</code> no es del grupo <code>www-data</code> y el kernel le saca la <code>s</code> al cambiar permisos; su <code>g+s</code> tampoco anduvo. Con <code>sudo find … -type d -exec chmod g+s {} +</code>.</li>
+          <li><strong>«¿El clon cayó adentro de sistema-gestion-full?»</strong> → no: el prompt dice dónde está parada la terminal, y el destino del <code>git clone</code> era una ruta absoluta. <code>ls -l /var/www</code> mostró las dos carpetas, una al lado de la otra.</li>
+          <li><strong><code>journalctl -u cron</code> vacío</strong> → se miró en el mismo minuto de la tarea, antes de que corriera. Un minuto después, la línea <code>OK</code> del script ya estaba.</li>
+          <li><strong>El <code>DROP</code> pareció no hacer nada</strong> → <code>sudo</code> había vencido y pidió la contraseña; la base sí se borró, y el segundo intento dio <code>1008</code>.</li>
+          <li><strong><code>Unable to get new password.</code></strong> al cambiar la contraseña de Samba → llegó vacía. Al repetir, escribiéndola, se cambió.</li>
+          <li><strong>En nano, la búsqueda <code>Ctrl+W</code> recibió el comando pegado</strong> → <code>not found</code>. Se escribió a mano el texto a buscar.</li>
+          <li><strong>Windows pedía la firma SMB</strong> → el invitado de <code>map to guest = bad user</code>. Con <code>never</code>, <code>net use</code> pidió la contraseña y conectó.</li>
+          <li><strong><code>secretaria1</code> conectaba a <code>docentes</code></strong> → <code>net use</code> solo valida usuario y recurso; Linux frenó recién al leer (<code>dir</code>: Acceso denegado).</li>
+          <li><strong>Lo nuevo de los docentes salía <code>660</code></strong> y secretaría no lo podría abrir → <code>create mask = 0664</code> en <code>[docentes]</code>.</li>
+        </ul>
+      </section>
+      <section class="panel" aria-labelledby="pf4">
+        <h3 class="subtitulo subtitulo--red" id="pf4">En el servidor y en Windows</h3>
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <caption class="sr-only">Lo mismo en el servidor Ubuntu y en una PC con Windows y XAMPP</caption>
+            <thead><tr><th scope="col"></th><th scope="col">gestion-srv</th><th scope="col">Windows / XAMPP</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Servicios</th><td><code>systemctl status</code></td><td><code>services.msc</code> o el panel de XAMPP</td></tr>
+              <tr><th scope="row">Logs</th><td><code>journalctl</code>, <code class="cod-ruta">/var/log</code></td><td>Visor de eventos; <code class="cod-ruta">C:\xampp\apache\logs</code></td></tr>
+              <tr><th scope="row">Backup</th><td><code>mysqldump</code> + cron</td><td><code class="cod-ruta">C:\xampp\mysql\bin\mysqldump.exe</code> + Programador de tareas</td></tr>
+              <tr><th scope="row">Restaurar</th><td><code>gunzip -c … | mysql base</code></td><td>phpMyAdmin → Importar (acepta <code>.sql.gz</code>)</td></tr>
+              <tr><th scope="row">Firewall</th><td><code>ufw</code></td><td>Firewall de Windows Defender</td></tr>
+              <tr><th scope="row">Compartir</th><td>Samba + <code>chmod</code></td><td>Compartir + Seguridad (NTFS)</td></tr>
+              <tr><th scope="row">Ver permisos</th><td><code>ls -l</code></td><td><code>icacls</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">Día 7</span></footer>
+  </article>
+
+  <article class="lamina no-imprimir" id="repaso" aria-labelledby="t-repaso">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 7</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t-repaso">Desafío: ¿qué pasa?</h2>
+      <p class="tit__sub">8 fragmentos con todo lo del día</p>
+    </div>
+    <p class="texto">Leé el fragmento, decidí qué pasa y recién después tocá la opción. Si te equivocás, leé la explicación antes de seguir.</p>
+    <figure class="sim-marco quiz d7-sim" data-quiz7 aria-labelledby="qz-repaso">
+      <div class="sim-marco__cab">
+        <span class="sim-etq sim-etq--red">Simulador</span>
+        <h3 id="qz-repaso">¿Qué pasa?</h3>
+      </div>
+      <div class="quiz__juego d7-viva">
+        <p class="quiz__cuenta" aria-live="polite"></p>
+        <pre class="quiz__cod"><code></code></pre>
+        <p class="quiz__preg"></p>
+        <div class="sim-controles quiz__ops" role="group" aria-label="Opciones"></div>
+        <p class="quiz__res" aria-live="polite" hidden></p>
+        <div class="sim-controles"><button class="boton boton--acento" type="button" data-quiz-sig hidden>Siguiente ▶</button></div>
+      </div>
+      <ol class="quiz__fijo d7-fija"><li><pre class="quiz__cod"><code>$ id
+uid=1000(nkocussi) gid=1000(nkocussi) groups=…,27(sudo)
+$ ls -ld /srv/carpeta
+drwxrwxr-x 2 root www-data … /srv/carpeta
+$ chmod g+s /srv/carpeta</code></pre><p><strong>¿Qué pasa?</strong> Operation not permitted: la carpeta es de root · Solo el dueño (o root) puede cambiar los permisos. La carpeta es de root: sin sudo, chmod falla. Si fuera de nkocussi, la s se iría igual, porque no está en www-data.</p></li><li><pre class="quiz__cod"><code>$ umask
+0002
+$ touch nuevo.txt
+$ ls -l nuevo.txt</code></pre><p><strong>¿Con qué permisos nace?</strong> -rw-rw-r-- · Un archivo nuevo parte de 666 y la umask le saca 002: queda 664. Con umask 022 sería 644. Las carpetas parten de 777.</p></li><li><pre class="quiz__cod"><code>set -euo pipefail
+# la base se llama escuela, pero se escribió mal:
+mysqldump escuelaX | gzip &gt; copia.sql.gz.tmp</code></pre><p><strong>¿Qué pasa?</strong> El script se corta y trap ERR deja el error en el journal · Con pipefail, que falle mysqldump hace fallar toda la tubería aunque gzip termine bien; -e corta el script y trap ERR escribe el error y borra el .tmp. Sin pipefail, el script seguiría con un backup vacío.</p></li><li><pre class="quiz__cod"><code># crontab de root
+30 2 * * 1 /usr/local/sbin/backup-escuela.sh</code></pre><p><strong>¿Cuándo corre?</strong> Los lunes a las 2:30 · Los campos son minuto, hora, día del mes, mes y día de la semana. El 1 en el quinto campo es el lunes (0 y 7 son domingo).</p></li><li><pre class="quiz__cod"><code>$ sudo touch -d &#x27;10 days ago&#x27; /var/backups/escuela/vieja.sql.gz
+$ sudo /usr/local/sbin/backup-escuela.sh</code></pre><p><strong>¿Qué pasa con vieja.sql.gz?</strong> Queda: no se llama escuela_… · find solo borra lo que coincide con -name &quot;escuela_*.sql.gz&quot;. La rotación nunca toca archivos que no sean sus copias.</p></li><li><pre class="quiz__cod"><code>sudo ufw default deny incoming
+sudo ufw allow from 192.168.1.0/24 to any app Apache
+sudo ufw enable</code></pre><p><strong>Estás conectado por SSH desde 192.168.1.25: ¿qué pasa?</strong> Las conexiones nuevas por SSH quedan bloqueadas · No hay regla para el 22. La sesión abierta puede seguir un rato, pero la próxima conexión se rechaza: hay que entrar por la consola. Por eso SSH va antes del enable.</p></li><li><pre class="quiz__cod"><code>[docentes]
+   valid users = @docentes @secretaria
+   read only = yes
+   write list = @docentes
+# Linux: drwxrwsrwx root docentes /srv/samba/docentes</code></pre><p><strong>secretaria1 hace echo &gt; Z:\nota.txt: ¿qué pasa?</strong> Acceso denegado: Samba no deja · Linux deja escribir a todos (rwx para el resto), pero Samba dice read only y secretaria no está en write list. Gana la más restrictiva.</p></li><li><pre class="quiz__cod"><code>Compartido:  Todos → Control total
+NTFS:        Docentes → Lectura
+# un docente entra por \\PC\Planillas</code></pre><p><strong>¿Qué puede hacer?</strong> Solo leer · Por la red vale el más restrictivo de los dos: Lectura. Que el compartido diga Control total no agrega nada si NTFS no lo permite.</p></li></ol>
+    </figure>
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">Día 7</span></footer>
+  </article>
+
+  <article class="lamina" id="preguntas" aria-labelledby="t-preguntas">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 7</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t-preguntas">Preguntas de repaso</h2>
+      <p class="tit__sub">Cinco preguntas para repasar el día: respondé en voz alta y después compará</p>
+    </div>
+    <p class="texto no-imprimir">Apretá el botón, respondé en voz alta y, al terminar (o a los 60 segundos), abrí la respuesta modelo. No hace falta decirla igual: fijate si nombraste las mismas ideas.</p>
+
+    <ol class="preguntas">
+      <li class="pregunta">
+        <h3 class="pregunta__h">¿Cómo armás los permisos de una carpeta que usan Apache o un grupo de usuarios? ¿Para qué sirve el setgid?</h3>
+        <div class="pregunta__acc no-imprimir"></div>
+        <details>
+          <summary>Ver respuesta modelo</summary>
+          <div>
+            <p class="respuesta">“Pienso quién necesita qué. La carpeta es mía (o de root) con el grupo que la usa: <code>www-data</code> para Apache, <code>docentes</code> para una carpeta compartida. El grupo lee, y escribe solo si hace falta; el resto, nada o solo leer. Los secretos, como <code>config.php</code>, en <code>640</code>. El setgid, el <code>2</code> de <code>2770</code>, hace que todo lo que se cree adentro herede el grupo de la carpeta y no el de quien lo crea. Lo pongo con <code>sudo</code>, porque si quien cambia los permisos no es del grupo, el kernel saca la <code>s</code>.”</p>
+            <div class="extra extra--ok"><b>Para sumar puntos</b><p>Mencionar la umask <code>002</code> de Ubuntu y por qué, después de clonar, hubo que sacarle la escritura al grupo de Apache.</p></div>
+            <div class="extra extra--mal"><b>Error común</b><p>Dar <code>777</code> «para que ande»: cualquier usuario o proceso podría modificar el código.</p></div>
+          </div>
+        </details>
+      </li>
+      <li class="pregunta">
+        <h3 class="pregunta__h">¿Cómo funciona el backup automático y cómo sabés que sirve?</h3>
+        <div class="pregunta__acc no-imprimir"></div>
+        <details>
+          <summary>Ver respuesta modelo</summary>
+          <div>
+            <p class="respuesta">“Un script, <code>backup.sh</code>, hace la copia de la base con <code>mysqldump --single-transaction</code>, la comprime con gzip, comprueba el comprimido y recién ahí le pone su nombre. Borra las copias de más de 7 días con <code>find -mtime +7</code> y deja el resultado en el journal con <code>logger</code>. Tiene <code>set -euo pipefail</code>, así que ante cualquier error se corta y avisa. Corre como root desde una copia en <code>/usr/local/sbin</code>, todos los días a las 2:30, desde el crontab de root. Y sé que sirve porque lo restauré en una base de prueba: <code>CHECKSUM TABLE</code> dio igual en las dos.”</p>
+            <div class="extra extra--ok"><b>Para sumar puntos</b><p>Contar por qué no usa <code>--databases</code> (se restaura en cualquier base) y la conversión a <code>utf8mb4_unicode_ci</code> para que la copia entre también en MariaDB.</p></div>
+            <div class="extra extra--mal"><b>Error común</b><p>Decir que el backup «anda» porque se crea el archivo. Si nunca se restauró, no está probado.</p></div>
+          </div>
+        </details>
+      </li>
+      <li class="pregunta">
+        <h3 class="pregunta__h">¿Cómo controlás un servicio y dónde mirás si algo falla?</h3>
+        <div class="pregunta__acc no-imprimir"></div>
+        <details>
+          <summary>Ver respuesta modelo</summary>
+          <div>
+            <p class="respuesta">“Con <code>systemctl status</code> veo si está andando, si arranca solo y las últimas líneas de su log. Si cambio la configuración, primero la pruebo (<code>apache2ctl configtest</code>, <code>testparm</code>) y después hago <code>reload</code>, que la relee sin cortar a los conectados; <code>restart</code> lo dejo para cuando hace falta apagarlo y prenderlo. Si algo falla miro los logs: <code>access.log</code> para ver qué pedidos llegaron y con qué código, <code>error.log</code> para los errores de Apache y PHP, y <code>journalctl</code> para los servicios y mi script.”</p>
+            <div class="extra extra--ok"><b>Para sumar puntos</b><p>Mostrar <code>journalctl -t backup-escuela</code> con la línea de la corrida a mano y la de cron.</p></div>
+            <div class="extra extra--mal"><b>Error común</b><p>Reiniciar sin probar la configuración: si tiene un error, el servicio no vuelve a arrancar.</p></div>
+          </div>
+        </details>
+      </li>
+      <li class="pregunta">
+        <h3 class="pregunta__h">Una carpeta compartida: ¿qué pasa con los permisos de compartido y los NTFS? ¿Y en Samba?</h3>
+        <div class="pregunta__acc no-imprimir"></div>
+        <details>
+          <summary>Ver respuesta modelo</summary>
+          <div>
+            <p class="respuesta">“Son dos capas, y por la red vale la más restrictiva. En Windows, los permisos de compartido valen solo cuando se entra por la red; los NTFS valen siempre, también sentado frente a la PC. Si el compartido dice Control total y NTFS dice Lectura, por la red solo se lee. Lo recomendable es un compartido amplio y el control fino en NTFS. En Samba es igual: <code>smb.conf</code> es la capa del recurso y <code>chmod</code> la del sistema de archivos. Lo probé: secretaría pasaba Samba pero Linux no la dejaba leer, y cuando Linux la dejó, Samba no la dejó escribir.”</p>
+            <div class="extra extra--ok"><b>Para sumar puntos</b><p>Explicar el error de la firma SMB de Windows 11 con el invitado y por qué <code>map to guest = never</code> es más seguro.</p></div>
+            <div class="extra extra--mal"><b>Error común</b><p>Pensar que el compartido «suma» permisos a los de NTFS.</p></div>
+          </div>
+        </details>
+      </li>
+      <li class="pregunta">
+        <h3 class="pregunta__h">¿Cómo configuraste el firewall del servidor?</h3>
+        <div class="pregunta__acc no-imprimir"></div>
+        <details>
+          <summary>Ver respuesta modelo</summary>
+          <div>
+            <p class="respuesta">“Con ufw. Por defecto niega todo lo que entra y deja salir todo. Abrí solo lo que hace falta y solo desde la red de la escuela, 192.168.1.0/24: SSH (22), la web (80) y Samba (445 y los de NetBIOS). Antes de activarlo permití SSH, para no cortar mi propia conexión. MySQL no tiene regla, porque solo se usa desde el mismo servidor.”</p>
+            <div class="extra extra--ok"><b>Para sumar puntos</b><p>Mostrar <code>sudo ufw status verbose</code> con <code>Default: deny (incoming)</code> y las reglas con <code>From 192.168.1.0/24</code>.</p></div>
+            <div class="extra extra--mal"><b>Error común</b><p>Activar el firewall sin la regla de SSH, o abrir los puertos a cualquier origen.</p></div>
+          </div>
+        </details>
+      </li>
+    </ol>
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">Día 7</span></footer>
+  </article>
+
+  <article class="lamina" id="resumen" aria-labelledby="t-resumen">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 7</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t-resumen">Resumen del día</h2>
+      <p class="tit__sub">Lo más importante, lo que quedó hecho y lo que hay que tener a mano</p>
+    </div>
+    <section class="panel" aria-labelledby="r0">
+      <h3 class="subtitulo" id="r0">Lo más importante del Día 7</h3>
+      <ol class="puntos">
+        <li><span><strong>Dueño, grupo y el resto, con <code>rwx</code> = 4, 2, 1.</strong> Se da lo justo: <code>640</code> para un secreto, <code>2770</code> para la carpeta de un grupo.</span></li>
+        <li><span><strong>setgid</strong> (el <code>2</code>): lo nuevo hereda el grupo de la carpeta. Lo pone root; quien no es del grupo lo pierde al cambiar permisos.</span></li>
+        <li><span><strong>umask</strong> <code>002</code>: en Ubuntu, lo nuevo nace con escritura para el grupo. Después de clonar, <code>ls -l</code>.</span></li>
+        <li><span><strong><code>systemctl</code>:</strong> <code>status</code> para mirar; probar la configuración y <code>reload</code>, que no corta a nadie.</span></li>
+        <li><span><strong>Logs:</strong> <code>access.log</code> (cada pedido), <code>error.log</code> (los errores, también de PHP) y <code>journalctl</code> (los servicios y los scripts con <code>logger</code>).</span></li>
+        <li><span><strong>Backup:</strong> <code>mysqldump --single-transaction</code> comprimido, con <code>set -euo pipefail</code>, comprobado con <code>gzip -t</code> y con rotación de 7 días.</span></li>
+        <li><span><strong>cron</strong> corre una copia de root (<code>install</code>) a las 2:30; el resultado se mira en el journal.</span></li>
+        <li><span><strong>Un backup se prueba restaurándolo:</strong> en una base de prueba y con <code>CHECKSUM TABLE</code>.</span></li>
+        <li><span><strong>ufw:</strong> negar todo lo que entra, abrir solo lo necesario y solo para la red; SSH antes del <code>enable</code>.</span></li>
+        <li><span><strong>Dos capas para compartir</strong> (Samba y <code>chmod</code>; compartido y NTFS): por la red, <strong>gana la más restrictiva</strong>.</span></li>
+      </ol>
+    </section>
+
+    <div class="g2">
+      <section class="panel" aria-labelledby="r1">
+        <h3 class="subtitulo" id="r1">Hecho</h3>
+        <ul class="checklist">
+          <li><code>sistema-gestion-full</code> al día en la VM (<code>git pull</code> fast-forward a <code>b176417</code>), con el login en 200 y la carga de notas probada</li>
+          <li>El sistema de docentes como clon en <code class="cod-ruta">/var/www/gestion-legajos-php</code>, con setgid, sin escritura para el grupo y el Alias <code>/gestion</code></li>
+          <li>La base <code>escuela</code> convertida a <code>utf8mb4_unicode_ci</code>, con una copia a mano antes</li>
+          <li><code class="cod-ruta">scripts/backup.sh</code> instalado como root, probado a mano y sin root</li>
+          <li>cron todos los días a las 2:30 (probado antes a las 15:34) y la rotación probada con un archivo viejo</li>
+          <li>La copia restaurada en <code>escuela_prueba</code>, con <code>CHECKSUM TABLE</code> igual</li>
+          <li>Commit <code>06a6ad1</code> en <a href="https://github.com/Prof-NkoCussi/sistema-gestion-full"><code>sistema-gestion-full</code></a>: el script y el README con la instalación, el cron y cómo restaurar</li>
+          <li><code>ufw</code> activo: 22, 80 y Samba solo desde <code>192.168.1.0/24</code></li>
+          <li>Samba con <code>docentes</code> y <code>secretaria</code>, usuarios sin login, sin invitados</li>
+          <li>Desde Windows: <code>net use</code>, las dos capas probadas con los dos usuarios, <code>net share</code> e <code>icacls</code></li>
+        </ul>
+      </section>
+      <section class="panel" aria-labelledby="r2">
+        <h3 class="subtitulo subtitulo--red" id="r2">Reescritura sin mirar</h3>
+        <p>El corazón de <code class="cod-ruta">backup.sh</code>: <code>set -euo pipefail</code>, el <code>mysqldump … | gzip &gt; ….tmp</code>, el <code>gzip -t</code>, el <code>mv</code> y el <code>find … -mtime +7 -delete</code>, cada uno con su comentario.</p>
+        <p><strong>Para practicar:</strong> escribilo de memoria y después comparalo con la lámina 77. Y la línea del crontab, con el nombre de cada campo.</p>
+      </section>
+    </div>
+
+    <div class="tabla-scroll">
+      <table class="tabla">
+        <caption>Lo que hay que tener a mano del Día 7</caption>
+        <thead><tr><th scope="col">Comando</th><th scope="col">Qué hace</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code> · <code>ls -l</code> · <code>ls -ld carpeta</code> · <code>umask</code></td><td>quién soy · permisos de archivos · de la carpeta · la máscara</td></tr>
+          <tr><td><code>sudo chown usuario:grupo x</code> · <code>chmod 640 x</code> · <code>sudo chmod 2770 carpeta</code></td><td>dueño y grupo · permisos · con setgid</td></tr>
+          <tr><td><code>sudo find c -type d -exec chmod g+s {} +</code></td><td>setgid en todas las carpetas</td></tr>
+          <tr><td><code>systemctl status s</code> · <code>sudo systemctl reload s</code> · <code>restart</code> · <code>enable</code></td><td>mirar · releer · reiniciar · arrancar solo</td></tr>
+          <tr><td><code>sudo apache2ctl configtest</code> · <code>sudo a2enconf x</code> · <code>testparm -s</code></td><td>probar Apache · activar un <code>.conf</code> · probar Samba</td></tr>
+          <tr><td><code>tail -n 5 /var/log/apache2/error.log</code> · <code>journalctl -t etiqueta</code> · <code>-u servicio</code></td><td>los logs</td></tr>
+          <tr><td><code>sudo mysqldump --single-transaction base &gt; x.sql</code></td><td>copia a mano</td></tr>
+          <tr><td><code>ALTER TABLE t CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;</code></td><td>cambiar la intercalación sin perder datos</td></tr>
+          <tr><td><code>sudo install -m 755 -o root -g root a b</code></td><td>copiar con dueño y permisos</td></tr>
+          <tr><td><code>sudo crontab -e</code> · <code>sudo crontab -l</code> · <code>30 2 * * * comando</code></td><td>editar · ver · todos los días a las 2:30</td></tr>
+          <tr><td><code>sudo gunzip -c x.sql.gz | sudo mysql base</code> · <code>CHECKSUM TABLE a, b</code></td><td>restaurar · comparar</td></tr>
+          <tr><td><code>sudo ufw allow from 192.168.1.0/24 to any port 22 proto tcp</code> · <code>enable</code> · <code>status verbose</code></td><td>el firewall</td></tr>
+          <tr><td><code>sudo useradd -M -s /usr/sbin/nologin -G g u</code> · <code>sudo smbpasswd -a u</code></td><td>usuario de Samba</td></tr>
+          <tr><td><code>net use Z: \\IP\carpeta /user:u</code> · <code>net use * /delete</code> · <code>net share</code> · <code>icacls carpeta</code></td><td>en Windows: mapear · desconectar · compartidos · NTFS</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> permisos justos, servicios que se miran, una copia que <strong>se restaura</strong> y un firewall que abre solo lo necesario.</p>
+    </aside>
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">Día 7</span></footer>
+  </article>
+
+</main>
+
+<script type="application/json" id="datos-dia7">{"quiz": [{"h": "$ id\nuid=1000(nkocussi) gid=1000(nkocussi) groups=…,27(sudo)\n$ ls -ld /srv/carpeta\ndrwxrwxr-x 2 root www-data … /srv/carpeta\n$ chmod g+s /srv/carpeta", "q": "¿Qué pasa?", "op": ["Queda drwxrwsr-x", "Operation not permitted: la carpeta es de root", "Queda igual, sin la s"], "ok": 1, "x": "Solo el dueño (o root) puede cambiar los permisos. La carpeta es de root: sin sudo, chmod falla. Si fuera de nkocussi, la s se iría igual, porque no está en www-data."}, {"h": "$ umask\n0002\n$ touch nuevo.txt\n$ ls -l nuevo.txt", "q": "¿Con qué permisos nace?", "op": ["-rw-r--r--", "-rw-rw-r--", "-rwxrwxr-x"], "ok": 1, "x": "Un archivo nuevo parte de 666 y la umask le saca 002: queda 664. Con umask 022 sería 644. Las carpetas parten de 777."}, {"h": "set -euo pipefail\n# la base se llama escuela, pero se escribió mal:\nmysqldump escuelaX | gzip > copia.sql.gz.tmp", "q": "¿Qué pasa?", "op": ["Queda un .tmp vacío y el script sigue", "El script se corta y trap ERR deja el error en el journal", "gzip falla"], "ok": 1, "x": "Con pipefail, que falle mysqldump hace fallar toda la tubería aunque gzip termine bien; -e corta el script y trap ERR escribe el error y borra el .tmp. Sin pipefail, el script seguiría con un backup vacío."}, {"h": "# crontab de root\n30 2 * * 1 /usr/local/sbin/backup-escuela.sh", "q": "¿Cuándo corre?", "op": ["Todos los días a las 2:30", "Los lunes a las 2:30", "El día 1 de cada mes a las 2:30"], "ok": 1, "x": "Los campos son minuto, hora, día del mes, mes y día de la semana. El 1 en el quinto campo es el lunes (0 y 7 son domingo)."}, {"h": "$ sudo touch -d '10 days ago' /var/backups/escuela/vieja.sql.gz\n$ sudo /usr/local/sbin/backup-escuela.sh", "q": "¿Qué pasa con vieja.sql.gz?", "op": ["Se borra", "Queda: no se llama escuela_…"], "ok": 1, "x": "find solo borra lo que coincide con -name \"escuela_*.sql.gz\". La rotación nunca toca archivos que no sean sus copias."}, {"h": "sudo ufw default deny incoming\nsudo ufw allow from 192.168.1.0/24 to any app Apache\nsudo ufw enable", "q": "Estás conectado por SSH desde 192.168.1.25: ¿qué pasa?", "op": ["Nada: SSH sigue", "Las conexiones nuevas por SSH quedan bloqueadas"], "ok": 1, "x": "No hay regla para el 22. La sesión abierta puede seguir un rato, pero la próxima conexión se rechaza: hay que entrar por la consola. Por eso SSH va antes del enable."}, {"h": "[docentes]\n   valid users = @docentes @secretaria\n   read only = yes\n   write list = @docentes\n# Linux: drwxrwsrwx root docentes /srv/samba/docentes", "q": "secretaria1 hace echo > Z:\\nota.txt: ¿qué pasa?", "op": ["Se escribe: Linux deja", "Acceso denegado: Samba no deja"], "ok": 1, "x": "Linux deja escribir a todos (rwx para el resto), pero Samba dice read only y secretaria no está en write list. Gana la más restrictiva."}, {"h": "Compartido:  Todos → Control total\nNTFS:        Docentes → Lectura\n# un docente entra por \\\\PC\\Planillas", "q": "¿Qué puede hacer?", "op": ["Control total", "Solo leer"], "ok": 1, "x": "Por la red vale el más restrictivo de los dos: Lectura. Que el compartido diga Control total no agrega nada si NTFS no lo permite."}]}</script>
+<script src="../assets/js/comun.js"></script>
+<script src="../assets/js/preguntas.js"></script>
+<script src="../assets/js/dia07.js"></script>
+</body>
+</html>

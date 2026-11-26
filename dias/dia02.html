@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Día 2 — SQL desde cero · Sistema de Legajos</title>
+  <meta name="description" content="Día 2 del Proyecto Integrador de Software II (Sistema de Legajos): base de datos relacional, claves primarias y foráneas, la base gestion, usuario con GRANT, INSERT, SELECT, UPDATE, DELETE, JOIN, GROUP BY, orden de mérito, transacciones y backup. Con simuladores y autoevaluación.">
+  <meta name="theme-color" content="#4F46E5">
+  <link rel="icon" href="data:,">
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="preload" href="../assets/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/estilos.css">
+</head>
+<body data-dia="2">
+
+<!-- ====== Íconos ====== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-servidor" viewBox="0 0 48 48">
+      <rect x="8" y="5" width="32" height="12" rx="2" style="fill:var(--ac)"/>
+      <rect x="8" y="18" width="32" height="12" rx="2" style="fill:var(--ac2)"/>
+      <rect x="8" y="31" width="32" height="12" rx="2"/>
+      <rect x="8" y="5" width="32" height="12" rx="2"/>
+      <rect x="8" y="18" width="32" height="12" rx="2"/>
+      <path d="M14 11h2M14 24h2M14 37h2M24 37h10"/>
+    </symbol>
+    <symbol id="i-atras" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-descarga" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-foco" viewBox="0 0 48 48">
+      <path d="M24 2.5v4M10 8.5l2.8 2.8M38 8.5l-2.8 2.8M4 22h4M40 22h4"/>
+      <path d="M24 12a10 10 0 0 0-6.2 17.8c1.4 1.2 2.2 2.6 2.2 4.2v1h8v-1c0-1.6.8-3 2.2-4.2A10 10 0 0 0 24 12z" style="fill:var(--ac)"/>
+      <path d="M20 39h8M21.5 43h5"/>
+    </symbol>
+    <symbol id="i-micro" viewBox="0 0 48 48">
+      <rect x="17" y="4" width="14" height="24" rx="7" style="fill:var(--ac)"/>
+      <path d="M11 22a13 13 0 0 0 26 0M24 35v8M17 43h14"/>
+    </symbol>
+    <symbol id="i-terminal" viewBox="0 0 48 48">
+      <rect x="4" y="7" width="40" height="34" rx="4" style="fill:var(--ac2)"/>
+      <path d="M8 7h32a4 4 0 0 1 4 4v5H4v-5a4 4 0 0 1 4-4z" style="fill:var(--ac)"/>
+      <rect x="4" y="7" width="40" height="34" rx="4"/>
+      <path d="M4 16h40M12 23l7 6-7 6M23 35h12"/>
+    </symbol>
+    <symbol id="i-base" viewBox="0 0 48 48">
+      <ellipse cx="24" cy="10" rx="15" ry="5" style="fill:var(--ac)"/>
+      <path d="M9 10v28c0 2.8 6.7 5 15 5s15-2.2 15-5V10" style="fill:var(--ac2)"/>
+      <ellipse cx="24" cy="10" rx="15" ry="5"/>
+      <path d="M9 19c0 2.8 6.7 5 15 5s15-2.2 15-5M9 28.5c0 2.8 6.7 5 15 5s15-2.2 15-5"/>
+    </symbol>
+    <symbol id="i-candado" viewBox="0 0 48 48">
+      <path d="M15 21v-6a9 9 0 0 1 18 0v6"/>
+      <rect x="9" y="21" width="30" height="22" rx="4" style="fill:var(--ac)"/>
+      <path d="M24 29v6"/>
+    </symbol>
+    <symbol id="i-tabla" viewBox="0 0 48 48">
+      <rect x="5" y="8" width="38" height="10" rx="2" style="fill:var(--ac)"/>
+      <rect x="5" y="18" width="38" height="22" style="fill:var(--ac2)"/>
+      <rect x="5" y="8" width="38" height="32" rx="2"/>
+      <path d="M5 18h38M5 25.5h38M5 33h38M18 8v32M31 8v32"/>
+    </symbol>
+    <symbol id="i-llave" viewBox="0 0 48 48">
+      <circle cx="15" cy="24" r="9" style="fill:var(--ac)"/>
+      <circle cx="15" cy="24" r="3"/>
+      <path d="M24 24h19M36 24v7M42 24v5"/>
+    </symbol>
+    <symbol id="i-escudo" viewBox="0 0 48 48">
+      <path d="M24 4l16 6v12c0 10-7 18-16 22C15 40 8 32 8 22V10z" style="fill:var(--ac2)"/>
+      <path d="M17 24l5 5 9-10"/>
+    </symbol>
+  </defs>
+</svg>
+
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="barra">
+  <div class="barra__fila">
+    <a class="boton" href="../index.html"><svg aria-hidden="true" focusable="false"><use href="#i-atras"/></svg><span>Índice</span></a>
+    <span class="barra__titulo">Día 2 — SQL desde cero</span>
+    <button class="boton" type="button" data-imprimir aria-label="Guardar en PDF">
+      <svg aria-hidden="true" focusable="false"><use href="#i-descarga"/></svg><span><span class="boton__largo">Guardar </span>PDF</span>
+    </button>
+  </div>
+  <nav class="partes" aria-label="Partes del Día 2">
+    <a href="#pag-11">11 · Base relacional</a>
+    <a href="#pag-12">12 · Claves</a>
+    <a href="#pag-13">13 · ¿Dónde estoy?</a>
+    <a href="#pag-14">14 · Crear tablas</a>
+    <a href="#pag-14b">14 · Claves foráneas</a>
+    <a href="#pag-14c">14 · Verificar</a>
+    <a href="#pag-15">15 · Usuario de la app</a>
+    <a href="#pag-16">16 · Datos</a>
+    <a href="#pag-17">17 · Reglas en acción</a>
+    <a href="#pag-18">18 · CRUD</a>
+    <a href="#pag-19">19 · JOIN</a>
+    <a href="#pag-20">20 · GROUP BY</a>
+    <a href="#pag-21">21 · Orden de mérito</a>
+    <a href="#pag-22">22 · El incidente</a>
+    <a href="#pag-23">23 · Backup</a>
+    <a href="#profundizar">Para profundizar</a>
+    <a href="#repaso">Consola de repaso</a>
+    <a href="#preguntas">Preguntas</a>
+    <a href="#resumen">Resumen</a>
+  </nav>
+</header>
+
+<main id="contenido" class="laminas">
+  <h1 class="sr-only">Día 2 — SQL desde cero</h1>
+
+  <!-- =================== LÁMINA 11 =================== -->
+  <article class="lamina" id="pag-11" aria-labelledby="t11">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 2</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t11"><span class="tit__num">11.</span> La base de datos relacional</h2>
+      <p class="tit__sub">Tablas, filas, columnas y tipos de datos</p>
+    </div>
+
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-base"/></svg>
+      <p>Una <strong>base de datos relacional</strong> guarda la información en <strong>tablas</strong> que se relacionan entre sí por campos en común. El <strong>motor</strong> (MySQL) hace cumplir las reglas: nadie puede cargar un dato que las rompa.</p>
+    </div>
+
+    <div class="panel">
+      <h3 class="subtitulo">Las partes de una tabla</h3>
+      <div class="partes-tabla">
+        <p class="partes-tabla__etq partes-tabla__etq--col" aria-hidden="true">↓ <b>columna</b> (campo): un dato que tienen todas las filas</p>
+        <div class="tabla-scroll">
+          <table class="tabla tabla--partes">
+            <caption>Tabla <code>docentes</code> (3 de sus 8 filas)</caption>
+            <thead><tr><th scope="col">id</th><th scope="col" class="col-marca">dni</th><th scope="col">apellido</th><th scope="col">nombre</th><th scope="col">email</th></tr></thead>
+            <tbody>
+              <tr class="fila-marca"><td>1</td><td class="col-marca">28456123</td><td>Gómez</td><td>Laura</td><td>lgomez@mail.com</td></tr>
+              <tr><td>2</td><td class="col-marca">31987654</td><td>Fernández</td><td>Martín</td><td>mfernandez@mail.com</td></tr>
+              <tr><td>4</td><td class="col-marca">27654321</td><td>Paz</td><td>Diego</td><td><em>NULL</em></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="partes-tabla__etq partes-tabla__etq--fila" aria-hidden="true">↑ <b>fila</b> (registro): un docente concreto · <em>NULL</em> = “no hay dato”</p>
+      </div>
+    </div>
+
+    <div class="par">
+      <table class="tabla">
+        <caption>La analogía de la secretaría</caption>
+        <tbody>
+          <tr><th scope="row">Base de datos</th><td>el fichero de la secretaría (<code>gestion</code>)</td></tr>
+          <tr><th scope="row">Tabla</th><td>una planilla sobre un solo tema: <code>docentes</code></td></tr>
+          <tr><th scope="row">Fila</th><td>un legajo: Gómez, Laura</td></tr>
+          <tr><th scope="row">Columna</th><td>un dato del legajo: el DNI</td></tr>
+          <tr><th scope="row">Motor</th><td>el empleado que controla que todo esté bien cargado</td></tr>
+        </tbody>
+      </table>
+      <div class="nota">
+        <h3>¿Por qué “relacional”?</h3>
+        <p>Porque las tablas se conectan. La inscripción de Gómez a Redes I no repite su nombre ni su DNI: guarda <strong>su número de docente</strong> y lo busca en <code>docentes</code> cuando hace falta.</p>
+        <p>Así cada dato está <strong>una sola vez</strong>: si Gómez cambia el email, se corrige en un solo lugar.</p>
+      </div>
+    </div>
+
+    <div class="tabla-scroll">
+      <table class="tabla">
+        <caption>Los tipos de datos que usamos (cada columna tiene uno, fijo)</caption>
+        <thead><tr><th scope="col">Tipo</th><th scope="col">Guarda</th><th scope="col">En la base gestion</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>INT UNSIGNED</code></th><td>entero sin negativos</td><td>los <code>id</code></td></tr>
+          <tr><th scope="row"><code>VARCHAR(n)</code></th><td>texto de hasta <em>n</em> caracteres</td><td>apellido, <strong>DNI y teléfono</strong> (no se hacen cuentas con ellos)</td></tr>
+          <tr class="clave"><th scope="row"><code>DECIMAL(6,2)</code></th><td>número <strong>exacto</strong>, 2 decimales</td><td>el puntaje (en un empate no puede haber redondeos)</td></tr>
+          <tr><th scope="row"><code>DATE</code> · <code>DATETIME</code></th><td>fecha · fecha y hora</td><td>egreso del título · alta del usuario</td></tr>
+          <tr><th scope="row"><code>YEAR</code></th><td>un año</td><td>año del listado (2027)</td></tr>
+          <tr><th scope="row"><code>ENUM(…)</code></th><td>solo valores de una lista</td><td>rol (admin / operador), tipo de título</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Una base relacional organiza los datos en tablas: cada fila es un registro y cada columna tiene un tipo fijo. Elegir bien el tipo ya es una validación: si el puntaje es DECIMAL, nadie puede guardar texto ahí y no hay errores de redondeo.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> tabla = un tema, fila = un caso, columna = un dato. Cada dato se guarda una sola vez y las tablas se conectan por números.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">11</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 12 =================== -->
+  <article class="lamina" id="pag-12" aria-labelledby="t12">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 2</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t12"><span class="tit__num">12.</span> Claves y relaciones</h2>
+      <p class="tit__sub">Clave primaria, clave foránea y el diseño de la base <code>gestion</code></p>
+    </div>
+
+    <div class="g2">
+      <div class="tarjeta">
+        <span class="tarjeta__cab">Clave primaria · PK</span>
+        <svg class="ico ico--l" aria-hidden="true"><use href="#i-llave"/></svg>
+        <p>Identifica <strong>cada fila</strong> sin ambigüedad: es <strong>única</strong> y <strong>nunca está vacía</strong>. Como el número de legajo.<br>Ej.: <code>docentes.id</code></p>
+      </div>
+      <div class="tarjeta">
+        <span class="tarjeta__cab tarjeta__cab--red">Clave foránea · FK</span>
+        <svg class="ico ico--l" aria-hidden="true"><use href="#i-tabla"/></svg>
+        <p>Un campo que <strong>apunta a la PK de otra tabla</strong>. MySQL controla que ese número exista.<br>Ej.: <code>inscripciones.docente_id</code> → <code>docentes.id</code></p>
+      </div>
+    </div>
+
+    <figure class="sim-marco er" data-er aria-labelledby="er-t">
+      <div class="sim-marco__cab">
+        <span class="sim-etq">Simulador</span>
+        <h3 id="er-t">Diagrama de la base gestion</h3>
+      </div>
+      <div class="sim-controles no-imprimir">
+        <span class="sim-sinjs">Tocá una tabla:</span>
+        <div class="selector selector--envolver" role="group" aria-label="Tabla para resaltar">
+          <button type="button" data-er-tabla="docentes" aria-pressed="false">docentes</button>
+          <button type="button" data-er-tabla="inscripciones" aria-pressed="false">inscripciones</button>
+          <button type="button" data-er-tabla="docente_titulo" aria-pressed="false">docente_titulo</button>
+          <button type="button" data-er-tabla="titulos" aria-pressed="false">titulos</button>
+          <button type="button" data-er-tabla="usuarios" aria-pressed="false">usuarios</button>
+        </div>
+      </div>
+      <div class="er__grilla">
+        <section class="er__t" data-er-caja="docentes" aria-label="Tabla docentes">
+          <h4>docentes</h4>
+          <ul>
+            <li><span class="k k--pk">PK</span>id <i>INT</i></li>
+            <li><span class="k k--uq">UQ</span>dni <i>VARCHAR(10)</i></li>
+            <li>apellido <i>VARCHAR(60)</i></li>
+            <li>nombre <i>VARCHAR(60)</i></li>
+            <li>email <i>NULL</i></li>
+            <li>telefono <i>NULL</i></li>
+          </ul>
+        </section>
+        <section class="er__t" data-er-caja="inscripciones" aria-label="Tabla inscripciones">
+          <h4>inscripciones</h4>
+          <ul>
+            <li><span class="k k--pk">PK</span>id <i>INT</i></li>
+            <li data-er-fk="docentes"><span class="k k--fk">FK</span>docente_id <i>→ docentes.id</i></li>
+            <li>cargo_materia <i>VARCHAR(100)</i></li>
+            <li>anio <i>YEAR</i></li>
+            <li>puntaje <i>DECIMAL(6,2)</i></li>
+          </ul>
+        </section>
+        <section class="er__t" data-er-caja="docente_titulo" aria-label="Tabla docente_titulo">
+          <h4>docente_titulo</h4>
+          <ul>
+            <li data-er-fk="docentes"><span class="k k--pk">PK</span><span class="k k--fk">FK</span>docente_id <i>→ docentes.id</i></li>
+            <li data-er-fk="titulos"><span class="k k--pk">PK</span><span class="k k--fk">FK</span>titulo_id <i>→ titulos.id</i></li>
+            <li>fecha_egreso <i>DATE</i></li>
+          </ul>
+        </section>
+        <section class="er__t" data-er-caja="titulos" aria-label="Tabla titulos">
+          <h4>titulos</h4>
+          <ul>
+            <li><span class="k k--pk">PK</span>id <i>INT</i></li>
+            <li>nombre <i>VARCHAR(150)</i></li>
+            <li>tipo <i>ENUM</i></li>
+          </ul>
+        </section>
+        <section class="er__t er__t--aparte" data-er-caja="usuarios" aria-label="Tabla usuarios">
+          <h4>usuarios <small>(login, aparte)</small></h4>
+          <ul>
+            <li><span class="k k--pk">PK</span>id <i>INT</i></li>
+            <li><span class="k k--uq">UQ</span>usuario <i>VARCHAR(50)</i></li>
+            <li>password_hash <i>VARCHAR(255)</i></li>
+            <li>rol <i>ENUM</i></li>
+          </ul>
+        </section>
+      </div>
+      <ul class="er__rel" aria-label="Relaciones">
+        <li><b>docentes</b> 1 ──&lt; N <b>inscripciones</b><span>un docente, muchas inscripciones</span></li>
+        <li><b>docentes</b> 1 ──&lt; N <b>docente_titulo</b> N &gt;── 1 <b>titulos</b><span>muchos a muchos, con tabla intermedia</span></li>
+      </ul>
+      <p class="er__info d2-viva" aria-live="polite"><b>Tocá una tabla</b> para ver qué guarda y con quién se relaciona.</p>
+    </figure>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“La clave primaria identifica cada fila; la foránea la relaciona con otra tabla y MySQL garantiza la integridad referencial: no puedo inscribir a un docente que no existe, ni borrar uno que tiene inscripciones.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> uno a muchos → FK en la tabla “de los muchos”. Muchos a muchos (un docente tiene varios títulos y un título lo tienen varios docentes) → tabla intermedia con dos FK.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">12</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 13 =================== -->
+  <article class="lamina" id="pag-13" aria-labelledby="t13">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 2</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t13"><span class="tit__num">13.</span> ¿Dónde estoy?</h2>
+      <p class="tit__sub">bash, MySQL, PowerShell y VirtualBox: cada cosa en su lugar</p>
+    </div>
+
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-terminal"/></svg>
+      <p>Antes de escribir, <strong>mirá el prompt</strong>: te dice en qué programa estás. El mismo texto que en un lugar funciona, en otro da <code>command not found</code> o deja a MySQL esperando.</p>
+    </div>
+
+    <div class="tabla-scroll">
+      <table class="tabla">
+        <caption>Los cuatro lugares del laboratorio</caption>
+        <thead><tr><th scope="col">Ves esto</th><th scope="col">Estás en</th><th scope="col">Ahí se escribe</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>PS C:\Users\…&gt;</code></th><td><strong>PowerShell</strong> (tu Windows)</td><td><code>ssh nkocussi@192.168.1.29</code> · <code>ping</code> · <code>ipconfig</code></td></tr>
+          <tr><th scope="row"><code>nkocussi@gestion-srv:~$</code></th><td><strong>bash</strong> (Linux del servidor)</td><td><code>sudo</code> · <code>ls</code> · <code>chmod</code> · <code>mysqldump</code> · <code>nano</code></td></tr>
+          <tr class="clave"><th scope="row"><code>mysql&gt;</code></th><td><strong>adentro de MySQL</strong></td><td><code>SELECT</code> · <code>INSERT</code> · <code>UPDATE</code> · <code>CREATE</code>… terminados en <code>;</code></td></tr>
+          <tr><th scope="row"><code>    -&gt;</code></th><td>MySQL <strong>esperando el resto</strong> de la sentencia</td><td>seguís escribiendo hasta el <code>;</code>, o <code>\c</code> para cancelar</td></tr>
+          <tr><th scope="row">Menú <em>Máquina</em></th><td>la <strong>ventana de VirtualBox</strong></td><td>Tomar instantánea (snapshot) · <kbd>Ctrl</kbd> der. + <kbd>T</kbd></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="par">
+      <div class="panel">
+        <h3 class="subtitulo subtitulo--red">¿Y <code>sudo</code>?</h3>
+        <p><code>sudo</code> (<em>superuser do</em>) significa <strong>“hacé esto como administrador”</strong>. Es de <strong>Linux</strong>: va en bash, adelante de otro comando.</p>
+        <p>Pide <strong>la contraseña de tu usuario de Linux</strong> (<code>nkocussi</code>), no la de MySQL, y la recuerda unos 15 minutos.</p>
+        <p><code>sudo mysql gestion</code> = <code>sudo</code> (Linux) + <code>mysql</code> (el programa cliente) + <code>gestion</code> (la base donde quedás parado).</p>
+      </div>
+      <figure class="terminal">
+        <figcaption><span class="terminal__titulo">Lo que pasó en el laboratorio</span></figcaption>
+        <pre tabindex="0" aria-label="Errores por escribir cada cosa en el lugar equivocado"><code><span class="t-u">nkocussi@gestion-srv</span>:<span class="t-r">~</span>$ <span class="t-cmd">BD-gestion-dia2</span>
+<span class="t-mal">BD-gestion-dia2: command not found</span>
+<span class="t-com">  ← el snapshot es un menú de VirtualBox</span>
+
+<span class="t-u">nkocussi@gestion-srv</span>:<span class="t-r">~</span>$ <span class="t-cmd">ROW_NUMBER</span>
+<span class="t-mal">ROW_NUMBER: command not found</span>
+<span class="t-com">  ← es SQL: va adentro de MySQL</span>
+
+<span class="t-u">mysql&gt;</span> <span class="t-cmd">ROW_NUMBER</span>
+    -&gt;
+<span class="t-com">  ← es solo una parte del SELECT: \c y pegar todo</span>
+
+[sudo: authenticate] Password:
+<span class="t-mal">sudo: Authentication failed, try again.</span>
+<span class="t-com">  ← va la contraseña de Linux, no la de MySQL</span></code></pre>
+      </figure>
+    </div>
+
+    <figure class="sim-marco donde" data-donde aria-labelledby="donde-t">
+      <div class="sim-marco__cab">
+        <span class="sim-etq sim-etq--red">Simulador</span>
+        <h3 id="donde-t">¿Dónde se escribe?</h3>
+      </div>
+      <div class="donde__juego d2-viva">
+        <p class="donde__cuenta" aria-live="polite"></p>
+        <div class="donde__carta"><code class="donde__cmd"></code></div>
+        <div class="sim-controles donde__botones" role="group" aria-label="Dónde se escribe este comando">
+          <button class="boton boton--claro" type="button" data-donde-op="ps">PowerShell</button>
+          <button class="boton boton--claro" type="button" data-donde-op="bash">bash <span aria-hidden="true">$</span></button>
+          <button class="boton boton--claro" type="button" data-donde-op="mysql">mysql&gt;</button>
+          <button class="boton boton--claro" type="button" data-donde-op="vbox">VirtualBox</button>
+        </div>
+        <p class="donde__res" aria-live="polite" hidden></p>
+        <div class="sim-controles"><button class="boton boton--acento" type="button" data-donde-sig hidden>Siguiente ▶</button></div>
+      </div>
+      <div class="d2-fija">
+        <table class="tabla">
+          <caption>Las respuestas</caption>
+          <tbody>
+            <tr><th scope="row"><code>ssh nkocussi@192.168.1.29</code></th><td>PowerShell</td></tr>
+            <tr><th scope="row"><code>sudo mysql gestion</code> · <code>chmod 600 ~/gestion_dia2.sql</code></th><td>bash</td></tr>
+            <tr><th scope="row"><code>SELECT …;</code> · <code>START TRANSACTION;</code> · <code>\c</code> · <code>EXIT;</code></th><td>mysql&gt;</td></tr>
+            <tr><th scope="row">Tomar instantánea <code>BD-gestion-dia2</code></th><td>VirtualBox</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Antes de ejecutar algo miro el prompt: me dice en qué equipo, con qué usuario y en qué programa estoy. Es la forma más simple de no correr un comando en el lugar equivocado, sobre todo con varias sesiones abiertas.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> <code>$</code> → comandos de Linux (con <code>sudo</code> si hace falta). <code>mysql&gt;</code> → SQL con <code>;</code>. <code>-&gt;</code> → MySQL espera: terminá o <code>\c</code>.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">13</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 14 · Hoja 1 =================== -->
+  <article class="lamina" id="pag-14" aria-labelledby="t14">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 2</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t14"><span class="tit__num">14.</span> Crear la base y las tablas</h2>
+      <p class="tit__sub">CREATE DATABASE y CREATE TABLE, línea por línea</p>
+    </div>
+
+    <figure class="terminal">
+      <figcaption><span class="terminal__titulo">Entrar al servidor y a MySQL</span></figcaption>
+      <pre tabindex="0" aria-label="Conexión por SSH y entrada a MySQL como root"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">PS&gt; </span>ssh nkocussi@192.168.1.29</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">nkocussi@gestion-srv:~$ </span>sudo mysql</span>
+Welcome to the MySQL monitor.  Commands end with ; or \g.
+Server version: <span class="t-cian">8.4.13-0ubuntu0.26.04.2 (Ubuntu)</span>
+<span class="t-u">mysql&gt;</span> _</code></pre>
+      <p class="terminal__nota">Root de MySQL entra con <code>sudo</code> y sin contraseña: es <code>auth_socket</code> (Día 1).</p>
+    </figure>
+
+    <figure class="codigo">
+      <figcaption><span class="codigo__archivo">mysql&gt; · la base</span></figcaption>
+      <pre tabindex="0" aria-label="Crear la base gestion"><code><span class="c-com">-- Crea la base "gestion"</span>
+<span class="c-fun">CREATE</span> <span class="c-fun">DATABASE</span> gestion
+  <span class="c-fun">CHARACTER</span> <span class="c-fun">SET</span> utf8mb4         <span class="c-com">-- Unicode completo: tildes, ñ, todo</span>
+  <span class="c-fun">COLLATE</span> utf8mb4_0900_ai_ci;   <span class="c-com">-- ai = ignora tildes, ci = ignora mayúsculas</span>
+<span class="c-fun">SHOW</span> <span class="c-fun">DATABASES</span>;                 <span class="c-com">-- tiene que aparecer "gestion"</span>
+<span class="c-fun">USE</span> gestion;                      <span class="c-com">-- me paro en gestion: lo que sigue se crea acá</span></code></pre>
+    </figure>
+
+    <figure class="codigo">
+        <figcaption><span class="codigo__archivo">tabla usuarios</span></figcaption>
+        <pre tabindex="0" aria-label="Crear la tabla usuarios"><code><span class="c-fun">CREATE</span> <span class="c-fun">TABLE</span> usuarios (
+  id            <span class="c-atr">INT</span> <span class="c-atr">UNSIGNED</span> <span class="c-fun">NOT</span> <span class="c-fun">NULL</span> <span class="c-fun">AUTO_INCREMENT</span>,
+  <span class="c-com">-- número que pone MySQL solo, sin negativos</span>
+  usuario       <span class="c-atr">VARCHAR</span>(<span class="c-num">50</span>)  <span class="c-fun">NOT</span> <span class="c-fun">NULL</span>,   <span class="c-com">-- obligatorio</span>
+  password_hash <span class="c-atr">VARCHAR</span>(<span class="c-num">255</span>) <span class="c-fun">NOT</span> <span class="c-fun">NULL</span>,   <span class="c-com">-- el HASH, nunca la contraseña</span>
+  rol           <span class="c-atr">ENUM</span>(<span class="c-str">'admin'</span>,<span class="c-str">'operador'</span>) <span class="c-fun">NOT</span> <span class="c-fun">NULL</span> <span class="c-fun">DEFAULT</span> <span class="c-str">'operador'</span>,
+  <span class="c-com">-- solo esos 2 valores; si no se dice, operador</span>
+  creado_en     <span class="c-atr">DATETIME</span> <span class="c-fun">NOT</span> <span class="c-fun">NULL</span> <span class="c-fun">DEFAULT</span> <span class="c-etq">CURRENT_TIMESTAMP</span>,
+  <span class="c-com">-- fecha y hora de alta, automática</span>
+  <span class="c-fun">PRIMARY</span> <span class="c-fun">KEY</span> (id),                      <span class="c-com">-- la PK</span>
+  <span class="c-fun">UNIQUE</span> <span class="c-fun">KEY</span> uq_usuarios_usuario (usuario) <span class="c-com">-- no hay 2 iguales</span>
+) <span class="c-fun">ENGINE</span>=InnoDB;  <span class="c-com">-- motor con FK y transacciones</span></code></pre>
+      </figure>
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">tabla docentes</span></figcaption>
+        <pre tabindex="0" aria-label="Crear la tabla docentes"><code><span class="c-fun">CREATE</span> <span class="c-fun">TABLE</span> docentes (
+  id        <span class="c-atr">INT</span> <span class="c-atr">UNSIGNED</span> <span class="c-fun">NOT</span> <span class="c-fun">NULL</span> <span class="c-fun">AUTO_INCREMENT</span>,  <span class="c-com">-- PK interna</span>
+  dni       <span class="c-atr">VARCHAR</span>(<span class="c-num">10</span>)  <span class="c-fun">NOT</span> <span class="c-fun">NULL</span>,  <span class="c-com">-- texto: no se hacen cuentas</span>
+  apellido  <span class="c-atr">VARCHAR</span>(<span class="c-num">60</span>)  <span class="c-fun">NOT</span> <span class="c-fun">NULL</span>,  <span class="c-com">-- obligatorio</span>
+  nombre    <span class="c-atr">VARCHAR</span>(<span class="c-num">60</span>)  <span class="c-fun">NOT</span> <span class="c-fun">NULL</span>,  <span class="c-com">-- obligatorio</span>
+  email     <span class="c-atr">VARCHAR</span>(<span class="c-num">120</span>) <span class="c-fun">NULL</span>,      <span class="c-com">-- NULL = puede quedar vacío</span>
+  telefono  <span class="c-atr">VARCHAR</span>(<span class="c-num">20</span>)  <span class="c-fun">NULL</span>,      <span class="c-com">-- texto: lleva espacios</span>
+  <span class="c-fun">PRIMARY</span> <span class="c-fun">KEY</span> (id),
+  <span class="c-fun">UNIQUE</span> <span class="c-fun">KEY</span> uq_docentes_dni (dni)  <span class="c-com">-- el DNI no se repite</span>
+) <span class="c-fun">ENGINE</span>=InnoDB;</code></pre>
+      </figure>
+
+    <div class="g2">
+      <div class="nota">
+        <h3>utf8mb4 y la collation</h3>
+        <p><code>utf8mb4</code> guarda cualquier carácter. Con <code>_ai_ci</code>, buscar <code>'gomez'</code> encuentra <code>Gómez</code>: te va a servir para el buscador del Día 6.</p>
+      </div>
+      <div class="nota">
+        <h3>NOT NULL, UNIQUE, DEFAULT</h3>
+        <p><strong>NOT NULL</strong>: obligatorio. <strong>UNIQUE</strong>: no se repite (pero no es la PK). <strong>DEFAULT</strong>: el valor si no se carga nada.</p>
+      </div>
+    </div>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num" aria-label="Lámina 14, hoja 1 de 3">14 · 1/3</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 14 · Hoja 2 =================== -->
+  <article class="lamina" id="pag-14b" aria-labelledby="t14b">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 2</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t14b"><span class="tit__num">14.</span> Las tablas con claves foráneas<span class="sr-only"> (sigue)</span></h2>
+      <p class="tit__sub">titulos, docente_titulo e inscripciones · sigue</p>
+    </div>
+
+    <div class="aviso">
+      <span class="aviso__ico" aria-hidden="true">!</span>
+      <div><h3>Primero los padres, después los hijos</h3><p>Una FK no puede apuntar a una tabla que todavía no existe. Por eso <code>docentes</code> y <code>titulos</code> se crean antes que <code>docente_titulo</code> e <code>inscripciones</code>.</p></div>
+    </div>
+
+    <figure class="codigo">
+      <figcaption><span class="codigo__archivo">tabla titulos</span></figcaption>
+      <pre tabindex="0" aria-label="Crear la tabla titulos"><code><span class="c-fun">CREATE</span> <span class="c-fun">TABLE</span> titulos (
+  id      <span class="c-atr">INT</span> <span class="c-atr">UNSIGNED</span> <span class="c-fun">NOT</span> <span class="c-fun">NULL</span> <span class="c-fun">AUTO_INCREMENT</span>,
+  nombre  <span class="c-atr">VARCHAR</span>(<span class="c-num">150</span>) <span class="c-fun">NOT</span> <span class="c-fun">NULL</span>,                               <span class="c-com">-- los nombres son largos</span>
+  tipo    <span class="c-atr">ENUM</span>(<span class="c-str">'docente'</span>,<span class="c-str">'habilitante'</span>,<span class="c-str">'supletorio'</span>) <span class="c-fun">NOT</span> <span class="c-fun">NULL</span>, <span class="c-com">-- solo esos 3</span>
+  <span class="c-fun">PRIMARY</span> <span class="c-fun">KEY</span> (id)
+) <span class="c-fun">ENGINE</span>=InnoDB;</code></pre>
+    </figure>
+
+    <figure class="codigo">
+      <figcaption><span class="codigo__archivo">tabla intermedia docente_titulo</span></figcaption>
+      <pre tabindex="0" aria-label="Crear la tabla docente_titulo"><code><span class="c-fun">CREATE</span> <span class="c-fun">TABLE</span> docente_titulo (
+  docente_id    <span class="c-atr">INT</span> <span class="c-atr">UNSIGNED</span> <span class="c-fun">NOT</span> <span class="c-fun">NULL</span>,  <span class="c-com">-- mismo tipo que docentes.id (obligatorio para la FK)</span>
+  titulo_id     <span class="c-atr">INT</span> <span class="c-atr">UNSIGNED</span> <span class="c-fun">NOT</span> <span class="c-fun">NULL</span>,  <span class="c-com">-- mismo tipo que titulos.id</span>
+  fecha_egreso  <span class="c-atr">DATE</span> <span class="c-fun">NOT</span> <span class="c-fun">NULL</span>,          <span class="c-com">-- formato 'AAAA-MM-DD'</span>
+  <span class="c-fun">PRIMARY</span> <span class="c-fun">KEY</span> (docente_id, titulo_id),  <span class="c-com">-- PK COMPUESTA: el mismo título no se carga 2 veces al mismo docente</span>
+  <span class="c-fun">CONSTRAINT</span> fk_dt_docente <span class="c-fun">FOREIGN</span> <span class="c-fun">KEY</span> (docente_id)
+    <span class="c-fun">REFERENCES</span> docentes(id) <span class="c-fun">ON</span> <span class="c-fun">DELETE</span> <span class="c-fun">CASCADE</span>,   <span class="c-com">-- si borro al docente, se borran sus títulos</span>
+  <span class="c-fun">CONSTRAINT</span> fk_dt_titulo <span class="c-fun">FOREIGN</span> <span class="c-fun">KEY</span> (titulo_id)
+    <span class="c-fun">REFERENCES</span> titulos(id) <span class="c-fun">ON</span> <span class="c-fun">DELETE</span> <span class="c-fun">RESTRICT</span>    <span class="c-com">-- no borro un título que alguien tiene</span>
+) <span class="c-fun">ENGINE</span>=InnoDB;</code></pre>
+    </figure>
+
+    <figure class="codigo">
+      <figcaption><span class="codigo__archivo">tabla inscripciones</span></figcaption>
+      <pre tabindex="0" aria-label="Crear la tabla inscripciones"><code><span class="c-fun">CREATE</span> <span class="c-fun">TABLE</span> inscripciones (
+  id             <span class="c-atr">INT</span> <span class="c-atr">UNSIGNED</span> <span class="c-fun">NOT</span> <span class="c-fun">NULL</span> <span class="c-fun">AUTO_INCREMENT</span>,
+  docente_id     <span class="c-atr">INT</span> <span class="c-atr">UNSIGNED</span> <span class="c-fun">NOT</span> <span class="c-fun">NULL</span>,   <span class="c-com">-- FK a docentes</span>
+  cargo_materia  <span class="c-atr">VARCHAR</span>(<span class="c-num">100</span>) <span class="c-fun">NOT</span> <span class="c-fun">NULL</span>,   <span class="c-com">-- ej. 'Redes I'</span>
+  anio           <span class="c-atr">YEAR</span> <span class="c-fun">NOT</span> <span class="c-fun">NULL</span>,           <span class="c-com">-- año del listado (2027)</span>
+  puntaje        <span class="c-atr">DECIMAL</span>(<span class="c-num">6</span>,<span class="c-num">2</span>) <span class="c-fun">NOT</span> <span class="c-fun">NULL</span>,   <span class="c-com">-- EXACTO: FLOAT redondea, y en un empate eso pesa</span>
+  <span class="c-fun">PRIMARY</span> <span class="c-fun">KEY</span> (id),
+  <span class="c-fun">UNIQUE</span> <span class="c-fun">KEY</span> uq_insc (docente_id, cargo_materia, anio),  <span class="c-com">-- no se inscribe 2 veces a lo mismo el mismo año</span>
+  <span class="c-fun">CONSTRAINT</span> fk_insc_docente <span class="c-fun">FOREIGN</span> <span class="c-fun">KEY</span> (docente_id)
+    <span class="c-fun">REFERENCES</span> docentes(id) <span class="c-fun">ON</span> <span class="c-fun">DELETE</span> <span class="c-fun">RESTRICT</span>,  <span class="c-com">-- no borro a un docente con inscripciones</span>
+  <span class="c-fun">CONSTRAINT</span> chk_puntaje <span class="c-fun">CHECK</span> (puntaje &gt;= <span class="c-num">0</span>)    <span class="c-com">-- no se aceptan puntajes negativos</span>
+) <span class="c-fun">ENGINE</span>=InnoDB;</code></pre>
+    </figure>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num" aria-label="Lámina 14, hoja 2 de 3">14 · 2/3</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 14 · Hoja 3 =================== -->
+  <article class="lamina" id="pag-14c" aria-labelledby="t14c">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 2</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t14c"><span class="tit__num">14.</span> Verificar lo que se creó<span class="sr-only"> (sigue)</span></h2>
+      <p class="tit__sub">SHOW TABLES y DESCRIBE · sigue</p>
+    </div>
+
+    <p class="texto">Después de crear, <strong>siempre se verifica</strong>: que estén las cinco tablas y que cada columna tenga el tipo y la clave que pensamos.</p>
+
+    <div class="verif">
+      <figure class="terminal terminal--ancha">
+        <figcaption><span class="terminal__titulo">Verificación</span></figcaption>
+        <pre tabindex="0" aria-label="SHOW TABLES con las cinco tablas"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">mysql&gt; </span>SHOW TABLES;</span>
++-------------------+
+| Tables_in_gestion |
++-------------------+
+| docente_titulo    |
+| docentes          |
+| inscripciones     |
+| titulos           |
+| usuarios          |
++-------------------+
+5 rows in set (0,00 sec)</code></pre>
+      </figure>
+      <figure class="terminal terminal--ancha">
+        <figcaption><span class="terminal__titulo">La estructura de una tabla</span></figcaption>
+        <pre tabindex="0" aria-label="DESCRIBE inscripciones"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">mysql&gt; </span>DESCRIBE inscripciones;</span>
++---------------+--------------+------+-----+---------+----------------+
+| Field         | Type         | Null | Key | Default | Extra          |
++---------------+--------------+------+-----+---------+----------------+
+| id            | int unsigned | NO   | <span class="t-cian">PRI</span> | NULL    | auto_increment |
+| docente_id    | int unsigned | NO   | <span class="t-cian">MUL</span> | NULL    |                |
+| cargo_materia | varchar(100) | NO   |     | NULL    |                |
+| anio          | year         | NO   |     | NULL    |                |
+| puntaje       | decimal(6,2) | NO   |     | NULL    |                |
++---------------+--------------+------+-----+---------+----------------+
+5 rows in set (0,00 sec)</code></pre>
+        <p class="terminal__nota"><code>PRI</code> = clave primaria · <code>MUL</code> = columna con índice que admite repetidos (la FK).</p>
+      </figure>
+    </div>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Diseño las tablas con las reglas adentro: claves primarias, foráneas, UNIQUE para el DNI y un CHECK para que el puntaje no sea negativo. Si las reglas están en la base, ningún programa ni operador puede saltearlas.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> la FK y la PK a la que apunta tienen que ser del <strong>mismo tipo</strong> (<code>INT UNSIGNED</code>) y la tabla tiene que ser <strong>InnoDB</strong>.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num" aria-label="Lámina 14, hoja 3 de 3">14 · 3/3</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 15 =================== -->
+  <article class="lamina" id="pag-15" aria-labelledby="t15">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 2</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t15"><span class="tit__num">15.</span> El usuario de la app</h2>
+      <p class="tit__sub">CREATE USER, GRANT y mínimo privilegio</p>
+    </div>
+
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-candado"/></svg>
+      <p>La aplicación web <strong>nunca</strong> se conecta como root. Le creamos un usuario propio, <code>app_gestion</code>, que solo puede trabajar con <strong>las filas</strong> de la base <code>gestion</code>.</p>
+    </div>
+
+    <figure class="codigo">
+      <figcaption><span class="codigo__archivo">mysql&gt; · como root (sudo mysql)</span></figcaption>
+      <pre tabindex="0" aria-label="Crear el usuario app_gestion y darle permisos"><code><span class="c-fun">CREATE</span> <span class="c-fun">USER</span> <span class="c-str">'app_gestion'</span>@<span class="c-str">'localhost'</span>      <span class="c-com">-- usuario que solo entra desde el mismo servidor</span>
+  <span class="c-fun">IDENTIFIED</span> <span class="c-fun">BY</span> <span class="c-str">'Gestion.Ush-2026'</span>;        <span class="c-com">-- su contraseña (mayúscula, número y símbolo)</span>
+<span class="c-fun">GRANT</span> <span class="c-fun">SELECT</span>, <span class="c-fun">INSERT</span>, <span class="c-fun">UPDATE</span>, <span class="c-fun">DELETE</span>     <span class="c-com">-- leer, insertar, modificar y borrar FILAS...</span>
+  <span class="c-fun">ON</span> gestion.*                             <span class="c-com">-- ...solo en las tablas de gestion</span>
+  <span class="c-fun">TO</span> <span class="c-str">'app_gestion'</span>@<span class="c-str">'localhost'</span>;
+<span class="c-fun">SHOW</span> <span class="c-fun">GRANTS</span> <span class="c-fun">FOR</span> <span class="c-str">'app_gestion'</span>@<span class="c-str">'localhost'</span>; <span class="c-com">-- revisás qué quedó</span>
+<span class="c-fun">EXIT</span>;</code></pre>
+    </figure>
+
+    <figure class="terminal terminal--ancha">
+      <figcaption><span class="terminal__titulo">Lo que quedó</span></figcaption>
+      <pre tabindex="0" aria-label="Permisos de app_gestion"><code>+----------------------------------------------------------------------------------+
+| Grants for app_gestion@localhost                                                 |
++----------------------------------------------------------------------------------+
+| GRANT USAGE ON *.* TO `app_gestion`@`localhost`                                  |
+| GRANT <span class="t-cian">SELECT, INSERT, UPDATE, DELETE</span> ON <span class="t-cian">`gestion`.*</span> TO `app_gestion`@`localhost` |
++----------------------------------------------------------------------------------+</code></pre>
+      <p class="terminal__nota"><code>USAGE</code> = “puede conectarse y nada más”. El permiso real está en la segunda línea.</p>
+    </figure>
+
+    <div class="par">
+      <figure class="terminal">
+        <figcaption><span class="terminal__titulo">La prueba: lo que NO tiene que poder hacer</span></figcaption>
+        <pre tabindex="0" aria-label="app_gestion intenta borrar una tabla y entrar a otra base"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">$ </span>mysql -u app_gestion -p gestion</span>
+Enter password: ********
+<span class="t-cmd"><span class="t-u" aria-hidden="true">mysql&gt; </span>DROP TABLE titulos;</span>
+<span class="t-mal">ERROR 1142 (42000): DROP command denied to user
+'app_gestion'@'localhost' for table 'titulos'</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">mysql&gt; </span>USE mysql;</span>
+<span class="t-mal">ERROR 1044 (42000): Access denied for user
+'app_gestion'@'localhost' to database 'mysql'</span></code></pre>
+        <p class="terminal__nota">✅ Dos errores = los permisos están bien puestos.</p>
+      </figure>
+      <table class="tabla">
+        <caption>Qué puede y qué no</caption>
+        <tbody>
+          <tr class="clave"><th scope="row">Puede</th><td><code>SELECT</code> <code>INSERT</code> <code>UPDATE</code> <code>DELETE</code> en <code>gestion</code></td></tr>
+          <tr><th scope="row">No puede</th><td><code>DROP</code> (borrar tablas), <code>ALTER</code> (cambiarlas), <code>CREATE</code>, <code>GRANT</code> (dar permisos)</td></tr>
+          <tr><th scope="row">No ve</th><td>otras bases, como <code>mysql</code> (donde están los usuarios)</td></tr>
+          <tr><th scope="row">Entra desde</th><td>solo <code>localhost</code>: el mismo servidor, donde corre PHP</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“La aplicación usa un usuario propio, solo desde localhost, con SELECT, INSERT, UPDATE y DELETE sobre su base. Si alguien vulnera la aplicación con una inyección SQL, no puede borrar tablas ni ver otras bases: el daño queda acotado.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> mínimo privilegio = darle a cada usuario solo lo que necesita. Y probarlo: un permiso que no se probó, no se sabe si está bien.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">15</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 16 =================== -->
+  <article class="lamina" id="pag-16" aria-labelledby="t16">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 2</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t16"><span class="tit__num">16.</span> Cargar datos: INSERT</h2>
+      <p class="tit__sub">8 docentes, 6 títulos y 13 inscripciones de prueba</p>
+    </div>
+
+    <figure class="codigo">
+      <figcaption><span class="codigo__archivo">mysql&gt; USE gestion;</span></figcaption>
+      <pre tabindex="0" aria-label="INSERT de docentes, títulos e inscripciones"><code><span class="c-com">-- Docentes: sin id, lo pone AUTO_INCREMENT (quedan del 1 al 8)</span>
+<span class="c-fun">INSERT</span> <span class="c-fun">INTO</span> docentes (dni, apellido, nombre, email, telefono) <span class="c-fun">VALUES</span>
+  (<span class="c-str">'28456123'</span>, <span class="c-str">'Gómez'</span>,     <span class="c-str">'Laura'</span>,    <span class="c-str">'lgomez@mail.com'</span>,    <span class="c-str">'2901 451234'</span>),
+  (<span class="c-str">'31987654'</span>, <span class="c-str">'Fernández'</span>, <span class="c-str">'Martín'</span>,   <span class="c-str">'mfernandez@mail.com'</span>,<span class="c-str">'2901 462345'</span>),
+  (<span class="c-str">'35123789'</span>, <span class="c-str">'Ríos'</span>,      <span class="c-str">'Carolina'</span>, <span class="c-str">'crios@mail.com'</span>,     <span class="c-str">'2901 473456'</span>),
+  (<span class="c-str">'27654321'</span>, <span class="c-str">'Paz'</span>,       <span class="c-str">'Diego'</span>,    <span class="c-fun">NULL</span>,                 <span class="c-str">'2901 484567'</span>),
+  (<span class="c-str">'38765432'</span>, <span class="c-str">'Medina'</span>,    <span class="c-str">'Sofía'</span>,    <span class="c-str">'smedina@mail.com'</span>,   <span class="c-fun">NULL</span>),
+  (<span class="c-str">'33221100'</span>, <span class="c-str">'Benítez'</span>,   <span class="c-str">'Damián'</span>,   <span class="c-str">'dbenitez@mail.com'</span>,  <span class="c-str">'2901 495678'</span>),
+  (<span class="c-str">'40112233'</span>, <span class="c-str">'Sosa'</span>,      <span class="c-str">'Valentina'</span>,<span class="c-str">'vsosa@mail.com'</span>,     <span class="c-str">'2901 406789'</span>),
+  (<span class="c-str">'29887766'</span>, <span class="c-str">'Luna'</span>,      <span class="c-str">'Ricardo'</span>,  <span class="c-str">'rluna@mail.com'</span>,     <span class="c-str">'2901 417890'</span>);
+
+<span class="c-com">-- Títulos (ids 1 al 6)</span>
+<span class="c-fun">INSERT</span> <span class="c-fun">INTO</span> titulos (nombre, tipo) <span class="c-fun">VALUES</span>
+  (<span class="c-str">'Profesor/a de Educación Secundaria en Informática'</span>, <span class="c-str">'docente'</span>),
+  (<span class="c-str">'Profesor/a de Matemática'</span>,                           <span class="c-str">'docente'</span>),
+  (<span class="c-str">'Ingeniero/a en Sistemas de Información'</span>,             <span class="c-str">'habilitante'</span>),
+  (<span class="c-str">'Analista de Sistemas'</span>,                               <span class="c-str">'habilitante'</span>),
+  (<span class="c-str">'Técnico/a Superior en Desarrollo de Software'</span>,       <span class="c-str">'habilitante'</span>),
+  (<span class="c-str">'Técnico/a en Computación (nivel secundario)'</span>,        <span class="c-str">'supletorio'</span>);
+
+<span class="c-com">-- Qué título tiene cada docente: (docente_id, titulo_id, fecha de egreso)</span>
+<span class="c-fun">INSERT</span> <span class="c-fun">INTO</span> docente_titulo (docente_id, titulo_id, fecha_egreso) <span class="c-fun">VALUES</span>
+  (<span class="c-num">1</span>,<span class="c-num">1</span>,<span class="c-str">'2008-12-15'</span>), (<span class="c-num">1</span>,<span class="c-num">4</span>,<span class="c-str">'2005-07-20'</span>), (<span class="c-num">2</span>,<span class="c-num">3</span>,<span class="c-str">'2012-03-10'</span>),
+  (<span class="c-num">3</span>,<span class="c-num">5</span>,<span class="c-str">'2016-12-01'</span>), (<span class="c-num">4</span>,<span class="c-num">2</span>,<span class="c-str">'2003-11-28'</span>), (<span class="c-num">4</span>,<span class="c-num">6</span>,<span class="c-str">'1997-12-10'</span>),
+  (<span class="c-num">5</span>,<span class="c-num">6</span>,<span class="c-str">'2014-12-12'</span>), (<span class="c-num">6</span>,<span class="c-num">1</span>,<span class="c-str">'2011-12-09'</span>), (<span class="c-num">7</span>,<span class="c-num">5</span>,<span class="c-str">'2021-07-15'</span>),
+  (<span class="c-num">8</span>,<span class="c-num">4</span>,<span class="c-str">'2000-06-30'</span>);
+
+<span class="c-com">-- Inscripciones 2027 (Sosa, id 7, queda SIN inscribirse a propósito)</span>
+<span class="c-fun">INSERT</span> <span class="c-fun">INTO</span> inscripciones (docente_id, cargo_materia, anio, puntaje) <span class="c-fun">VALUES</span>
+  (<span class="c-num">1</span>,<span class="c-str">'Redes I'</span>,<span class="c-num">2027</span>,<span class="c-num">48.50</span>), (<span class="c-num">1</span>,<span class="c-str">'Base de Datos'</span>,<span class="c-num">2027</span>,<span class="c-num">48.50</span>),
+  (<span class="c-num">2</span>,<span class="c-str">'Redes I'</span>,<span class="c-num">2027</span>,<span class="c-num">31.75</span>), (<span class="c-num">2</span>,<span class="c-str">'Software II'</span>,<span class="c-num">2027</span>,<span class="c-num">31.75</span>),
+  (<span class="c-num">3</span>,<span class="c-str">'Software II'</span>,<span class="c-num">2027</span>,<span class="c-num">22.40</span>), (<span class="c-num">3</span>,<span class="c-str">'Redes I'</span>,<span class="c-num">2027</span>,<span class="c-num">22.40</span>),
+  (<span class="c-num">4</span>,<span class="c-str">'Base de Datos'</span>,<span class="c-num">2027</span>,<span class="c-num">12.00</span>), (<span class="c-num">5</span>,<span class="c-str">'Redes I'</span>,<span class="c-num">2027</span>,<span class="c-num">9.25</span>),
+  (<span class="c-num">6</span>,<span class="c-str">'Software II'</span>,<span class="c-num">2027</span>,<span class="c-num">41.10</span>), (<span class="c-num">6</span>,<span class="c-str">'Base de Datos'</span>,<span class="c-num">2027</span>,<span class="c-num">41.10</span>),
+  (<span class="c-num">6</span>,<span class="c-str">'Programación I'</span>,<span class="c-num">2027</span>,<span class="c-num">41.10</span>),
+  (<span class="c-num">8</span>,<span class="c-str">'Programación I'</span>,<span class="c-num">2027</span>,<span class="c-num">35.60</span>), (<span class="c-num">8</span>,<span class="c-str">'Redes I'</span>,<span class="c-num">2027</span>,<span class="c-num">31.75</span>);</code></pre>
+    </figure>
+
+    <div class="par">
+      <figure class="terminal">
+        <figcaption><span class="terminal__titulo">El admin, con un hash de verdad (en bash)</span></figcaption>
+        <pre tabindex="0" aria-label="Generar el hash con PHP e insertar el usuario admin"><code><span class="t-com"># PHP genera el hash y lo guarda en la variable HASH</span>
+<span class="t-cmd"><span class="t-ok" aria-hidden="true">$ </span>HASH=$(php -r 'echo password_hash("Admin.2026", PASSWORD_DEFAULT);')</span>
+<span class="t-cmd"><span class="t-ok" aria-hidden="true">$ </span>echo "$HASH"</span>
+$2y$12$…  <span class="t-com">← bcrypt: el 12 es el “costo”</span>
+<span class="t-com"># Inserta el admin usando ese hash</span>
+<span class="t-cmd"><span class="t-ok" aria-hidden="true">$ </span>sudo mysql gestion -e "INSERT INTO usuarios (usuario, password_hash, rol) VALUES ('admin', '$HASH', 'admin');"</span></code></pre>
+      </figure>
+      <div class="nota">
+        <h3>Por qué un hash</h3>
+        <p>Un <strong>hash</strong> es una huella de una sola vía: de la contraseña sale el hash, pero del hash no se puede volver a la contraseña.</p>
+        <p>El Día 5 el login compara con <code>password_verify()</code>. Si roban la tabla, no se llevan las contraseñas.</p>
+      </div>
+    </div>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Para probar un sistema cargo datos de prueba realistas, incluyendo los casos raros: un docente sin email, otro sin inscripciones y un empate de puntaje. Así veo cómo se comportan las consultas antes de que lleguen los datos reales.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> en un <code>INSERT</code> los textos y fechas van entre comillas simples, los números sin comillas, y <code>NULL</code> sin comillas. El <code>id</code> no se escribe: lo pone <code>AUTO_INCREMENT</code>.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">16</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 17 =================== -->
+  <article class="lamina" id="pag-17" aria-labelledby="t17">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 2</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t17"><span class="tit__num">17.</span> Las reglas en acción</h2>
+      <p class="tit__sub">Cuatro errores que protegen la base</p>
+    </div>
+
+    <p class="texto">Para comprobar que las reglas funcionan, <strong>se rompen a propósito</strong>. Cada uno de estos comandos tiene que fallar.</p>
+
+    <figure class="terminal terminal--ancha">
+      <figcaption><span class="terminal__titulo">mysql&gt; · rompelo a propósito</span></figcaption>
+      <pre tabindex="0" aria-label="Cuatro errores de restricciones"><code><span class="t-com">-- 1) Inscribir a un docente que no existe</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">mysql&gt; </span>INSERT INTO inscripciones (docente_id, cargo_materia, anio, puntaje) VALUES (99,'Redes I',2027,10);</span>
+<span class="t-mal">ERROR 1452 (23000): Cannot add or update a child row: a foreign key constraint fails</span>
+
+<span class="t-com">-- 2) Repetir un DNI</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">mysql&gt; </span>INSERT INTO docentes (dni, apellido, nombre) VALUES ('28456123','X','Y');</span>
+<span class="t-mal">ERROR 1062 (23000): Duplicate entry '28456123' for key 'docentes.uq_docentes_dni'</span>
+
+<span class="t-com">-- 3) Un puntaje negativo</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">mysql&gt; </span>INSERT INTO inscripciones (docente_id, cargo_materia, anio, puntaje) VALUES (7,'Redes I',2027,-5);</span>
+<span class="t-mal">ERROR 3819 (HY000): Check constraint 'chk_puntaje' is violated.</span>
+
+<span class="t-com">-- 4) Borrar a un docente con inscripciones</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">mysql&gt; </span>DELETE FROM docentes WHERE id = 1;</span>
+<span class="t-mal">ERROR 1451 (23000): Cannot delete or update a parent row: a foreign key constraint fails</span></code></pre>
+    </figure>
+
+    <div class="tabla-scroll">
+      <table class="tabla">
+        <caption>Qué regla saltó en cada caso</caption>
+        <thead><tr><th scope="col">Error</th><th scope="col">Regla</th><th scope="col">En palabras</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">1452</th><td>FOREIGN KEY</td><td>un <strong>hijo sin padre</strong>: no existe el docente 99</td></tr>
+          <tr><th scope="row">1062</th><td>UNIQUE</td><td><strong>duplicado</strong>: ese DNI ya está cargado</td></tr>
+          <tr><th scope="row">3819</th><td>CHECK</td><td>el valor <strong>no cumple la condición</strong> (puntaje ≥ 0)</td></tr>
+          <tr><th scope="row">1451</th><td>FOREIGN KEY + RESTRICT</td><td>un <strong>padre con hijos</strong>: Gómez tiene inscripciones</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="par">
+      <div class="aviso">
+        <span class="aviso__ico" aria-hidden="true">!</span>
+        <div><h3>El “hueco” del AUTO_INCREMENT</h3><p>El INSERT del DNI repetido falló, pero igual <strong>consumió un número</strong>. Por eso Ana Quiroga, la siguiente docente, quedó con id <strong>10</strong> y no 9. Es normal: los id no tienen que ser correlativos, solo únicos.</p></div>
+      </div>
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">no escribas ids a mano</span></figcaption>
+        <pre tabindex="0" aria-label="Guardar el id recién creado en una variable"><code><span class="c-fun">INSERT</span> <span class="c-fun">INTO</span> docentes (dni, apellido, nombre, email)
+  <span class="c-fun">VALUES</span> (<span class="c-str">'42555666'</span>, <span class="c-str">'Quiroga'</span>, <span class="c-str">'Ana'</span>, <span class="c-str">'aquiroga@mail.com'</span>);
+<span class="c-fun">SET</span> <span class="c-num">@ana</span> = <span class="c-etq">LAST_INSERT_ID</span>();  <span class="c-com">-- guarda el id que se le asignó</span>
+<span class="c-fun">SELECT</span> <span class="c-num">@ana</span>;                  <span class="c-com">-- en la prueba dio 10</span>
+<span class="c-fun">INSERT</span> <span class="c-fun">INTO</span> inscripciones (docente_id, cargo_materia, anio, puntaje)
+  <span class="c-fun">VALUES</span> (<span class="c-num">@ana</span>, <span class="c-str">'Software II'</span>, <span class="c-num">2027</span>, <span class="c-num">6.50</span>);</code></pre>
+      </figure>
+    </div>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Pruebo las restricciones rompiéndolas a propósito: un docente inexistente, un DNI repetido, un puntaje negativo, un borrado con hijos. Si el motor rechaza los cuatro, los datos están protegidos aunque la aplicación tenga un error.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> un error del motor no es un problema: es la regla haciendo su trabajo. Lo importante es saber <strong>leer el número</strong> y decir qué regla saltó.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">17</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 18 =================== -->
+  <article class="lamina" id="pag-18" aria-labelledby="t18">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 2</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t18"><span class="tit__num">18.</span> Consultar, modificar y borrar</h2>
+      <p class="tit__sub">SELECT, WHERE, ORDER BY, LIMIT, UPDATE y DELETE</p>
+    </div>
+
+    <ol class="anatomia" aria-label="Las partes de un SELECT, en el orden en que se escriben">
+      <li><code>SELECT</code><span>qué columnas</span></li>
+      <li><code>FROM</code><span>de qué tabla</span></li>
+      <li><code>WHERE</code><span>qué filas</span></li>
+      <li><code>ORDER BY</code><span>en qué orden</span></li>
+      <li><code>LIMIT</code><span>cuántas</span></li>
+    </ol>
+
+    <div class="par par--igual">
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">SELECT + WHERE + ORDER BY</span></figcaption>
+        <pre tabindex="0" aria-label="Ejemplos de SELECT"><code><span class="c-fun">SELECT</span> apellido, nombre, dni <span class="c-fun">FROM</span> docentes
+<span class="c-fun">WHERE</span> apellido <span class="c-fun">LIKE</span> <span class="c-str">'B%'</span>;  <span class="c-com">-- % = cualquier cosa → Benítez</span>
+
+<span class="c-fun">SELECT</span> apellido, nombre <span class="c-fun">FROM</span> docentes
+<span class="c-fun">WHERE</span> email <span class="c-fun">IS</span> <span class="c-fun">NULL</span>;       <span class="c-com">-- NULL se compara con IS → Paz</span>
+
+<span class="c-fun">SELECT</span> * <span class="c-fun">FROM</span> inscripciones   <span class="c-com">-- * = todas las columnas</span>
+<span class="c-fun">WHERE</span> puntaje &gt;= <span class="c-num">30</span>           <span class="c-com">-- filtra filas</span>
+<span class="c-fun">ORDER</span> <span class="c-fun">BY</span> puntaje <span class="c-fun">DESC</span>         <span class="c-com">-- de mayor a menor</span>
+<span class="c-fun">LIMIT</span> <span class="c-num">3</span>;                      <span class="c-com">-- solo las 3 primeras</span></code></pre>
+      </figure>
+      <figure class="terminal terminal--ancha">
+        <figcaption><span class="terminal__titulo">Salida del último</span></figcaption>
+        <pre tabindex="0" aria-label="Resultado: las tres inscripciones con más puntaje"><code>+----+------------+---------------+------+---------+
+| id | docente_id | cargo_materia | anio | puntaje |
++----+------------+---------------+------+---------+
+|  1 |          1 | Redes I       | 2027 |   48.50 |
+|  2 |          1 | Base de Datos | 2027 |   48.50 |
+|  9 |          6 | Software II   | 2027 |   41.10 |
++----+------------+---------------+------+---------+
+3 rows in set (0,00 sec)</code></pre>
+      </figure>
+    </div>
+
+    <figure class="sim-marco armar" data-armar-sim aria-labelledby="armar-t">
+      <div class="sim-marco__cab">
+        <span class="sim-etq">Simulador</span>
+        <h3 id="armar-t">Armá tu SELECT</h3>
+      </div>
+      <div class="armar__controles d2-viva">
+        <label>WHERE materia<select data-armar="materia"><option value="">(todas)</option><option>Redes I</option><option>Software II</option><option>Base de Datos</option><option>Programación I</option></select></label>
+        <label>WHERE puntaje<select data-armar="min"><option value="">(sin filtro)</option><option value="20">&gt;= 20</option><option value="30">&gt;= 30</option><option value="40">&gt;= 40</option></select></label>
+        <label>ORDER BY<select data-armar="orden"><option value="pd">puntaje DESC</option><option value="pa">puntaje ASC</option><option value="id">id</option></select></label>
+        <label>LIMIT<select data-armar="limite"><option value="">(todas)</option><option>3</option><option>1</option></select></label>
+      </div>
+      <pre class="armar__sql d2-viva" aria-live="polite"></pre>
+      <pre class="armar__res d2-viva" tabindex="0" aria-label="Resultado de la consulta armada"></pre>
+      <div class="d2-fija">
+        <pre class="armar__sql">SELECT id, docente_id, cargo_materia, puntaje
+FROM inscripciones
+WHERE cargo_materia = 'Redes I'
+  AND puntaje &gt;= 20
+ORDER BY puntaje DESC;</pre>
+        <pre class="armar__res">+----+------------+---------------+---------+
+| id | docente_id | cargo_materia | puntaje |
++----+------------+---------------+---------+
+|  1 |          1 | Redes I       |   48.50 |
+|  3 |          2 | Redes I       |   31.75 |
+| 13 |          8 | Redes I       |   31.75 |
+|  6 |          3 | Redes I       |   22.40 |
++----+------------+---------------+---------+
+4 rows in set (0,00 sec)</pre>
+      </div>
+    </figure>
+
+    <div class="g2">
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">UPDATE · corregir un puntaje</span></figcaption>
+        <pre tabindex="0" aria-label="UPDATE con WHERE"><code><span class="c-fun">UPDATE</span> inscripciones
+<span class="c-fun">SET</span> puntaje = <span class="c-num">24.40</span>                <span class="c-com">-- qué cambio</span>
+<span class="c-fun">WHERE</span> docente_id = <span class="c-num">3</span>               <span class="c-com">-- a QUIÉN: sin WHERE,</span>
+  <span class="c-fun">AND</span> cargo_materia = <span class="c-str">'Software II'</span>  <span class="c-com">-- cambian TODAS</span>
+  <span class="c-fun">AND</span> anio = <span class="c-num">2027</span>;
+<span class="c-fun">SELECT</span> * <span class="c-fun">FROM</span> inscripciones <span class="c-fun">WHERE</span> docente_id = <span class="c-num">3</span>;</code></pre>
+      </figure>
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">DELETE · y el CASCADE</span></figcaption>
+        <pre tabindex="0" aria-label="DELETE de Ana Quiroga"><code><span class="c-fun">DELETE</span> <span class="c-fun">FROM</span> inscripciones <span class="c-fun">WHERE</span> docente_id = <span class="c-num">@ana</span>;
+<span class="c-com">-- primero los hijos con RESTRICT</span>
+<span class="c-fun">DELETE</span> <span class="c-fun">FROM</span> docentes <span class="c-fun">WHERE</span> id = <span class="c-num">@ana</span>;
+<span class="c-com">-- ahora sí se puede borrar</span>
+<span class="c-fun">SELECT</span> <span class="c-etq">COUNT</span>(*) <span class="c-fun">FROM</span> docente_titulo <span class="c-fun">WHERE</span> docente_id = <span class="c-num">@ana</span>;
+<span class="c-com">-- 0: el CASCADE borró solo su título</span></code></pre>
+      </figure>
+    </div>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Antes de un UPDATE o un DELETE, corro un SELECT con el mismo WHERE: si me trae las filas que espero, recién ahí modifico. El WHERE es lo que separa corregir un dato de cambiar toda la tabla.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> CRUD = <em>Create, Read, Update, Delete</em> = <code>INSERT</code>, <code>SELECT</code>, <code>UPDATE</code>, <code>DELETE</code>. Es lo que el Día 4 va a ser el ABM de docentes.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">18</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 19 =================== -->
+  <article class="lamina" id="pag-19" aria-labelledby="t19">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 2</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t19"><span class="tit__num">19.</span> JOIN: juntar tablas</h2>
+      <p class="tit__sub">INNER JOIN, LEFT JOIN y el caso de Sosa</p>
+    </div>
+
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-tabla"/></svg>
+      <p>La inscripción guarda <code>docente_id = 1</code>, no “Gómez”. Un <strong>JOIN</strong> une cada fila de una tabla con la de otra <strong>donde la FK coincide con la PK</strong>: eso se escribe en el <code>ON</code>.</p>
+    </div>
+
+    <div class="g2">
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">INNER JOIN · solo las que tienen pareja</span></figcaption>
+        <pre tabindex="0" aria-label="INNER JOIN entre inscripciones y docentes"><code><span class="c-fun">SELECT</span> d.apellido, d.nombre, i.cargo_materia, i.puntaje
+<span class="c-fun">FROM</span> inscripciones i                          <span class="c-com">-- i = alias corto</span>
+<span class="c-fun">INNER</span> <span class="c-fun">JOIN</span> docentes d <span class="c-fun">ON</span> d.id = i.docente_id  <span class="c-com">-- FK = PK</span>
+<span class="c-fun">ORDER</span> <span class="c-fun">BY</span> d.apellido;                          <span class="c-com">-- 13 filas</span></code></pre>
+      </figure>
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">LEFT JOIN · todas las de la izquierda</span></figcaption>
+        <pre tabindex="0" aria-label="LEFT JOIN para encontrar docentes sin inscripción"><code><span class="c-fun">SELECT</span> d.apellido, d.nombre, i.cargo_materia
+<span class="c-fun">FROM</span> docentes d                               <span class="c-com">-- la tabla "izquierda"</span>
+<span class="c-fun">LEFT</span> <span class="c-fun">JOIN</span> inscripciones i <span class="c-fun">ON</span> i.docente_id = d.id
+<span class="c-fun">WHERE</span> i.id <span class="c-fun">IS</span> <span class="c-fun">NULL</span>;   <span class="c-com">-- los que NO tienen pareja</span>
+<span class="c-com">-- → Sosa, Valentina, NULL</span></code></pre>
+      </figure>
+    </div>
+
+    <figure class="sim-marco join-sim" data-join aria-labelledby="join-t">
+      <div class="sim-marco__cab">
+        <span class="sim-etq sim-etq--red">Simulador</span>
+        <h3 id="join-t">JOIN visual</h3>
+      </div>
+      <div class="sim-controles no-imprimir">
+        <div class="selector selector--envolver" role="group" aria-label="Tipo de JOIN">
+          <button type="button" data-join-modo="inner" aria-pressed="true">INNER JOIN</button>
+          <button type="button" data-join-modo="left" aria-pressed="false">LEFT JOIN</button>
+          <button type="button" data-join-modo="nulos" aria-pressed="false">LEFT + IS NULL</button>
+        </div>
+      </div>
+      <div class="join__tablas d2-viva">
+        <div><p class="join__cap">docentes <span>(izquierda)</span></p><ul class="join__lista" data-join-izq></ul></div>
+        <div><p class="join__cap">inscripciones <span>(derecha)</span></p><ul class="join__lista" data-join-der></ul></div>
+      </div>
+      <p class="join__exp d2-viva" aria-live="polite"></p>
+      <div class="tabla-scroll d2-viva"><table class="tabla join__res"><caption></caption><thead><tr><th scope="col">d.apellido</th><th scope="col">i.cargo_materia</th><th scope="col">i.puntaje</th></tr></thead><tbody></tbody></table></div>
+      <div class="d2-fija">
+        <ul class="vinetas">
+          <li><strong>INNER JOIN</strong>: 13 filas. Sosa no aparece porque no tiene inscripciones.</li>
+          <li><strong>LEFT JOIN</strong>: 14 filas. Sosa aparece una vez, con <code>NULL</code> en las columnas de inscripciones.</li>
+          <li><strong>LEFT JOIN + <code>WHERE i.id IS NULL</code></strong>: 1 fila, Sosa: el docente sin inscripción.</li>
+        </ul>
+      </div>
+    </figure>
+
+    <figure class="codigo">
+      <figcaption><span class="codigo__archivo">dos JOIN: docente → sus títulos</span></figcaption>
+      <pre tabindex="0" aria-label="JOIN de tres tablas a través de la tabla intermedia"><code><span class="c-fun">SELECT</span> d.apellido, t.nombre <span class="c-fun">AS</span> titulo, t.tipo    <span class="c-com">-- AS = nombre de la columna en el resultado</span>
+<span class="c-fun">FROM</span> docentes d
+<span class="c-fun">JOIN</span> docente_titulo dt <span class="c-fun">ON</span> dt.docente_id = d.id   <span class="c-com">-- de docentes a la tabla intermedia</span>
+<span class="c-fun">JOIN</span> titulos t         <span class="c-fun">ON</span> t.id = dt.titulo_id    <span class="c-com">-- y de ahí a títulos</span>
+<span class="c-fun">ORDER</span> <span class="c-fun">BY</span> d.apellido;                             <span class="c-com">-- Gómez y Paz salen 2 veces: tienen 2 títulos</span></code></pre>
+    </figure>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Un JOIN combina filas de dos tablas usando la relación entre la foránea y la primaria. INNER JOIN trae solo las que tienen pareja; LEFT JOIN trae todas las de la izquierda y completa con NULL. Con LEFT JOIN y WHERE … IS NULL encuentro, por ejemplo, a los docentes que no se inscribieron.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> sin <code>ON</code>, cada docente se combina con cada inscripción: 8 × 13 = 104 filas sin sentido (producto cartesiano). <code>NULL</code> se busca con <code>IS NULL</code>, nunca con <code>= NULL</code>.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">19</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 20 =================== -->
+  <article class="lamina" id="pag-20" aria-labelledby="t20">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 2</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t20"><span class="tit__num">20.</span> Resúmenes: GROUP BY</h2>
+      <p class="tit__sub">Contar, promediar y filtrar grupos con HAVING</p>
+    </div>
+
+    <p class="texto"><code>GROUP BY</code> junta las filas que tienen el mismo valor en una columna y devuelve <strong>un renglón por grupo</strong>. Las funciones de agregación calculan algo sobre cada grupo.</p>
+
+    <div class="par">
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">inscriptos por materia</span></figcaption>
+        <pre tabindex="0" aria-label="GROUP BY por cargo o materia"><code><span class="c-fun">SELECT</span> cargo_materia,
+       <span class="c-etq">COUNT</span>(*)              <span class="c-fun">AS</span> inscriptos,  <span class="c-com">-- cuántas filas hay en el grupo</span>
+       <span class="c-etq">MAX</span>(puntaje)          <span class="c-fun">AS</span> maximo,
+       <span class="c-etq">ROUND</span>(<span class="c-etq">AVG</span>(puntaje),<span class="c-num">2</span>) <span class="c-fun">AS</span> promedio     <span class="c-com">-- promedio con 2 decimales</span>
+<span class="c-fun">FROM</span> inscripciones
+<span class="c-fun">WHERE</span> anio = <span class="c-num">2027</span>          <span class="c-com">-- WHERE filtra filas ANTES de agrupar</span>
+<span class="c-fun">GROUP</span> <span class="c-fun">BY</span> cargo_materia     <span class="c-com">-- un renglón por materia</span>
+<span class="c-fun">ORDER</span> <span class="c-fun">BY</span> inscriptos <span class="c-fun">DESC</span>;</code></pre>
+      </figure>
+      <table class="tabla">
+        <caption>Funciones de agregación</caption>
+        <tbody>
+          <tr><th scope="row"><code>COUNT(*)</code></th><td>cuántas filas</td></tr>
+          <tr><th scope="row"><code>SUM(x)</code></th><td>suma</td></tr>
+          <tr><th scope="row"><code>AVG(x)</code></th><td>promedio</td></tr>
+          <tr><th scope="row"><code>MAX(x)</code> · <code>MIN(x)</code></th><td>el mayor · el menor</td></tr>
+          <tr><th scope="row"><code>ROUND(x, 2)</code></th><td>redondea a 2 decimales</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure class="terminal terminal--ancha">
+      <figcaption><span class="terminal__titulo">Salida</span></figcaption>
+      <pre tabindex="0" aria-label="Resumen de inscriptos por materia"><code>+----------------+------------+--------+----------+
+| cargo_materia  | inscriptos | maximo | promedio |
++----------------+------------+--------+----------+
+| Redes I        |          5 |  48.50 |    28.73 |
+| Base de Datos  |          3 |  48.50 |    33.87 |
+| Software II    |          3 |  41.10 |    32.42 |
+| Programación I |          2 |  41.10 |    38.35 |
++----------------+------------+--------+----------+
+4 rows in set (0,00 sec)</code></pre>
+      <p class="terminal__nota">Con los datos finales: Ríos en Software II con 24,40 y Quiroga ya borrada.</p>
+    </figure>
+
+    <div class="g2">
+      <div class="tarjeta">
+        <span class="tarjeta__cab">WHERE</span>
+        <p>Filtra <strong>filas</strong>, <strong>antes</strong> de agrupar.<br><code>WHERE anio = 2027</code></p>
+      </div>
+      <div class="tarjeta">
+        <span class="tarjeta__cab tarjeta__cab--red">HAVING</span>
+        <p>Filtra <strong>grupos</strong>, <strong>después</strong> de agrupar. Puede usar <code>COUNT</code>, <code>AVG</code>…<br><code>HAVING COUNT(i.id) &gt;= 2</code></p>
+      </div>
+    </div>
+
+    <div class="par par--igual">
+      <figure class="codigo">
+        <figcaption><span class="codigo__archivo">docentes con 2 o más inscripciones</span></figcaption>
+        <pre tabindex="0" aria-label="GROUP BY con HAVING"><code><span class="c-fun">SELECT</span> d.apellido, <span class="c-etq">COUNT</span>(i.id) <span class="c-fun">AS</span> cant
+<span class="c-fun">FROM</span> docentes d
+<span class="c-fun">LEFT</span> <span class="c-fun">JOIN</span> inscripciones i <span class="c-fun">ON</span> i.docente_id = d.id
+<span class="c-fun">GROUP</span> <span class="c-fun">BY</span> d.id, d.apellido
+<span class="c-fun">HAVING</span> <span class="c-etq">COUNT</span>(i.id) &gt;= <span class="c-num">2</span>   <span class="c-com">-- filtra GRUPOS</span>
+<span class="c-fun">ORDER</span> <span class="c-fun">BY</span> cant <span class="c-fun">DESC</span>;</code></pre>
+      </figure>
+      <figure class="terminal terminal--ancha">
+        <figcaption><span class="terminal__titulo">Salida</span></figcaption>
+        <pre tabindex="0" aria-label="Docentes con dos o más inscripciones"><code>+-----------+------+
+| apellido  | cant |
++-----------+------+
+| Benítez   |    3 |
+| Fernández |    2 |
+| Gómez     |    2 |
+| Luna      |    2 |
+| Ríos      |    2 |
++-----------+------+
+5 rows in set (0,00 sec)</code></pre>
+      </figure>
+    </div>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Con GROUP BY armo los resúmenes que pide la secretaría: cuántos inscriptos hay por cargo, el puntaje máximo o el promedio. WHERE filtra las filas antes de agrupar y HAVING filtra los grupos ya calculados.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> toda columna del <code>SELECT</code> que no esté dentro de una función de agregación tiene que estar en el <code>GROUP BY</code>.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">20</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 21 =================== -->
+  <article class="lamina" id="pag-21" aria-labelledby="t21">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 2</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t21"><span class="tit__num">21.</span> El orden de mérito</h2>
+      <p class="tit__sub">La consulta que junta todo lo del día</p>
+    </div>
+
+    <figure class="codigo">
+      <figcaption><span class="codigo__archivo">orden de mérito · Redes I 2027</span></figcaption>
+      <pre tabindex="0" aria-label="Consulta del orden de mérito"><code><span class="c-fun">SELECT</span>
+  <span class="c-etq">ROW_NUMBER</span>() <span class="c-fun">OVER</span> (                  <span class="c-com">-- numera 1, 2, 3... según este orden:</span>
+    <span class="c-fun">ORDER</span> <span class="c-fun">BY</span> i.puntaje <span class="c-fun">DESC</span>,           <span class="c-com">--   primero el puntaje, de mayor a menor</span>
+             d.apellido, d.nombre      <span class="c-com">--   desempate (de ejemplo)</span>
+  ) <span class="c-fun">AS</span> orden,
+  d.apellido, d.nombre, d.dni, i.puntaje
+<span class="c-fun">FROM</span> inscripciones i
+<span class="c-fun">JOIN</span> docentes d <span class="c-fun">ON</span> d.id = i.docente_id <span class="c-com">-- los datos personales</span>
+<span class="c-fun">WHERE</span> i.cargo_materia = <span class="c-str">'Redes I'</span>      <span class="c-com">-- FILTRO: cargo o materia</span>
+  <span class="c-fun">AND</span> i.anio = <span class="c-num">2027</span>                    <span class="c-com">-- y año del listado</span>
+<span class="c-fun">ORDER</span> <span class="c-fun">BY</span> orden;</code></pre>
+    </figure>
+
+    <figure class="terminal terminal--ancha">
+      <figcaption><span class="terminal__titulo">gestion-srv · la salida real</span></figcaption>
+      <pre tabindex="0" aria-label="Orden de mérito de Redes I 2027 en el laboratorio"><code>+-------+-----------+----------+----------+---------+
+| orden | apellido  | nombre   | dni      | puntaje |
++-------+-----------+----------+----------+---------+
+|     1 | Gómez     | Laura    | 28456123 |   48.50 |
+|     2 | <span class="t-cian">Fernández</span> | Martín   | 31987654 |   <span class="t-cian">31.75</span> |
+|     3 | <span class="t-cian">Luna</span>      | Ricardo  | 29887766 |   <span class="t-cian">31.75</span> |
+|     4 | Ríos      | Carolina | 35123789 |   22.40 |
+|     5 | Medina    | Sofía    | 38765432 |    9.25 |
++-------+-----------+----------+----------+---------+
+5 rows in set (0,00 sec)</code></pre>
+      <p class="terminal__nota">Empate en 31,75: Fernández queda 2.° solo porque F va antes que L (el desempate del <code>ORDER BY</code>).</p>
+    </figure>
+
+    <figure class="sim-marco merito" data-merito aria-labelledby="merito-t">
+      <div class="sim-marco__cab">
+        <span class="sim-etq">Simulador</span>
+        <h3 id="merito-t">Listado de orden de mérito</h3>
+      </div>
+      <div class="sim-controles no-imprimir">
+        <label class="merito__etq">Cargo o materia
+          <select data-merito-materia><option>Redes I</option><option>Software II</option><option>Base de Datos</option><option>Programación I</option></select>
+        </label>
+        <div class="selector" role="group" aria-label="Cómo numerar">
+          <button type="button" data-merito-fn="row" aria-pressed="true">ROW_NUMBER()</button>
+          <button type="button" data-merito-fn="rank" aria-pressed="false">RANK()</button>
+        </div>
+      </div>
+      <div class="tabla-scroll d2-viva"><table class="tabla merito__tabla"><caption></caption><thead><tr><th scope="col">orden</th><th scope="col">docente</th><th scope="col">dni</th><th scope="col">puntaje</th></tr></thead><tbody></tbody></table></div>
+      <p class="merito__exp d2-viva" aria-live="polite"></p>
+      <div class="d2-fija">
+        <table class="tabla">
+          <caption>Redes I 2027: las dos formas de numerar</caption>
+          <thead><tr><th scope="col">ROW_NUMBER</th><th scope="col">RANK</th><th scope="col">docente</th><th scope="col">puntaje</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>1</td><td>Gómez, Laura</td><td>48.50</td></tr>
+            <tr class="clave"><td>2</td><td>2</td><td>Fernández, Martín</td><td>31.75</td></tr>
+            <tr class="clave"><td>3</td><td>2</td><td>Luna, Ricardo</td><td>31.75</td></tr>
+            <tr><td>4</td><td>4</td><td>Ríos, Carolina</td><td>22.40</td></tr>
+            <tr><td>5</td><td>5</td><td>Medina, Sofía</td><td>9.25</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+
+    <div class="aviso">
+      <span class="aviso__ico" aria-hidden="true">!</span>
+      <div><h3>El desempate no lo decide el programador</h3><p>El criterio real lo fija la <strong>normativa vigente</strong>. En el sistema se agrega como otra columna del <code>ORDER BY</code>. Para investigar: ¿cuál es el criterio de desempate que fija la normativa vigente?</p></div>
+    </div>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“El orden de mérito es un SELECT con JOIN entre inscripciones y docentes, filtrado por cargo y año, ordenado por puntaje de mayor a menor. Los empates se resuelven con un segundo criterio en el ORDER BY, según la normativa; con RANK puedo mostrar quiénes comparten el puesto.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> <code>ROW_NUMBER</code> nunca repite (1, 2, 3, 4…); <code>RANK</code> repite en los empates y saltea (1, 2, 2, 4…). El Día 4, <code>'Redes I'</code> pasa a ser un <code>?</code> en una consulta preparada.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">21</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 22 =================== -->
+  <article class="lamina" id="pag-22" aria-labelledby="t22">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 2</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t22"><span class="tit__num">22.</span> El incidente: UPDATE sin WHERE</h2>
+      <p class="tit__sub">Por qué el ROLLBACK no deshizo nada</p>
+    </div>
+
+    <div class="intro">
+      <svg class="ico ico--l" aria-hidden="true"><use href="#i-escudo"/></svg>
+      <p>MySQL trabaja en <strong>autocommit</strong>: cada sentencia se guarda <strong>apenas termina</strong>. Solo dentro de un <code>START TRANSACTION</code> los cambios quedan “en borrador” hasta un <code>COMMIT</code> (guardar) o un <code>ROLLBACK</code> (deshacer).</p>
+    </div>
+
+    <figure class="terminal terminal--ancha">
+      <figcaption><span class="terminal__titulo">gestion-srv · lo que pasó (copiado de la captura)</span></figcaption>
+      <pre tabindex="0" aria-label="Transcripción del incidente"><code><span class="t-u">mysql&gt;</span> <span class="t-cmd">UPDATE</span>
+    -&gt; <span class="t-cmd">START TRANSACTION;</span>                    -- desde acá, nada es definitivo
+<span class="t-mal">ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that
+corresponds to your MySQL server version for the right syntax to use near '' at line 2</span>
+<span class="t-u">mysql&gt;</span> <span class="t-cmd">UPDATE inscripciones SET puntaje = 0;</span> -- error clásico: sin WHERE
+Query OK, <span class="t-mal">13 rows affected</span> (0,01 sec)
+Rows matched: 13  Changed: 13  Warnings: 0
+
+<span class="t-u">mysql&gt;</span> <span class="t-cmd">ROLLBACK;</span>                             -- deshace todo desde START TRANSACTION
+Query OK, <span class="t-cian">0 rows affected</span> (0,00 sec)
+
+<span class="t-u">mysql&gt;</span> <span class="t-cmd">SELECT * FROM inscripciones;</span>          -- volvió todo
+|  1 |          1 | Redes I                | 2027 |    <span class="t-mal">0.00</span> |
+|  2 |          1 | Base de Datos          | 2027 |    <span class="t-mal">0.00</span> |
+<span class="t-com">  … las 13 filas en 0.00</span></code></pre>
+    </figure>
+
+    <ol class="puntos puntos--red">
+      <li><span><strong>Un <code>UPDATE</code> suelto quedó en el prompt.</strong> Lo pegado se sumó: MySQL recibió <code>UPDATE START TRANSACTION;</code> → <strong>error 1064</strong> (sintaxis). La transacción <strong>nunca se abrió</strong>.</span></li>
+      <li><span><strong>Sin transacción, el <code>UPDATE</code> sin WHERE corrió en autocommit</strong>: las 13 filas quedaron en 0 al instante.</span></li>
+      <li><span><strong>El <code>ROLLBACK</code> dijo <code>0 rows affected</code></strong>: sin transacción abierta no hay nada que deshacer, y <strong>no avisa</strong>. Esa era la pista.</span></li>
+      <li><span>Lo mismo había pasado un paso antes: <code>UPDATE UPDATE inscripciones…</code> dio 1064 y la corrección de Ríos no se aplicó.</span></li>
+    </ol>
+
+    <figure class="sim-marco tx" data-tx-sim aria-labelledby="tx-t">
+      <div class="sim-marco__cab">
+        <span class="sim-etq sim-etq--red">Simulador</span>
+        <h3 id="tx-t">Con red y sin red</h3>
+      </div>
+      <div class="sim-controles no-imprimir">
+        <div class="selector selector--envolver" role="group" aria-label="Escenario">
+          <button type="button" data-tx-modo="bien" aria-pressed="true">START TRANSACTION funciona</button>
+          <button type="button" data-tx-modo="mal" aria-pressed="false">Como me pasó</button>
+        </div>
+      </div>
+      <div class="tx__cuerpo d2-viva">
+        <p class="tx__estado" aria-live="polite"></p>
+        <table class="tabla tx__tabla"><caption>inscripciones de Redes I</caption><thead><tr><th scope="col">docente</th><th scope="col">puntaje</th><th scope="col">en disco</th></tr></thead><tbody></tbody></table>
+        <div class="sim-controles tx__botones">
+          <button class="boton boton--claro" type="button" data-tx="start">START TRANSACTION;</button>
+          <button class="boton boton--claro" type="button" data-tx="update">UPDATE … SET puntaje = 0;</button>
+          <button class="boton boton--claro" type="button" data-tx="rollback">ROLLBACK;</button>
+          <button class="boton boton--claro" type="button" data-tx="commit">COMMIT;</button>
+          <button class="boton" type="button" data-tx="reset">↺ Reiniciar</button>
+        </div>
+        <pre class="tx__log" aria-live="polite" tabindex="0" aria-label="Respuestas de MySQL"></pre>
+      </div>
+      <div class="d2-fija g2">
+        <div class="nota"><h3>Con red</h3><p><code>START TRANSACTION</code> → <code>Query OK</code> · <code>UPDATE</code> sin WHERE → todo en 0, pero pendiente · <code>ROLLBACK</code> → vuelven los puntajes.</p></div>
+        <div class="nota"><h3>Como me pasó</h3><p><code>START TRANSACTION</code> → <code>ERROR 1064</code> · <code>UPDATE</code> → guardado al instante (autocommit) · <code>ROLLBACK</code> → <code>0 rows affected</code>, no deshace nada.</p></div>
+      </div>
+    </figure>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Una vez un ROLLBACK no me deshizo nada porque el START TRANSACTION había fallado por un error de sintaxis. Desde entonces verifico que la transacción se abrió antes de tocar datos, trabajo con modo seguro y tengo backup.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> cuando una sentencia da error, las siguientes se ejecutan igual. Si falla el <code>START TRANSACTION</code>, <strong>frená</strong>. Y antes de pegar, el prompt tiene que decir <code>mysql&gt;</code>.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">22</span></footer>
+  </article>
+
+  <!-- =================== LÁMINA 23 =================== -->
+  <article class="lamina" id="pag-23" aria-labelledby="t23">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 2</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="t23"><span class="tit__num">23.</span> Restaurar y respaldar</h2>
+      <p class="tit__sub">UPDATE con CASE, modo seguro, mysqldump y snapshot</p>
+    </div>
+
+    <figure class="codigo">
+      <figcaption><span class="codigo__archivo">la restauración · esta vez con red</span></figcaption>
+      <pre tabindex="0" aria-label="Restauración de los puntajes con UPDATE y CASE"><code><span class="c-fun">START</span> <span class="c-fun">TRANSACTION</span>;                 <span class="c-com">-- 1) abrir la red ANTES de tocar nada: tiene que dar Query OK</span>
+<span class="c-fun">UPDATE</span> inscripciones
+<span class="c-fun">SET</span> puntaje = <span class="c-fun">CASE</span>                 <span class="c-com">-- 2) un valor distinto según la fila</span>
+  <span class="c-fun">WHEN</span> docente_id = <span class="c-num">1</span> <span class="c-fun">THEN</span> <span class="c-num">48.50</span>   <span class="c-com">-- Gómez (sus 2 inscripciones)</span>
+  <span class="c-fun">WHEN</span> docente_id = <span class="c-num">2</span> <span class="c-fun">THEN</span> <span class="c-num">31.75</span>   <span class="c-com">-- Fernández</span>
+  <span class="c-fun">WHEN</span> docente_id = <span class="c-num">3</span> <span class="c-fun">AND</span> cargo_materia = <span class="c-str">'Software II'</span> <span class="c-fun">THEN</span> <span class="c-num">24.40</span>  <span class="c-com">-- Ríos (corregido)</span>
+  <span class="c-fun">WHEN</span> docente_id = <span class="c-num">3</span> <span class="c-fun">THEN</span> <span class="c-num">22.40</span>   <span class="c-com">-- Ríos, Redes I</span>
+  <span class="c-fun">WHEN</span> docente_id = <span class="c-num">4</span> <span class="c-fun">THEN</span> <span class="c-num">12.00</span>   <span class="c-com">-- Paz</span>
+  <span class="c-fun">WHEN</span> docente_id = <span class="c-num">5</span> <span class="c-fun">THEN</span> <span class="c-num">9.25</span>    <span class="c-com">-- Medina</span>
+  <span class="c-fun">WHEN</span> docente_id = <span class="c-num">6</span> <span class="c-fun">THEN</span> <span class="c-num">41.10</span>   <span class="c-com">-- Benítez (las 3)</span>
+  <span class="c-fun">WHEN</span> docente_id = <span class="c-num">8</span> <span class="c-fun">AND</span> cargo_materia = <span class="c-str">'Programación I'</span> <span class="c-fun">THEN</span> <span class="c-num">35.60</span>  <span class="c-com">-- Luna</span>
+  <span class="c-fun">WHEN</span> docente_id = <span class="c-num">8</span> <span class="c-fun">THEN</span> <span class="c-num">31.75</span>   <span class="c-com">-- Luna, Redes I</span>
+<span class="c-fun">END</span>
+<span class="c-fun">WHERE</span> anio = <span class="c-num">2027</span>                  <span class="c-com">-- 3) WHERE siempre</span>
+  <span class="c-fun">AND</span> docente_id <span class="c-fun">IN</span> (<span class="c-num">1</span>,<span class="c-num">2</span>,<span class="c-num">3</span>,<span class="c-num">4</span>,<span class="c-num">5</span>,<span class="c-num">6</span>,<span class="c-num">8</span>);
+<span class="c-fun">SELECT</span> docente_id, cargo_materia, puntaje <span class="c-fun">FROM</span> inscripciones;  <span class="c-com">-- 4) revisar</span>
+<span class="c-fun">COMMIT</span>;                            <span class="c-com">-- 5) recién ahora queda guardado</span></code></pre>
+    </figure>
+
+    <div class="par">
+      <figure class="terminal">
+        <figcaption><span class="terminal__titulo">gestion-srv · el backup, mal y bien</span></figcaption>
+        <pre tabindex="0" aria-label="Backup con mysqldump y su verificación"><code><span class="t-com"># 1.er intento: antes del COMMIT de la restauración</span>
+<span class="t-cmd"><span class="t-ok" aria-hidden="true">$ </span>sudo mysqldump gestion &gt; ~/gestion_dia2.sql</span>
+<span class="t-cmd"><span class="t-ok" aria-hidden="true">$ </span>ls -lh ~/gestion_dia2.sql</span>
+-rw-rw-r-- 1 nkocussi nkocussi 7,2K Nov 22 02:57 /home/nkocussi/gestion_dia2.sql
+<span class="t-cmd"><span class="t-ok" aria-hidden="true">$ </span>grep -o "48.50" ~/gestion_dia2.sql | wc -l</span>
+<span class="t-mal">0</span>   <span class="t-com">← ¡el backup tenía los puntajes en cero!</span>
+
+<span class="t-com"># 2.º intento: después del COMMIT</span>
+<span class="t-cmd"><span class="t-ok" aria-hidden="true">$ </span>sudo mysqldump gestion &gt; ~/gestion_dia2.sql</span>
+<span class="t-cmd"><span class="t-ok" aria-hidden="true">$ </span>chmod 600 ~/gestion_dia2.sql</span>
+<span class="t-cmd"><span class="t-ok" aria-hidden="true">$ </span>grep -o "48.50" ~/gestion_dia2.sql | wc -l</span>
+<span class="t-ok">2</span>   <span class="t-com">← Gómez en Redes I y en Base de Datos</span></code></pre>
+      </figure>
+      <div class="nota">
+        <h3>Lo que muestra esa salida</h3>
+        <p><strong>Un backup que no se verifica no es un backup.</strong> El primero pesaba 7,2K, igual que el bueno, pero guardaba ceros.</p>
+        <p><code>-rw-rw-r--</code>: lo podía leer cualquier usuario, y adentro está el hash del admin. Con <code>chmod 600</code> solo lo lee el dueño.</p>
+        <p><code>02:57</code> con hora local 23:57: la VM está en UTC. Se arregla con <code>sudo timedatectl set-timezone America/Argentina/Ushuaia</code>.</p>
+      </div>
+    </div>
+
+    <div class="par par--igual">
+      <figure class="terminal">
+        <figcaption><span class="terminal__titulo">Modo seguro: el freno de mano</span></figcaption>
+        <pre tabindex="0" aria-label="SQL_SAFE_UPDATES bloquea un UPDATE sin WHERE"><code><span class="t-cmd"><span class="t-u" aria-hidden="true">mysql&gt; </span>SET SQL_SAFE_UPDATES = 1;</span>
+<span class="t-cmd"><span class="t-u" aria-hidden="true">mysql&gt; </span>UPDATE inscripciones SET puntaje = 0;</span>
+<span class="t-mal">ERROR 1175 (HY000): You are using safe update mode and
+you tried to update a table without a WHERE that uses a
+KEY column.</span></code></pre>
+        <p class="terminal__nota">También: entrar siempre con <code>sudo mysql --safe-updates</code>.</p>
+      </figure>
+      <table class="tabla">
+        <caption>Backup y snapshot no son lo mismo</caption>
+        <thead><tr><th scope="col"></th><th scope="col"><code>mysqldump</code></th><th scope="col">Snapshot</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Guarda</th><td>solo la base, en un <code>.sql</code></td><td>la VM entera</td></tr>
+          <tr><th scope="row">Se usa</th><td>en producción, todos los días</td><td>en el laboratorio</td></tr>
+          <tr><th scope="row">Restaurar</th><td><code>sudo mysql gestion &lt; archivo.sql</code></td><td>VirtualBox → Restaurar</td></tr>
+          <tr class="clave"><th scope="row">Hoy</th><td><code>~/gestion_dia2.sql</code> verificado</td><td><code>BD-gestion-dia2</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <aside class="frase" aria-label="Frase para la defensa">
+      <span class="frase__ico"><svg class="ico" aria-hidden="true"><use href="#i-micro"/></svg></span>
+      <p><b>Para decir en la defensa</b>“Un backup tiene datos sensibles: va con permisos 600 y fuera de la carpeta del servidor web. Y se verifica: no alcanza con que el archivo exista, hay que comprobar que tenga los datos correctos.”</p>
+    </aside>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Idea clave:</strong> si salís de MySQL con una transacción abierta, se deshace sola. Sin <code>COMMIT</code>, no hay cambio guardado (ni backup con los datos buenos).</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">23</span></footer>
+  </article>
+
+  <!-- =================== PARA PROFUNDIZAR =================== -->
+  <article class="lamina" id="profundizar" aria-labelledby="tpf">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 2</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="tpf">Para profundizar</h2>
+      <p class="tit__sub">Lo que te pueden preguntar en la defensa y lo que pasó en el laboratorio</p>
+    </div>
+
+    <div class="g2">
+      <section class="panel" aria-labelledby="pf1">
+        <h3 class="subtitulo" id="pf1">¿Por qué una tabla intermedia?</h3>
+        <p>Sin <code>docente_titulo</code> habría que poner columnas <code>titulo1</code>, <code>titulo2</code>, <code>titulo3</code>… (¿y si tiene cuatro?) o repetir los datos del docente por cada título.</p>
+        <p>Eso es <strong>normalizar</strong>: cada dato en un solo lugar, y las relaciones muchos a muchos con una tabla de dos FK.</p>
+      </section>
+      <section class="panel" aria-labelledby="pf2">
+        <h3 class="subtitulo subtitulo--red" id="pf2">ON DELETE: qué pasa al borrar el padre</h3>
+        <ul class="vinetas">
+          <li><strong>RESTRICT</strong>: no deja borrar (error 1451). Lo usé en <code>inscripciones</code>: una inscripción es un antecedente, no se pierde sin querer.</li>
+          <li><strong>CASCADE</strong>: borra también los hijos. Lo usé en <code>docente_titulo</code>.</li>
+          <li><strong>SET NULL</strong>: deja la FK en <code>NULL</code> (la columna tiene que aceptar NULL).</li>
+        </ul>
+        <p>En un sistema real, lo más común es no borrar: se marca al docente como <em>inactivo</em> (baja lógica).</p>
+      </section>
+      <section class="panel" aria-labelledby="pf3">
+        <h3 class="subtitulo" id="pf3">Tipos que suelen preguntar</h3>
+        <ul class="vinetas">
+          <li><strong>DECIMAL vs FLOAT</strong>: en MySQL, <code>0.1 + 0.2 = 0.3</code> da 1 (verdadero) con DECIMAL y 0 (falso) con FLOAT. Para puntajes y dinero, DECIMAL.</li>
+          <li><strong>VARCHAR vs CHAR</strong>: VARCHAR ocupa lo que se escribe; CHAR(n) siempre n.</li>
+          <li><strong>ENUM</strong>: cómodo para listas fijas; si la lista cambia seguido, mejor una tabla aparte.</li>
+          <li><strong>¿Por qué no usar el DNI como PK?</strong> Puede cargarse mal y corregirse; un id interno nunca cambia.</li>
+        </ul>
+      </section>
+      <section class="panel" aria-labelledby="pf4">
+        <h3 class="subtitulo subtitulo--red" id="pf4">Lo que apareció y cómo se resolvió</h3>
+        <ul class="vinetas">
+          <li><code>UPDATE UPDATE …</code> y <code>UPDATE START TRANSACTION;</code> → <code>1064</code>: quedaba texto en el prompt. Se cancela con <code>\c</code>.</li>
+          <li>El <code>UPDATE</code> sin WHERE corrió en autocommit y el <code>ROLLBACK</code> no hizo nada (lámina 22). Se restauró con <code>CASE</code> dentro de una transacción.</li>
+          <li>El primer backup guardó ceros: la restauración no había hecho <code>COMMIT</code>. Se detectó con <code>grep</code>.</li>
+          <li><code>sudo</code> volvió a pedir contraseña: es la de Linux y se vence a los 15 min.</li>
+          <li><code>ROW_NUMBER</code> y <code>BD-gestion-dia2</code> en bash → <code>command not found</code>. Cada cosa en su lugar (lámina 13).</li>
+          <li>PowerShell desordenaba los bloques largos al pegar: de a partes, o en un archivo y <code>sudo mysql gestion &lt; script.sql</code>.</li>
+          <li>La VM en UTC: <code>timedatectl set-timezone</code>.</li>
+        </ul>
+      </section>
+    </div>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">Día 2</span></footer>
+  </article>
+
+  <!-- =================== CONSOLA DE REPASO =================== -->
+  <article class="lamina no-imprimir" id="repaso" aria-labelledby="trep">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 2</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="trep">Consola de repaso</h2>
+      <p class="tit__sub">bash y MySQL de mentira, con la base gestion cargada</p>
+    </div>
+
+    <p class="texto">Arrancás en <strong>bash</strong>, como en el servidor. Las consultas responden con los datos de hoy y los cambios se acumulan: si hacés un <code>UPDATE</code> sin <code>WHERE</code>, se rompe igual que en el laboratorio. Probá también <strong>equivocarte</strong>: SQL en bash, una sentencia sin <code>;</code> (vas a ver el <code>-&gt;</code>), <code>\c</code> para cancelar.</p>
+
+    <div class="repaso" data-consola>
+      <div class="repaso__term">
+        <pre class="repaso__salida" aria-live="polite" tabindex="0" aria-label="Salida de la consola"></pre>
+        <form class="repaso__fila" autocomplete="off">
+          <span class="repaso__prompt" aria-hidden="true"></span>
+          <input type="text" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Comando de la terminal">
+        </form>
+      </div>
+      <div class="panel">
+        <h3 class="subtitulo subtitulo--red">Misiones</h3>
+        <ol class="misiones">
+          <li data-mision="entrar">Entrá a MySQL como root, parado en la base <code>gestion</code>.</li>
+          <li data-mision="tablas">Mostrá las 5 tablas.</li>
+          <li data-mision="fk">Provocá el error de clave foránea inscribiendo al docente 99.</li>
+          <li data-mision="merito">Armá el orden de mérito de Redes I 2027.</li>
+          <li data-mision="sosa">Encontrá al docente que no tiene inscripciones.</li>
+          <li data-mision="rollback">Hacé un <code>UPDATE</code> sin <code>WHERE</code> dentro de una transacción y deshacelo.</li>
+          <li data-mision="backup">Salí a bash, hacé el backup y verificá que <code>grep</code> dé 2.</li>
+        </ol>
+        <p class="sim-sinjs">Atajos:</p>
+        <div class="atajos">
+          <button type="button" data-atajo="help">help</button>
+          <button type="button" data-atajo="sudo mysql gestion">sudo mysql gestion</button>
+          <button type="button" data-atajo="SHOW TABLES;">SHOW TABLES;</button>
+          <button type="button" data-atajo="SELECT * FROM inscripciones;">SELECT *</button>
+          <button type="button" data-atajo="START TRANSACTION;">START TRANSACTION;</button>
+          <button type="button" data-atajo="\c">\c</button>
+          <button type="button" data-atajo="EXIT;">EXIT;</button>
+        </div>
+        <button class="boton boton--claro" type="button" data-repaso-reset>↺ Reiniciar consola y datos</button>
+      </div>
+    </div>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">Día 2</span></footer>
+  </article>
+
+  <!-- =================== AUTOEVALUACIÓN =================== -->
+  <article class="lamina" id="preguntas" aria-labelledby="tpr">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 2</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="tpr">Preguntas de repaso</h2>
+      <p class="tit__sub">Cinco preguntas para repasar el día: respondé en voz alta y después compará</p>
+    </div>
+
+    <p class="texto no-imprimir">Apretá el botón, respondé en voz alta y, al terminar (o a los 60 segundos), abrí la respuesta modelo. No hace falta decirla igual: fijate si nombraste las mismas ideas.</p>
+
+    <ol class="preguntas">
+      <li class="pregunta">
+        <h3 class="pregunta__h">¿Qué es una clave primaria y qué es una clave foránea? Dá un ejemplo con la base del sistema.</h3>
+        <div class="pregunta__acc no-imprimir"></div>
+        <details>
+          <summary>Ver respuesta modelo</summary>
+          <div>
+            <p class="respuesta">“La clave primaria es el campo que identifica cada fila de una tabla sin ambigüedad: es única y no puede estar vacía. En la base gestion, <code>docentes.id</code>. La clave foránea es un campo que apunta a la clave primaria de otra tabla y así las relaciona: <code>inscripciones.docente_id</code> apunta a <code>docentes.id</code>. MySQL hace cumplir esa relación, la integridad referencial: si intento inscribir al docente 99, que no existe, da el error 1452; y si quiero borrar a un docente que tiene inscripciones, el RESTRICT lo frena con el 1451. El DNI lo dejé como UNIQUE: no es la clave primaria, pero tampoco se puede repetir.”</p>
+            <div class="extra extra--ok"><b>Para sumar puntos</b><p>Nombrar la PK compuesta de <code>docente_titulo</code> (el mismo título no se carga dos veces al mismo docente) y explicar por qué la PK es un id interno y no el DNI: el DNI puede cargarse mal y corregirse, el id nunca cambia.</p></div>
+            <div class="extra extra--mal"><b>Error común</b><p>Confundir UNIQUE con clave primaria, o decir que la FK “es la clave de otra tabla” sin explicar que el motor verifica que el valor exista.</p></div>
+          </div>
+        </details>
+      </li>
+      <li class="pregunta">
+        <h3 class="pregunta__h">¿Para qué sirve un JOIN? ¿Qué diferencia hay entre INNER JOIN y LEFT JOIN?</h3>
+        <div class="pregunta__acc no-imprimir"></div>
+        <details>
+          <summary>Ver respuesta modelo</summary>
+          <div>
+            <p class="respuesta">“Un JOIN sirve para combinar datos de dos tablas relacionadas. La inscripción guarda solo el número de docente; con un JOIN, usando en el ON que la clave foránea sea igual a la primaria, traigo su apellido y su DNI. INNER JOIN devuelve solo las filas que tienen pareja en las dos tablas. LEFT JOIN devuelve todas las filas de la tabla de la izquierda y, si no tienen pareja, completa con NULL. En la base de prueba, la docente Sosa no tiene inscripciones: con INNER JOIN no aparece, con LEFT JOIN aparece con NULL, y si agrego WHERE inscripciones.id IS NULL encuentro justamente a los docentes que no se inscribieron.”</p>
+            <div class="extra extra--ok"><b>Para sumar puntos</b><p>Mostrar un JOIN de tres tablas (docentes → docente_titulo → títulos) y nombrar los alias (<code>d</code>, <code>i</code>) para que la consulta se lea mejor.</p></div>
+            <div class="extra extra--mal"><b>Error común</b><p>Olvidar el ON (producto cartesiano: 8 × 13 = 104 filas) o buscar los vacíos con <code>= NULL</code> en vez de <code>IS NULL</code>.</p></div>
+          </div>
+        </details>
+      </li>
+      <li class="pregunta">
+        <h3 class="pregunta__h">¿Cómo se arma el listado de orden de mérito de un cargo o materia? ¿Qué se hace con los empates?</h3>
+        <div class="pregunta__acc no-imprimir"></div>
+        <details>
+          <summary>Ver respuesta modelo</summary>
+          <div>
+            <p class="respuesta">“Es un SELECT sobre inscripciones con un JOIN a docentes para traer apellido, nombre y DNI. Filtro con WHERE por el cargo o la materia y por el año del listado, y ordeno con ORDER BY puntaje de mayor a menor. Para numerar los puestos uso ROW_NUMBER() OVER con ese mismo orden. Los empates se resuelven con un segundo criterio en el ORDER BY, pero ese criterio no lo invento yo: lo fija la normativa vigente. Si quiero que el listado muestre que dos docentes comparten el puesto, uso RANK, que da 1, 2, 2, 4. El puntaje está en DECIMAL, así que la comparación es exacta. En la aplicación, el cargo llega como parámetro de una consulta preparada.”</p>
+            <div class="extra extra--ok"><b>Para sumar puntos</b><p>Mencionar la exportación a CSV para Excel (Día 5) y un índice sobre cargo, año y puntaje si el listado tiene miles de inscriptos.</p></div>
+            <div class="extra extra--mal"><b>Error común</b><p>Ordenar de menor a mayor, guardar el puntaje en FLOAT o resolver el desempate con un criterio propio.</p></div>
+          </div>
+        </details>
+      </li>
+      <li class="pregunta">
+        <h3 class="pregunta__h">La aplicación web se conecta a MySQL. ¿Con qué usuario y con qué permisos? ¿Por qué no con root?</h3>
+        <div class="pregunta__acc no-imprimir"></div>
+        <details>
+          <summary>Ver respuesta modelo</summary>
+          <div>
+            <p class="respuesta">“Con un usuario propio, <code>app_gestion@localhost</code>, que tiene solo SELECT, INSERT, UPDATE y DELETE sobre la base gestion. No puede borrar ni modificar tablas, no puede dar permisos y no ve otras bases. Root queda para administrar, y en Ubuntu solo entra con sudo por auth_socket. Es el principio de mínimo privilegio: si alguien encuentra una falla en la aplicación, por ejemplo una inyección SQL, el daño queda limitado a lo que ese usuario puede hacer. Y lo probé: con app_gestion, DROP TABLE da el error 1142 y USE mysql da el 1044.”</p>
+            <div class="extra extra--ok"><b>Para sumar puntos</b><p>Agregar que la contraseña de la base va en un archivo de configuración fuera de la carpeta pública del servidor web, y que para reportes se puede crear otro usuario de solo lectura.</p></div>
+            <div class="extra extra--mal"><b>Error común</b><p>“Uso root con una contraseña difícil” o <code>GRANT ALL ON *.*</code>. La contraseña no arregla el exceso de permisos.</p></div>
+          </div>
+        </details>
+      </li>
+      <li class="pregunta">
+        <h3 class="pregunta__h">Un operador avisa: “hice un cambio y ahora todos los inscriptos tienen el mismo puntaje”. ¿Qué pasó, cómo se resuelve y cómo se evita que vuelva a pasar?</h3>
+        <div class="pregunta__acc no-imprimir"></div>
+        <details>
+          <summary>Ver respuesta modelo</summary>
+          <div>
+            <p class="respuesta">“Casi seguro se ejecutó un UPDATE sin WHERE, y con autocommit el cambio se guardó al instante. Me pasó en el laboratorio: el START TRANSACTION falló por un error de sintaxis y el ROLLBACK respondió 0 filas, sin deshacer nada. Primero freno: que no se siga cargando. Después mido el alcance con un SELECT y restauro desde el último backup o desde la documentación original, dentro de una transacción: verifico y recién ahí hago COMMIT. Para prevenirlo: los operadores trabajan desde la aplicación, que siempre actualiza por id, y no directo sobre la base; los cambios masivos van en una transacción, verificando que se abrió; uso el modo seguro de MySQL, que bloquea los UPDATE sin WHERE; y hago backups automáticos y verificados.”</p>
+            <div class="extra extra--ok"><b>Para sumar puntos</b><p>Contar que el primer backup guardó los ceros y se detectó con <code>grep</code>: un backup que no se verifica no es un backup. Proponer una tabla de auditoría con quién cambió qué y cuándo.</p></div>
+            <div class="extra extra--mal"><b>Error común</b><p>Responder “hago ROLLBACK”: sin una transacción abierta no deshace nada. O restaurar un snapshot de todo el servidor, que pisa lo que se cargó después.</p></div>
+          </div>
+        </details>
+      </li>
+    </ol>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">Día 2</span></footer>
+  </article>
+
+  <!-- =================== RESUMEN =================== -->
+  <article class="lamina" id="resumen" aria-labelledby="tres">
+    <div class="cab" aria-hidden="true">
+      <svg class="cab__logo"><use href="#i-servidor"/></svg>
+      <div class="cab__marca"><b>Sistema de Legajos</b><span>PROYECTO INTEGRADOR · SOFTWARE II</span></div>
+      <div class="cab__lema">DÍA 2</div>
+      <span class="cab__raya"></span>
+    </div>
+    <div class="tit">
+      <h2 class="tit__h" id="tres">Resumen del día</h2>
+      <p class="tit__sub">Lo que quedó hecho y los comandos para tener a mano</p>
+    </div>
+
+    <div class="g2">
+      <section class="panel" aria-labelledby="r1">
+        <h3 class="subtitulo" id="r1">Hecho</h3>
+        <ul class="checklist">
+          <li>Base <code>gestion</code> con 5 tablas, PK, FK, UNIQUE y CHECK</li>
+          <li>Usuario <code>app_gestion</code> con permisos solo sobre <code>gestion</code>, probado</li>
+          <li>Datos de prueba: 8 docentes, 6 títulos, 13 inscripciones</li>
+          <li>Los 4 errores de restricciones provocados</li>
+          <li>INSERT, SELECT, UPDATE, DELETE, JOIN, GROUP BY</li>
+          <li>Orden de mérito de Redes I 2027 en el servidor</li>
+          <li>Incidente del UPDATE sin WHERE, restaurado con transacción</li>
+          <li>Backup <code>~/gestion_dia2.sql</code> verificado, con <code>chmod 600</code></li>
+          <li>Snapshot <code>BD-gestion-dia2</code></li>
+        </ul>
+      </section>
+      <section class="panel" aria-labelledby="r2">
+        <h3 class="subtitulo subtitulo--red" id="r2">Reescritura sin mirar</h3>
+        <p>En un papel, de memoria. Después compará con las láminas 14, 15 y 21.</p>
+        <ul class="checklist checklist--vacio">
+          <li>El <code>CREATE TABLE inscripciones</code> completo: PK, UNIQUE, FK y CHECK</li>
+          <li>El <code>CREATE USER</code> y el <code>GRANT</code> de <code>app_gestion</code></li>
+          <li>La consulta del orden de mérito</li>
+          <li>Pendientes: zona horaria de la VM y criterio de desempate</li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="tabla-scroll">
+      <table class="tabla">
+        <caption>Los comandos del Día 2</caption>
+        <thead><tr><th scope="col">Comando</th><th scope="col">Dónde</th><th scope="col">Qué hace</th></tr></thead>
+        <tbody>
+          <tr><td><code>sudo mysql gestion</code></td><td>bash</td><td>entrar a MySQL como root, parado en gestion</td></tr>
+          <tr><td><code>CREATE DATABASE</code> · <code>CREATE TABLE</code></td><td>mysql&gt;</td><td>crear la base y las tablas</td></tr>
+          <tr><td><code>SHOW TABLES;</code> · <code>DESCRIBE t;</code></td><td>mysql&gt;</td><td>ver las tablas y su estructura</td></tr>
+          <tr><td><code>CREATE USER</code> · <code>GRANT</code> · <code>SHOW GRANTS</code></td><td>mysql&gt;</td><td>usuario de la app y sus permisos</td></tr>
+          <tr><td><code>INSERT</code> · <code>SELECT</code> · <code>UPDATE</code> · <code>DELETE</code></td><td>mysql&gt;</td><td>alta, consulta, modificación y baja</td></tr>
+          <tr><td><code>JOIN … ON</code> · <code>GROUP BY</code> · <code>HAVING</code></td><td>mysql&gt;</td><td>juntar tablas · resumir · filtrar grupos</td></tr>
+          <tr><td><code>ROW_NUMBER() OVER (…)</code> · <code>RANK()</code></td><td>mysql&gt;</td><td>numerar el orden de mérito</td></tr>
+          <tr><td><code>START TRANSACTION</code> · <code>COMMIT</code> · <code>ROLLBACK</code></td><td>mysql&gt;</td><td>abrir la red · guardar · deshacer</td></tr>
+          <tr><td><code>SET SQL_SAFE_UPDATES = 1;</code> · <code>\c</code></td><td>mysql&gt;</td><td>modo seguro · cancelar la sentencia a medias</td></tr>
+          <tr><td><code>sudo mysqldump gestion &gt; archivo.sql</code></td><td>bash</td><td>backup de la base</td></tr>
+          <tr><td><code>grep -o "48.50" archivo | wc -l</code></td><td>bash</td><td>verificar que el backup tenga los datos</td></tr>
+          <tr><td><code>chmod 600 archivo</code></td><td>bash</td><td>que solo lo lea el dueño</td></tr>
+          <tr><td>Máquina → Tomar instantánea</td><td>VirtualBox</td><td>snapshot de la VM</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <aside class="idea" aria-label="Idea clave">
+      <span class="idea__ico"><svg class="ico" aria-hidden="true"><use href="#i-foco"/></svg></span>
+      <p><strong>Día 3:</strong> PHP básico. Variables, arrays, formularios GET y POST: lo que después va a mandarle estas consultas a MySQL.</p>
+    </aside>
+
+    <footer class="pie"><span class="pie__linea"></span><span>Sistema de Legajos — Prof. Nicolás A. Cussi</span><span class="pie__linea"></span><span class="pie__num">Día 2</span></footer>
+  </article>
+</main>
+
+<script src="../assets/js/comun.js"></script>
+<script src="../assets/js/preguntas.js"></script>
+<script src="../assets/js/dia02.js"></script>
+</body>
+</html>
